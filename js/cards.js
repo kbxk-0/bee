@@ -34,8 +34,8 @@
 
     .pcard.selected {
       transform: translateY(-16px) scale(1.04);
-      box-shadow: 0 12px 28px rgba(200,169,64,0.6) !important;
-      border: 2px solid #c8a940 !important;
+      box-shadow: 0 12px 28px rgba(226,176,76,0.6) !important;
+      border: 2px solid #E2B04C !important;
     }
     .pcard:active { opacity: 0.9; }
 
@@ -58,7 +58,7 @@
       content: '◆';
       position: absolute; top:50%; left:50%;
       transform: translate(-50%,-50%);
-      font-size: 24px; color: rgba(200,169,64,0.4);
+      font-size: 24px; color: rgba(226,176,76,0.4);
     }
     .pcard-sm.pcard-back::after { font-size: 14px; }
     .pcard-lg.pcard-back::after { font-size: 32px; }

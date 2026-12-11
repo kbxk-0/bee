@@ -13,7 +13,7 @@ let activeGame       = localStorage.getItem('activeGame') || null;
 function getAvatarColor(name) {
   if (name === currentUsername && savedAvatarColor) return savedAvatarColor;
   const cols = ['#6c63ff','#ff6584','#2ed573','#ffd700','#00d2d3',
-                '#ff4757','#a78bfa','#ff9f43','#1dd1a1','#54a0ff'];
+                '#ff4757','#E2B04C','#ff9f43','#1dd1a1','#54a0ff'];
   let h = 0;
   for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
   return cols[Math.abs(h) % cols.length];
@@ -84,7 +84,7 @@ function showToast(message, duration = 3000) {
   if (old) old.remove();
   const toast = document.createElement('div');
   toast.id = 'app-toast';
-  toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#2a2000;border:1px solid rgba(200,169,64,0.5);color:#fbbf24;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:bold;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,0.4);font-family:inherit;text-align:center;max-width:80vw';
+  toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1A1A1F;border:1px solid rgba(226,176,76,0.5);color:#E2B04C;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:bold;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,0.4);font-family:inherit;text-align:center;max-width:80vw';
   toast.textContent = message;
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), duration);
@@ -159,38 +159,38 @@ function showDailyLoginPopup(streak, reward) {
       <div style="flex:1;text-align:center;opacity:${isPast || isToday ? '1' : '0.4'}">
         <div style="width:36px;height:36px;margin:0 auto 4px;border-radius:10px;
           display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;
-          background:${isToday ? 'linear-gradient(135deg,#c8a940,#f0c040)' : isPast ? 'rgba(200,169,64,0.15)' : 'rgba(255,255,255,0.05)'};
-          border:2px solid ${isToday ? '#f0c040' : isPast ? 'rgba(200,169,64,0.3)' : 'rgba(255,255,255,0.1)'};
-          color:${isToday ? '#1a0e00' : '#c8a940'}">
+          background:${isToday ? '#E2B04C' : isPast ? 'rgba(226,176,76,0.15)' : 'rgba(255,255,255,0.05)'};
+          border:2px solid ${isToday ? '#E2B04C' : isPast ? 'rgba(226,176,76,0.3)' : 'rgba(255,255,255,0.1)'};
+          color:${isToday ? '#0B0B0D' : '#E2B04C'}">
           ${isPast ? '✓' : amt}
         </div>
-        <div style="font-size:8px;color:#888">يوم ${dayNum}</div>
+        <div style="font-size:8px;color:#8B8B94">يوم ${dayNum}</div>
       </div>`;
   }).join('');
 
   popup.innerHTML = `
-    <div style="background:linear-gradient(135deg,#0d0d20,#1a1030);
-      border:2px solid rgba(200,169,64,0.6);border-radius:28px;padding:28px 22px;
+    <div style="background:#141418;
+      border:2px solid rgba(226,176,76,0.6);border-radius:28px;padding:28px 22px;
       text-align:center;max-width:320px;width:90%;
-      animation:popIn .4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 60px rgba(200,169,64,0.3)">
+      animation:popIn .4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 60px rgba(226,176,76,0.3)">
 
-      <div style="font-size:48px;margin-bottom:8px;filter:drop-shadow(0 0 16px rgba(200,169,64,0.7))">🔥</div>
-      <div style="font-size:13px;color:#c8a940;font-weight:700;margin-bottom:4px;letter-spacing:1px">
+      <div style="font-size:48px;margin-bottom:8px;filter:drop-shadow(0 0 16px rgba(226,176,76,0.7))">🔥</div>
+      <div style="font-size:13px;color:#E2B04C;font-weight:700;margin-bottom:4px;letter-spacing:1px">
         سلسلة تسجيل الدخول
       </div>
-      <div style="font-size:30px;font-weight:900;color:#f0e8d0;margin-bottom:18px">يوم ${streak}</div>
+      <div style="font-size:30px;font-weight:900;color:#F4F1EA;margin-bottom:18px">يوم ${streak}</div>
 
       <div style="display:flex;gap:5px;margin-bottom:18px">${daysHTML}</div>
 
-      <div style="background:rgba(200,169,64,0.1);border:1px solid rgba(200,169,64,0.3);
+      <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
         border-radius:14px;padding:12px;margin-bottom:18px">
-        <div style="font-size:11px;color:#888;margin-bottom:4px">مكافأة اليوم</div>
-        <div style="font-size:20px;font-weight:900;color:#fbbf24">🪙 +${reward} كوينز</div>
+        <div style="font-size:11px;color:#8B8B94;margin-bottom:4px">مكافأة اليوم</div>
+        <div style="font-size:20px;font-weight:900;color:#E2B04C">🪙 +${reward} كوينز</div>
       </div>
 
       <button onclick="document.getElementById('dailylogin-popup').remove()"
-        style="width:100%;padding:13px;background:linear-gradient(135deg,#c8a940,#f0c040);
-          color:#1a0e00;border:none;border-radius:14px;font-weight:900;font-size:14px;
+        style="width:100%;padding:13px;background:#E2B04C;
+          color:#0B0B0D;border:none;border-radius:14px;font-weight:900;font-size:14px;
           cursor:pointer;font-family:inherit">
         شكراً! 🎉
       </button>
@@ -229,44 +229,44 @@ function showLevelUpPopup(newLevel) {
     </style>
 
     <div style="
-      background:linear-gradient(135deg,#0d0d20,#1a1030);
-      border:2px solid rgba(200,169,64,0.6);
+      background:#141418;
+      border:2px solid rgba(226,176,76,0.6);
       border-radius:28px;padding:32px 28px;text-align:center;
       max-width:300px;width:90%;position:relative;overflow:hidden;
       animation:popIn .4s cubic-bezier(0.34,1.56,0.64,1);
-      box-shadow:0 0 60px rgba(200,169,64,0.3);
+      box-shadow:0 0 60px rgba(226,176,76,0.3);
     " id="levelup-box">
 
       <!-- كونفيتي -->
       <div id="confetti-container" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
       <!-- النجمة -->
-      <div style="font-size:64px;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(200,169,64,0.8))">⭐</div>
+      <div style="font-size:64px;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(226,176,76,0.8))">⭐</div>
 
       <!-- ترقيت للمستوى -->
-      <div style="font-size:13px;color:#c8a940;font-weight:700;margin-bottom:6px;letter-spacing:2px">
+      <div style="font-size:13px;color:#E2B04C;font-weight:700;margin-bottom:6px;letter-spacing:2px">
         تهانيّ! ترقيت إلى
       </div>
       <div style="font-size:52px;font-weight:900;
-        background:linear-gradient(135deg,#c8a940,#f0c040,#fff,#f0c040);
+        background:linear-gradient(135deg,#E2B04C,#E2B04C,#fff,#E2B04C);
         -webkit-background-clip:text;-webkit-text-fill-color:transparent;
         background-clip:text;line-height:1;margin-bottom:4px">
         ${newLevel}
       </div>
-      <div style="font-size:16px;color:#f0e8d0;font-weight:900;margin-bottom:20px">
+      <div style="font-size:16px;color:#F4F1EA;font-weight:900;margin-bottom:20px">
         المستوى ${newLevel}
       </div>
 
       <!-- المكافأة -->
-      <div style="background:rgba(200,169,64,0.1);border:1px solid rgba(200,169,64,0.3);
+      <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
         border-radius:14px;padding:12px;margin-bottom:20px">
-        <div style="font-size:11px;color:#888;margin-bottom:4px">مكافأة الترقي</div>
-        <div style="font-size:20px;font-weight:900;color:#fbbf24">🪙 +${bonus} كوينز</div>
+        <div style="font-size:11px;color:#8B8B94;margin-bottom:4px">مكافأة الترقي</div>
+        <div style="font-size:20px;font-weight:900;color:#E2B04C">🪙 +${bonus} كوينز</div>
       </div>
 
       <button onclick="document.getElementById('levelup-popup').remove()"
-        style="width:100%;padding:13px;background:linear-gradient(135deg,#c8a940,#f0c040);
-          color:#1a0e00;border:none;border-radius:14px;font-weight:900;font-size:14px;
+        style="width:100%;padding:13px;background:#E2B04C;
+          color:#0B0B0D;border:none;border-radius:14px;font-weight:900;font-size:14px;
           cursor:pointer;font-family:inherit">
         رائع! 🎉
       </button>
@@ -280,7 +280,7 @@ function showLevelUpPopup(newLevel) {
   });
 
   // كونفيتي
-  const colors = ['#c8a940','#f0c040','#ff6584','#6c63ff','#2ed573','#ff9f43'];
+  const colors = ['#E2B04C','#E2B04C','#ff6584','#6c63ff','#2ed573','#ff9f43'];
   const container = document.getElementById('confetti-container');
   if (container) {
     for (let i = 0; i < 24; i++) {

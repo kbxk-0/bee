@@ -123,8 +123,8 @@ function showAchievementPopup(achievement) {
   Sounds.play('achievement');
   Haptic.success();
 
-  const tierColor = achievement.tierColor || '#c8a940';
-  const tierGlow  = achievement.tierGlow  || 'rgba(200,169,64,0.4)';
+  const tierColor = achievement.tierColor || '#E2B04C';
+  const tierGlow  = achievement.tierGlow  || 'rgba(226,176,76,0.4)';
 
   const pop = document.createElement('div');
   pop.style.cssText = `
@@ -147,8 +147,8 @@ function showAchievementPopup(achievement) {
       <div style="font-size:10px;color:${tierColor};font-weight:700;letter-spacing:1px;margin-bottom:2px">
         🏅 ${achievement.tier ? achievement.tier + ' · ' : ''}إنجاز جديد!
       </div>
-      <div style="font-size:15px;font-weight:900;color:#f0e8d0">${achievement.name}</div>
-      <div style="font-size:11px;color:#888;margin-top:2px">${achievement.desc}</div>
+      <div style="font-size:15px;font-weight:900;color:#F4F1EA">${achievement.name}</div>
+      <div style="font-size:11px;color:#8B8B94;margin-top:2px">${achievement.desc}</div>
     </div>`;
 
   document.body.appendChild(pop);
@@ -166,7 +166,7 @@ function showAchievements(uid) {
   if (!modal || !content) return;
   saveModalSnapshot();
   modal.style.display = 'flex';
-  content.innerHTML = '<div style="text-align:center;color:#888;padding:20px">جاري التحميل...</div>';
+  content.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
 
   db.ref('users/' + uid + '/achievements').once('value', snap => {
     const unlocked = snap.val() || {};
@@ -185,12 +185,12 @@ function showAchievements(uid) {
               border:2px solid ${done ? style.color : 'rgba(255,255,255,0.1)'}">
               ${done ? cat.baseIcon : '🔒'}
             </div>
-            <div style="font-size:9px;color:${done ? style.color : '#555'};font-weight:700">${style.name}</div>
+            <div style="font-size:9px;color:${done ? style.color : '#8B8B94'};font-weight:700">${style.name}</div>
           </div>`;
       }).join('');
       return `
         <div style="margin-bottom:14px">
-          <div style="font-size:12px;font-weight:800;color:#f0e8d0;margin-bottom:8px">${cat.baseIcon} ${cat.name}</div>
+          <div style="font-size:12px;font-weight:800;color:#F4F1EA;margin-bottom:8px">${cat.baseIcon} ${cat.name}</div>
           <div style="display:flex;gap:6px;background:rgba(255,255,255,0.02);border-radius:12px;padding:10px">
             ${badgesHTML}
           </div>
@@ -198,19 +198,19 @@ function showAchievements(uid) {
     }).join('');
 
     const specialHTML = `
-      <div style="font-size:12px;font-weight:800;color:#f0e8d0;margin-bottom:8px">🎖️ شارات خاصة</div>
+      <div style="font-size:12px;font-weight:800;color:#F4F1EA;margin-bottom:8px">🎖️ شارات خاصة</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         ${SPECIAL_ACHIEVEMENTS.map(a => {
           const done = !!unlocked[a.id];
           return `
-            <div style="width:calc(50% - 4px);background:${done ? 'rgba(200,169,64,0.08)' : 'rgba(255,255,255,0.03)'};
-              border:1px solid ${done ? 'rgba(200,169,64,0.3)' : 'rgba(255,255,255,0.06)'};
+            <div style="width:calc(50% - 4px);background:${done ? 'rgba(226,176,76,0.08)' : 'rgba(255,255,255,0.03)'};
+              border:1px solid ${done ? 'rgba(226,176,76,0.3)' : 'rgba(255,255,255,0.06)'};
               border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;
               opacity:${done ? '1' : '0.4'}">
               <div style="font-size:24px">${done ? a.icon : '🔒'}</div>
               <div style="min-width:0">
-                <div style="font-size:11px;font-weight:700;color:${done ? '#f0e8d0' : '#666'}">${a.name}</div>
-                <div style="font-size:9px;color:#555;margin-top:1px">${a.desc}</div>
+                <div style="font-size:11px;font-weight:700;color:${done ? '#F4F1EA' : '#666'}">${a.name}</div>
+                <div style="font-size:9px;color:#8B8B94;margin-top:1px">${a.desc}</div>
               </div>
             </div>`;
         }).join('')}
@@ -218,8 +218,8 @@ function showAchievements(uid) {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <h3 style="margin:0 0 6px;color:#fbbf24;font-size:15px">🏅 الإنجازات</h3>
-        <div style="font-size:12px;color:#888;margin-bottom:14px">
+        <h3 style="margin:0 0 6px;color:#E2B04C;font-size:15px">🏅 الإنجازات</h3>
+        <div style="font-size:12px;color:#8B8B94;margin-bottom:14px">
           ${count} / ${total} مكتملة
           <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;
             overflow:hidden;margin-top:6px">

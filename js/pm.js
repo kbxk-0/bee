@@ -13,7 +13,7 @@ function openInbox() {
   const panel = document.createElement('div');
   panel.id    = 'pm-panel';
   panel.style.cssText = `
-    position:fixed;inset:0;z-index:8500;background:#0a0a14;
+    position:fixed;inset:0;z-index:8500;background:#0B0B0D;
     display:flex;flex-direction:column;font-family:inherit;direction:rtl;
   `;
 
@@ -22,17 +22,17 @@ function openInbox() {
       display:flex;align-items:center;gap:12px;flex-shrink:0">
       <button onclick="closeInbox()"
         style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:36px;height:36px;color:#aaa;cursor:pointer;font-size:16px;flex-shrink:0">←</button>
-      <h2 style="margin:0;font-size:16px;color:#f0e8d0;flex:1">💬 الرسائل الخاصة</h2>
+          width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">←</button>
+      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1">💬 الرسائل الخاصة</h2>
       <button onclick="openNewMessage()"
-        style="background:linear-gradient(135deg,#c8a940,#f0c040);color:#1a0e00;
+        style="background:#E2B04C;color:#0B0B0D;
           border:none;border-radius:10px;padding:8px 14px;font-size:12px;
           font-weight:900;cursor:pointer;font-family:inherit">
         + جديد
       </button>
     </div>
     <div id="inbox-list" style="flex:1;overflow-y:auto">
-      <div style="text-align:center;color:#555;padding:40px;font-size:13px">جاري التحميل...</div>
+      <div style="text-align:center;color:#8B8B94;padding:40px;font-size:13px">جاري التحميل...</div>
     </div>`;
 
   document.body.appendChild(panel);
@@ -54,10 +54,10 @@ function loadInbox(uid) {
         list.innerHTML = `
           <div style="text-align:center;padding:60px 20px">
             <div style="font-size:48px;margin-bottom:12px">💬</div>
-            <div style="color:#555;font-size:13px;margin-bottom:16px">لا توجد محادثات بعد</div>
+            <div style="color:#8B8B94;font-size:13px;margin-bottom:16px">لا توجد محادثات بعد</div>
             <button onclick="openNewMessage()"
-              style="padding:10px 24px;background:linear-gradient(135deg,#c8a940,#f0c040);
-                color:#1a0e00;border:none;border-radius:10px;font-weight:900;
+              style="padding:10px 24px;background:#E2B04C;
+                color:#0B0B0D;border:none;border-radius:10px;font-weight:900;
                 cursor:pointer;font-family:inherit">
               ابدأ محادثة جديدة
             </button>
@@ -80,7 +80,7 @@ function loadInbox(uid) {
           <div onclick="openConversation('${c.id}','${otherUid}','${escapeHTML(otherName)}')"
             style="display:flex;align-items:center;gap:12px;padding:14px 16px;
               border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;
-              background:${unread ? 'rgba(200,169,64,0.05)' : 'transparent'}">
+              background:${unread ? 'rgba(226,176,76,0.05)' : 'transparent'}">
             <div style="width:46px;height:46px;border-radius:50%;
               background:${getAvatarColor(otherName)};flex-shrink:0;
               display:flex;align-items:center;justify-content:center;
@@ -89,14 +89,14 @@ function loadInbox(uid) {
               ${unread ? `<div style="position:absolute;top:-2px;right:-2px;background:#ff4757;
                 color:white;font-size:9px;font-weight:bold;min-width:16px;height:16px;
                 border-radius:8px;display:flex;align-items:center;justify-content:center;
-                padding:0 3px;border:2px solid #0a0a14">${unread > 9 ? '9+' : unread}</div>` : ''}
+                padding:0 3px;border:2px solid #0B0B0D">${unread > 9 ? '9+' : unread}</div>` : ''}
             </div>
             <div style="flex:1;min-width:0">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-                <span style="font-size:14px;font-weight:${unread?'800':'600'};color:#f0e8d0">
+                <span style="font-size:14px;font-weight:${unread?'800':'600'};color:#F4F1EA">
                   ${escapeHTML(otherName)}
                 </span>
-                <span style="font-size:10px;color:#555">${lastTime}</span>
+                <span style="font-size:10px;color:#8B8B94">${lastTime}</span>
               </div>
               <div style="font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                 ${escapeHTML(lastMsg || 'ابدأ المحادثة...')}
@@ -120,7 +120,7 @@ function openConversation(convId, otherUid, otherName) {
       display:flex;align-items:center;gap:10px;flex-shrink:0">
       <button onclick="openInbox()"
         style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:34px;height:34px;color:#aaa;cursor:pointer;font-size:14px;flex-shrink:0">←</button>
+          width:34px;height:34px;color:#8B8B94;cursor:pointer;font-size:14px;flex-shrink:0">←</button>
       <div onclick="viewProfile('${otherUid}')" style="cursor:pointer;
         width:36px;height:36px;border-radius:50%;background:${getAvatarColor(otherName)};
         display:flex;align-items:center;justify-content:center;
@@ -128,11 +128,11 @@ function openConversation(convId, otherUid, otherName) {
         ${otherName.charAt(0).toUpperCase()}
       </div>
       <div style="flex:1">
-        <div style="font-size:14px;font-weight:700;color:#f0e8d0">${escapeHTML(otherName)}</div>
-        <div id="other-online-status" style="font-size:10px;color:#555">جاري التحقق...</div>
+        <div style="font-size:14px;font-weight:700;color:#F4F1EA">${escapeHTML(otherName)}</div>
+        <div id="other-online-status" style="font-size:10px;color:#8B8B94">جاري التحقق...</div>
       </div>
       <button onclick="openNewMessageTo('${otherUid}','${escapeHTML(otherName)}')"
-        style="background:none;border:none;color:#555;cursor:pointer;font-size:18px">⋮</button>
+        style="background:none;border:none;color:#8B8B94;cursor:pointer;font-size:18px">⋮</button>
     </div>
 
     <div id="conv-messages" style="flex:1;overflow-y:auto;padding:12px;
@@ -144,8 +144,8 @@ function openConversation(convId, otherUid, otherName) {
         class="input-field" style="flex:1"
         onkeydown="if(event.key==='Enter') sendPM('${convId}','${otherUid}','${escapeHTML(otherName)}')">
       <button onclick="sendPM('${convId}','${otherUid}','${escapeHTML(otherName)}')"
-        style="width:42px;height:42px;background:linear-gradient(135deg,#c8a940,#f0c040);
-          color:#1a0e00;border:none;border-radius:10px;font-size:16px;
+        style="width:42px;height:42px;background:#E2B04C;
+          color:#0B0B0D;border:none;border-radius:10px;font-size:16px;
           cursor:pointer;flex-shrink:0;font-weight:900">➤</button>
     </div>`;
 
@@ -154,7 +154,7 @@ function openConversation(convId, otherUid, otherName) {
     const el = document.getElementById('other-online-status');
     if (el) el.innerHTML = snap.exists()
       ? '<span style="color:#2ed573">● متصل الآن</span>'
-      : '<span style="color:#555">● غير متصل</span>';
+      : '<span style="color:#8B8B94">● غير متصل</span>';
   });
 
   loadConversationMessages(convId, user.uid);
@@ -174,8 +174,8 @@ function loadConversationMessages(convId, myUid) {
       max-width:75%;word-break:break-word;padding:9px 12px;
       border-radius:${isMine ? '14px 14px 0 14px' : '14px 14px 14px 0'};
       font-size:13px;line-height:1.5;
-      background:${isMine ? 'linear-gradient(135deg,#c8a940,#f0c040)' : 'rgba(255,255,255,0.08)'};
-      color:${isMine ? '#1a0e00' : '#f0e8d0'};
+      background:${isMine ? '#E2B04C' : 'rgba(255,255,255,0.08)'};
+      color:${isMine ? '#0B0B0D' : '#F4F1EA'};
       align-self:${isMine ? 'flex-end' : 'flex-start'};
     `;
 
@@ -228,7 +228,7 @@ function openNewMessage() {
   div.innerHTML = `
     <div style="width:100%;background:#1a1a28;border-radius:20px 20px 0 0;
       padding:20px 16px 30px;font-family:inherit;direction:rtl">
-      <h3 style="margin:0 0 14px;color:#f0e8d0;font-size:15px">💬 محادثة جديدة</h3>
+      <h3 style="margin:0 0 14px;color:#F4F1EA;font-size:15px">💬 محادثة جديدة</h3>
       <input type="text" id="new-msg-search"
         placeholder="ابحث عن لاعب (3 حروف)..."
         oninput="searchForNewMessage(this.value)"
@@ -249,7 +249,7 @@ function searchForNewMessage(val) {
   db.ref('users').orderByChild('username')
     .startAt(q).endAt(q + '\uf8ff').limitToFirst(6)
     .once('value', snap => {
-      if (!snap.exists()) { res.innerHTML = '<div style="color:#555;font-size:12px;text-align:center;padding:12px">لا نتائج</div>'; return; }
+      if (!snap.exists()) { res.innerHTML = '<div style="color:#8B8B94;font-size:12px;text-align:center;padding:12px">لا نتائج</div>'; return; }
       res.innerHTML = '';
       snap.forEach(s => {
         if (s.key === myUid) return;
@@ -262,10 +262,10 @@ function searchForNewMessage(val) {
             ${(u.username||'?').charAt(0).toUpperCase()}
           </div>
           <div style="flex:1">
-            <div style="font-size:13px;font-weight:700;color:#f0e8d0">${escapeHTML(u.username||'لاعب')}</div>
-            <div style="font-size:10px;color:#555">Lv.${u.level||1}</div>
+            <div style="font-size:13px;font-weight:700;color:#F4F1EA">${escapeHTML(u.username||'لاعب')}</div>
+            <div style="font-size:10px;color:#8B8B94">Lv.${u.level||1}</div>
           </div>
-          <span style="color:#c8a940;font-size:12px">محادثة →</span>`;
+          <span style="color:#E2B04C;font-size:12px">محادثة →</span>`;
         div.onclick = () => {
           document.querySelectorAll('[style*="z-index:9000"]').forEach(el => el.remove());
           startConversationWith(s.key, u.username || 'لاعب');

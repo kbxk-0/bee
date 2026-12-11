@@ -30,7 +30,7 @@ const QUICK_MESSAGES = [
       position: fixed; z-index: 60;
       width: 46px; height: 46px; border-radius: 50%;
       background: linear-gradient(135deg,#1a3888,#0d2060);
-      border: 1px solid rgba(200,169,64,.4);
+      border: 1px solid rgba(226,176,76,.4);
       box-shadow: 0 4px 16px rgba(0,0,0,.4);
       display: flex; align-items: center; justify-content: center;
       font-size: 22px; cursor: pointer; user-select: none;
@@ -49,7 +49,7 @@ const QUICK_MESSAGES = [
       width: min(420px, 94vw);
       margin-bottom: 14px;
       background: linear-gradient(135deg,#0d0d20,#12122e);
-      border: 1px solid rgba(200,169,64,.35);
+      border: 1px solid rgba(226,176,76,.35);
       border-radius: 20px 20px 8px 8px;
       padding: 14px 12px 16px;
       transform: translateY(30px); opacity: 0;
@@ -60,26 +60,26 @@ const QUICK_MESSAGES = [
     .qc-overlay.show .qc-panel { transform: translateY(0); opacity: 1; }
 
     .qc-panel-title {
-      color: #c8a940; font-weight: 900; font-size: .95rem;
+      color: #E2B04C; font-weight: 900; font-size: .95rem;
       margin-bottom: 10px; text-align: center;
     }
     .qc-grid {
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
     }
     .qc-chip {
-      background: rgba(200,169,64,.1);
-      border: 1px solid rgba(200,169,64,.3);
+      background: rgba(226,176,76,.1);
+      border: 1px solid rgba(226,176,76,.3);
       color: #fff; border-radius: 14px;
       padding: 9px 14px; font-size: .85rem;
       font-family: inherit; cursor: pointer;
       transition: background .15s, transform .1s;
     }
-    .qc-chip:active { transform: scale(0.95); background: rgba(200,169,64,.25); }
+    .qc-chip:active { transform: scale(0.95); background: rgba(226,176,76,.25); }
 
     .qc-bubble {
       position: fixed; z-index: 9500;
       max-width: 160px;
-      background: #fff; color: #1a0e00;
+      background: #fff; color: #0B0B0D;
       border-radius: 14px; padding: 7px 12px;
       font-size: .78rem; font-weight: 700;
       text-align: center; direction: rtl;

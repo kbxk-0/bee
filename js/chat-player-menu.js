@@ -51,7 +51,7 @@ function openPlayerProfile(targetUid, targetName) {
     const glowColor   = u.isVIP ? 'rgba(255,215,0,0.3)' : 'rgba(180,130,0,0.18)';
 
     const vipBadge  = u.isVIP
-      ? `<span style="background:linear-gradient(135deg,#b8860b,#ffd700);color:#1a0800;font-size:10px;padding:2px 10px;border-radius:20px;font-weight:900">★ VIP</span>` : '';
+      ? `<span style="background:linear-gradient(135deg,#b8860b,#ffd700);color:#0B0B0D;font-size:10px;padding:2px 10px;border-radius:20px;font-weight:900">★ VIP</span>` : '';
     const titleText = u.currentTitle
       ? `<div style="color:${u.titleColor||'#c4900e'};font-size:11px;font-weight:700;margin-top:4px">‹${escapeHTML(u.currentTitle)}›</div>` : '';
     const clanTag = u.clan
@@ -65,7 +65,7 @@ function openPlayerProfile(targetUid, targetName) {
 
     menu.innerHTML = `
       <div id="player-menu-container">
-        <div style="background:linear-gradient(160deg,#0a0a14,#111120);
+        <div style="background:linear-gradient(160deg,#0B0B0D,#111120);
           padding:26px 16px 18px;text-align:center;
           border-bottom:1px solid rgba(180,130,0,0.08)">
           <div style="width:78px;height:78px;border-radius:50%;background:${avatarColor};
@@ -111,7 +111,7 @@ function openPlayerProfile(targetUid, targetName) {
             </button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
               <button onclick="transferCoinsFromMenu('${targetUid}','${escapeHTML(targetName)}')"
-                style="padding:12px;background:#130f00;color:#fbbf24;
+                style="padding:12px;background:#130f00;color:#E2B04C;
                   border:1px solid rgba(180,130,0,0.18);border-radius:11px;
                   font-weight:800;cursor:pointer;font-family:inherit;font-size:12px">💸 تحويل</button>
               <button onclick="openGiftSubMenu('${targetUid}','${escapeHTML(targetName)}')"
@@ -164,13 +164,13 @@ function openPlayerProfile(targetUid, targetName) {
       if (!gifts.length) return; // ما نعرض القسم أصلاً لو ما فيه هدايا
 
       box.innerHTML = `
-        <div style="font-size:10px;color:#705030;font-weight:800;margin-bottom:6px">🎁 آخر الهدايا المستلمة</div>
+        <div style="font-size:10px;color:#8B8B94;font-weight:800;margin-bottom:6px">🎁 آخر الهدايا المستلمة</div>
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">
           ${gifts.map(g => `
-            <div style="flex-shrink:0;background:rgba(200,169,64,0.08);border:1px solid rgba(200,169,64,0.2);
+            <div style="flex-shrink:0;background:rgba(226,176,76,0.08);border:1px solid rgba(226,176,76,0.2);
               border-radius:10px;padding:7px 10px;text-align:center;min-width:56px">
               <div style="font-size:18px">${g.giftEmoji||'🎁'}</div>
-              <div style="font-size:8px;color:#888;margin-top:2px;white-space:nowrap">${escapeHTML(g.from||'؟')}</div>
+              <div style="font-size:8px;color:#8B8B94;margin-top:2px;white-space:nowrap">${escapeHTML(g.from||'؟')}</div>
             </div>`).join('')}
         </div>`;
     });
@@ -306,8 +306,8 @@ function reportMessage(messageId, senderName, senderUid, text) {
     <div style="background:#0e0e1c;border:1px solid rgba(255,71,87,0.3);border-radius:18px;
       padding:22px;width:290px;color:white;font-family:inherit;direction:rtl">
       <h3 style="margin:0 0 6px;color:#ff4757;font-size:14px">🚩 إبلاغ عن رسالة</h3>
-      <p style="font-size:11px;color:#555;margin:0 0 14px">من: <strong style="color:#888">${escapeHTML(senderName)}</strong></p>
-      <div style="font-size:11px;color:#555;margin-bottom:8px">السبب:</div>
+      <p style="font-size:11px;color:#8B8B94;margin:0 0 14px">من: <strong style="color:#8B8B94">${escapeHTML(senderName)}</strong></p>
+      <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">السبب:</div>
       <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
         ${['محتوى مسيء','تحرش أو تنمر','محتوى مخالف','إزعاج وسبام','أخرى'].map((r,i) => `
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px">

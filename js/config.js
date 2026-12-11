@@ -59,9 +59,13 @@ function escapeHTML(str) {
 let _navigatingViaPopstate = false; // يمنع تكرار تسجيل نفس الصفحة بسجل التصفح وقت الرجوع
 
 function showSection(id) {
+  // الصفحة الظاهرة حالياً (لحركة الانتقال)
+  let _prevId = null;
+  document.querySelectorAll('.page').forEach(p => { if (p.style.display !== 'none') _prevId = p.id; });
   document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; });
   const target = document.getElementById(id);
   if (target) target.style.display = id === 'chat' ? 'flex' : 'block';
+  if (typeof beeNavAnimate === 'function') beeNavAnimate(_prevId, id);
 
   document.querySelectorAll('#navbar button').forEach(btn => {
     btn.removeAttribute('data-active');
@@ -84,6 +88,7 @@ function showSection(id) {
   if (id === 'store')       { if (typeof renderStore         === 'function') renderStore();         }
   if (id === 'games')       { if (typeof renderGames         === 'function') renderGames();         }
   if (id === 'clan')        { if (typeof renderClan          === 'function') renderClan();          }
+  if (id === 'competitions'){ if (typeof renderCompetitions  === 'function') renderCompetitions();  }
   if (id === 'leaderboard') { if (typeof renderLeaderboard   === 'function') renderLeaderboard();   }
   if (id === 'inventory')   { if (typeof renderInventory     === 'function') renderInventory();     }
   if (id === 'admin-panel') { if (typeof renderAdminPanelPage === 'function') renderAdminPanelPage(); }

@@ -55,24 +55,24 @@ function showUpdateModal({ title, message, version, url, forced }) {
 
   modal.innerHTML = `
     <div style="background:linear-gradient(135deg,#0d0d20,#12122e);
-      border:1px solid rgba(200,169,64,.4);border-radius:24px;
+      border:1px solid rgba(226,176,76,.4);border-radius:24px;
       padding:28px 22px;width:min(320px,88vw);text-align:center;
-      box-shadow:0 0 60px rgba(200,169,64,.15)">
+      box-shadow:0 0 60px rgba(226,176,76,.15)">
 
       <!-- أيقونة -->
       <div style="font-size:56px;margin-bottom:12px;
-        filter:drop-shadow(0 0 20px rgba(200,169,64,.5))">🚀</div>
+        filter:drop-shadow(0 0 20px rgba(226,176,76,.5))">🚀</div>
 
       <!-- العنوان -->
-      <div style="font-size:1.2rem;font-weight:900;color:#f0c040;margin-bottom:8px">
+      <div style="font-size:1.2rem;font-weight:900;color:#E2B04C;margin-bottom:8px">
         ${escapeHTML(title)}
       </div>
 
       <!-- الإصدار -->
       ${version ? `
-        <div style="display:inline-block;background:rgba(200,169,64,.15);
-          border:1px solid rgba(200,169,64,.3);border-radius:20px;
-          padding:3px 14px;font-size:.75rem;color:#c8a940;margin-bottom:12px">
+        <div style="display:inline-block;background:rgba(226,176,76,.15);
+          border:1px solid rgba(226,176,76,.3);border-radius:20px;
+          padding:3px 14px;font-size:.75rem;color:#E2B04C;margin-bottom:12px">
           الإصدار ${version}
         </div>` : ''}
 
@@ -85,8 +85,8 @@ function showUpdateModal({ title, message, version, url, forced }) {
       <!-- زر التحديث -->
       ${url ? `
         <button onclick="startInAppUpdate('${url}')"
-          style="width:100%;padding:14px;background:linear-gradient(135deg,#a07810,#f0c040);
-            color:#1a0e00;border:none;border-radius:14px;font-weight:900;
+          style="width:100%;padding:14px;background:linear-gradient(135deg,#a07810,#E2B04C);
+            color:#0B0B0D;border:none;border-radius:14px;font-weight:900;
             font-size:.95rem;cursor:pointer;font-family:inherit;margin-bottom:8px">
           📲 تحديث الآن
         </button>` : ''}

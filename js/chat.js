@@ -51,6 +51,7 @@ function listenToGlobalChat() {
 
     const wrap = buildMessageElement(snap.key, msg);
     chat.appendChild(wrap);
+    while (chat.children.length > 120) chat.removeChild(chat.firstChild);   // نحافظ على خفّة الصفحة مع كثرة الرسائل
     chat.scrollTop = chat.scrollHeight;
     // صوت للرسائل الجديدة فقط (بعد التحميل الأولي)
     if (!initialChatLoad && msg.uid !== auth.currentUser?.uid) {
@@ -154,8 +155,8 @@ function buildMessageElement(msgKey, msg) {
     ? `<img src="${cachedPhoto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
     : `<span>${letter}</span>`;
 
-  const avatarBorder = msg.isVIP ? '#ffd700' : 'rgba(180,150,0,0.3)';
-  const avatarGlow   = msg.isVIP ? '0 0 8px rgba(255,215,0,0.4)' : 'none';
+  const avatarBorder = msg.isVIP ? '#E2B04C' : 'rgba(244,241,234,0.16)';
+  const avatarGlow   = msg.isVIP ? '0 0 8px rgba(226,176,76,0.4)' : 'none';
   const avatarStyle  = `
     width:36px;height:36px;border-radius:50%;flex-shrink:0;cursor:pointer;
     display:flex;align-items:center;justify-content:center;overflow:hidden;
@@ -165,10 +166,10 @@ function buildMessageElement(msgKey, msg) {
 
   // شارات — بدون لفل (اللفل يظهر في البروفايل فقط)
   const vipBadge = msg.isVIP
-    ? `<span style="background:linear-gradient(135deg,#b8860b,#ffd700);color:#1a0800;font-size:9px;padding:1px 6px;border-radius:5px;font-weight:900">★VIP</span>`
+    ? `<span style="background:#E2B04C;color:#0B0B0D;font-size:9px;padding:1px 6px;border-radius:5px;font-weight:900">★VIP</span>`
     : '';
   const titleBadge = msg.title
-    ? `<span style="color:${msg.titleColor || '#c4900e'};font-size:10px;font-weight:700">‹${escapeHTML(msg.title)}›</span>`
+    ? `<span style="color:${msg.titleColor || '#E2B04C'};font-size:10px;font-weight:700">‹${escapeHTML(msg.title)}›</span>`
     : '';
 
   // أزرار
@@ -190,16 +191,16 @@ function buildMessageElement(msgKey, msg) {
       <div style="max-width:68%;display:flex;flex-direction:column;align-items:flex-end;gap:3px">
         <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end">
           ${titleBadge}${vipBadge}
-          <span style="font-size:11px;color:#c4900e;font-weight:800">${escapeHTML(msg.sender)}</span>
+          <span style="font-size:11px;color:#E2B04C;font-weight:800">${escapeHTML(msg.sender)}</span>
         </div>
         <div style="
-          background:rgba(180,130,0,0.07);
-          border:1px solid rgba(180,130,0,0.2);
+          background:rgba(226,176,76,0.12);
+          border:1px solid rgba(226,176,76,0.3);
           border-radius:14px 14px 3px 14px;
           padding:9px 13px;font-size:13px;line-height:1.65;
-          word-break:break-word;color:#fff8e1;">
+          word-break:break-word;color:#F4F1EA;">
           <div dir="auto">${escapeHTML(msg.text)}</div>
-          <div style="font-size:10px;color:rgba(180,130,0,0.38);margin-top:4px;text-align:left;direction:ltr">${timeStr}</div>
+          <div style="font-size:10px;color:#8B8B94;margin-top:4px;text-align:left;direction:ltr">${timeStr}</div>
         </div>
         <div style="min-height:16px">${deleteBtn}</div>
       </div>`;
@@ -210,18 +211,18 @@ function buildMessageElement(msgKey, msg) {
       <div id="msgav-${msgKey}" style="${avatarStyle}" onclick="openPlayerProfile('${msg.uid}','${escapeHTML(msg.sender)}')">${avatarContent}</div>
       <div style="max-width:68%;display:flex;flex-direction:column;align-items:flex-start;gap:3px">
         <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
-          <span style="font-size:11px;color:#e8e0c0;font-weight:800;cursor:pointer"
+          <span style="font-size:11px;color:#F4F1EA;font-weight:800;cursor:pointer"
             onclick="openPlayerProfile('${msg.uid}','${escapeHTML(msg.sender)}')">${escapeHTML(msg.sender)}</span>
           ${vipBadge}${titleBadge}
         </div>
         <div style="
-          background:#111118;
-          border:1px solid rgba(255,255,255,0.05);
+          background:#1A1A1F;
+          border:1px solid rgba(244,241,234,0.08);
           border-radius:3px 14px 14px 14px;
           padding:9px 13px;font-size:13px;line-height:1.65;
-          word-break:break-word;color:#ddd8c4;">
+          word-break:break-word;color:#F4F1EA;">
           <div dir="auto">${escapeHTML(msg.text)}</div>
-          <div style="font-size:10px;color:#333;margin-top:4px;text-align:left;direction:ltr">${timeStr}</div>
+          <div style="font-size:10px;color:#8B8B94;margin-top:4px;text-align:left;direction:ltr">${timeStr}</div>
         </div>
         <div style="min-height:16px">${deleteBtn}${reportBtn}</div>
       </div>`;
@@ -267,6 +268,11 @@ function sendMessage(isAmplifier = false) {
 
   const text = input.value.trim();
   if (!text) return;
+
+  // حد أدنى بين الرسائل (يمنع الإغراق، المشرف مستثنى)
+  const _now = Date.now();
+  if (!isAdmin && window._lastChatSend && _now - window._lastChatSend < 2000) { Toast.show('انتظر ثانيتين بين الرسائل', 'info'); return; }
+  window._lastChatSend = _now;
 
   if (isAmplifier) {
     if (currentCoins < 10000) { Toast.show('تحتاج 10,000 🪙 لاستخدام المكبر!', 'error'); return; }

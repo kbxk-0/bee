@@ -5,9 +5,9 @@
 // ============================================================
 
 const GAMES_LIST = [
-  { id: 'million', name: 'مليون', icon: '🃏', desc: 'لعبة الورق متعدد اللاعبين', external: true },
-  { id: 'tonj',    name: 'طنج',   icon: '♠️', desc: 'لعبة ورق ثنائية للاثنين بس',   external: true },
-  { id: 'minute',  name: 'تحدّي الدقيقة', icon: '🎙️', desc: 'تحدّي صوتي واحد ضد واحد', external: true },
+  { id: 'million', name: 'مليون', icon: '🃏', desc: 'لعبة الورق متعدد اللاعبين', cat: 'ورق', external: true, art: 'cards', art2: 'chip', wash: 'rgba(214,52,40,.34)' },
+  { id: 'tonj',    name: 'طنج',   icon: '♠️', desc: 'لعبة ورق ثنائية للاثنين بس',   cat: 'ورق', external: true, art: 'spade', wash: 'rgba(34,170,118,.30)' },
+  { id: 'minute',  name: 'تحدّي الدقيقة', icon: '🎙️', desc: 'تحدّي صوتي واحد ضد واحد', cat: 'سريعة', external: true, art: 'watch', wash: 'rgba(226,176,76,.20)' },
 ];
 
 // ===== رسم صفحة الألعاب =====
@@ -22,82 +22,98 @@ function wakeServer() {
 }
 wakeServer();
 
+// ===== صفحة الألعاب (بحث + تصنيفات + مفضلة، تتسع لعشرات الألعاب) =====
+let _gq = '', _gcat = 'الكل';
+const _gNorm = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase().trim();
+
+function bgSetFavs(ids) { try { localStorage.setItem('beeFavs', JSON.stringify(ids.slice(0, 5))); } catch (e) {} }
+function bgGetRecent() { try { return JSON.parse(localStorage.getItem('beeRecent') || '[]').filter(id => GAMES_LIST.some(g => g.id === id)); } catch (e) { return []; } }
+function bgPushRecent(id) { try { localStorage.setItem('beeRecent', JSON.stringify([id, ...bgGetRecent().filter(x => x !== id)].slice(0, 8))); } catch (e) {} }
+
+function bgCover(g, favs) {
+  const art = g.art ? '<img src="assets/props3d/' + g.art + '.webp" alt="" loading="lazy">' : '<span class="g-emo">' + (g.icon || '🎮') + '</span>';
+  return '<div class="g-card" role="button" tabindex="0" onclick="bgOpen(\'' + g.id + '\')" aria-label="' + g.name + '">' +
+    '<div class="g-cv' + (favs.includes(g.id) ? ' sel' : '') + '" style="--w:' + (g.wash || 'rgba(226,176,76,.2)') + '">' + art +
+    '<button class="g-fav' + (favs.includes(g.id) ? ' on' : '') + '" onclick="event.stopPropagation();bgToggleFav(\'' + g.id + '\')" aria-label="مفضلة">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8L12 3.5Z"/></svg></button></div>' +
+    '<div class="g-name">' + g.name + '</div></div>';
+}
+
 function renderGames() {
   wakeServer();
   const sec = document.getElementById('games');
   if (!sec) return;
+  const cats = ['الكل', ...Array.from(new Set(GAMES_LIST.map(g => g.cat).filter(Boolean)))];
+  if (!cats.includes(_gcat)) _gcat = 'الكل';
+  sec.innerHTML =
+    '<div class="g-wrap">' +
+      '<div class="g-head"><span class="g-h1">الألعاب</span><span class="g-count">' + GAMES_LIST.length + ' لعبة</span></div>' +
+      '<label class="g-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>' +
+        '<input id="g-search-in" type="search" placeholder="ابحث عن لعبة" autocomplete="off" enterkeyhint="search" value="' + _gq.replace(/"/g, '&quot;') + '"></label>' +
+      (cats.length > 2 ? '<div class="g-chips" id="g-chips">' + cats.map(c => '<button class="g-chip' + (c === _gcat ? ' on' : '') + '" onclick="bgCat(\'' + c + '\')">' + c + '</button>').join('') + '</div>' : '') +
+      '<div class="g-scroll" id="g-scroll"></div>' +
+    '</div>';
+  document.getElementById('g-search-in').addEventListener('input', e => { _gq = e.target.value; bgBody(); });
+  bgBody();
+}
 
-  sec.innerHTML = `
-    <div style="color:white;padding:5px 4px 20px">
-      <div style="background:rgba(14,11,4,0.82);border:1px solid rgba(200,169,64,0.2);
-        border-radius:16px;padding:14px 16px;margin-bottom:14px">
-        <h2 style="margin:0 0 4px;font-size:15px;font-weight:900;color:#f0c040">🎮 صالة الألعاب</h2>
-        <p style="margin:0;font-size:11px;color:#705030">اختر لعبتك وابدأ</p>
-      </div>
+function bgBody(keepScroll) {
+  const box = document.getElementById('g-scroll'); if (!box) return;
+  const top = keepScroll ? box.scrollTop : 0;
+  const favs = typeof bhGetFavs === 'function' ? bhGetFavs() : [];
+  const q = _gNorm(_gq);
+  const list = GAMES_LIST.filter(g => (_gcat === 'الكل' || g.cat === _gcat) && (!q || _gNorm(g.name).includes(q)));
+  let h = '';
+  if (!q && _gcat === 'الكل') {
+    h += '<div class="g-rt"><span>مفضلتي</span><span class="g-count">' + favs.length + ' / 5</span></div>' +
+         (favs.length ? '<div class="g-rail">' + favs.map(id => bgCover(GAMES_LIST.find(g => g.id === id), favs)).join('') + '</div>'
+                      : '<div class="g-hint">اضغط النجمة على أي لعبة لتظهر في الرئيسية</div>');
+    const rc = bgGetRecent().filter(id => !favs.includes(id));
+    if (rc.length) h += '<div class="g-rt"><span>كمّل لعبك</span></div><div class="g-rail">' + rc.map(id => bgCover(GAMES_LIST.find(g => g.id === id), favs)).join('') + '</div>';
+    const nw = GAMES_LIST.filter(g => g.isNew);
+    if (nw.length) h += '<div class="g-rt"><span>جديد</span></div><div class="g-rail">' + nw.map(g => bgCover(g, favs)).join('') + '</div>';
+    h += '<div class="g-rt"><span>كل الألعاب</span><span class="g-count">' + list.length + '</span></div><div class="g-grid">' + list.map(g => bgCover(g, favs)).join('') + '</div>';
+  } else if (list.length) {
+    h += '<div class="g-rt"><span>النتائج</span><span class="g-count">' + list.length + '</span></div><div class="g-grid">' + list.map(g => bgCover(g, favs)).join('') + '</div>';
+  } else {
+    h = '<div class="g-empty"><div>ما لقينا لعبة بهذا الاسم</div><small>جرّب كلمة ثانية أو غيّر التصنيف</small></div>';
+  }
+  box.innerHTML = h; box.scrollTop = top;
+}
 
-      <div onclick="openGame('million')"
-        style="background:linear-gradient(135deg,rgba(20,16,5,0.9),rgba(30,22,5,0.9));
-          border:1px solid rgba(200,169,64,0.35);border-radius:20px;overflow:hidden;
-          cursor:pointer;position:relative;height:180px;margin-bottom:12px;
-          box-shadow:0 8px 30px rgba(0,0,0,0.5)"
-        onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform=''">
-        <div style="position:absolute;top:0;left:0;width:100%;height:100%;
-          display:flex;justify-content:center;align-items:center;font-size:80px;opacity:0.25">🃏</div>
-        <div style="position:absolute;bottom:0;left:0;right:0;padding:16px 18px;
-          background:linear-gradient(to top,rgba(0,0,0,0.9),transparent)">
-          <div style="font-size:20px;font-weight:900;color:#f0c040;margin-bottom:4px">🃏 مليون</div>
-          <div style="font-size:12px;color:#b09060">لعبة الورق متعدد اللاعبين — راهن وافوز</div>
-          <div style="margin-top:10px;display:inline-block;
-            background:linear-gradient(135deg,#c8a940,#f0c040);color:#1a0e00;
-            padding:6px 20px;border-radius:10px;font-size:12px;font-weight:900">العب الآن ←</div>
-        </div>
-      </div>
+function bgCat(c) {
+  _gcat = c;
+  document.querySelectorAll('#g-chips .g-chip').forEach(b => b.classList.toggle('on', b.textContent === c));
+  bgBody();
+}
 
-      <div onclick="openGame('tonj')"
-        style="background:linear-gradient(135deg,rgba(5,20,16,0.9),rgba(5,30,22,0.9));
-          border:1px solid rgba(64,200,169,0.35);border-radius:20px;overflow:hidden;
-          cursor:pointer;position:relative;height:180px;margin-bottom:12px;
-          box-shadow:0 8px 30px rgba(0,0,0,0.5)"
-        onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform=''">
-        <div style="position:absolute;top:0;left:0;width:100%;height:100%;
-          display:flex;justify-content:center;align-items:center;font-size:80px;opacity:0.25">♠️</div>
-        <div style="position:absolute;bottom:0;left:0;right:0;padding:16px 18px;
-          background:linear-gradient(to top,rgba(0,0,0,0.9),transparent)">
-          <div style="font-size:20px;font-weight:900;color:#40c8a9;margin-bottom:4px">♠️ طنج</div>
-          <div style="font-size:12px;color:#60b0a0">لعبة ورق ثنائية — أنت وخصم واحد بس</div>
-          <div style="margin-top:10px;display:inline-block;
-            background:linear-gradient(135deg,#2a9d7f,#40c8a9);color:#04140f;
-            padding:6px 20px;border-radius:10px;font-size:12px;font-weight:900">العب الآن ←</div>
-        </div>
-      </div>
+function bgToggleFav(id) {
+  const favs = bhGetFavs();
+  const k = favs.indexOf(id);
+  if (k >= 0) favs.splice(k, 1);
+  else {
+    if (favs.length >= 5) { if (typeof Toast !== 'undefined') Toast.show('المفضلة ممتلئة (5). أزل لعبة أولاً', 'gold'); return false; }
+    favs.push(id);
+  }
+  bgSetFavs(favs);
+  bgBody(true);
+  return true;
+}
 
-      <div onclick="openGame('minute')"
-        style="background:linear-gradient(135deg,rgba(24,10,5,0.9),rgba(34,14,6,0.9));
-          border:1px solid rgba(255,122,102,0.35);border-radius:20px;overflow:hidden;
-          cursor:pointer;position:relative;height:180px;margin-bottom:12px;
-          box-shadow:0 8px 30px rgba(0,0,0,0.5)"
-        onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform=''">
-        <div style="position:absolute;top:0;left:0;width:100%;height:100%;
-          display:flex;justify-content:center;align-items:center;font-size:80px;opacity:0.25">🎙️</div>
-        <div style="position:absolute;bottom:0;left:0;right:0;padding:16px 18px;
-          background:linear-gradient(to top,rgba(0,0,0,0.9),transparent)">
-          <div style="font-size:20px;font-weight:900;color:#ff9a76;margin-bottom:4px">🎙️ تحدّي الدقيقة</div>
-          <div style="font-size:12px;color:#c08070">دقيقة لكل لاعب — جاوب بصوتك وسابق خصمك</div>
-          <div style="margin-top:10px;display:inline-block;
-            background:linear-gradient(135deg,#e5603f,#ff9a76);color:#1a0800;
-            padding:6px 20px;border-radius:10px;font-size:12px;font-weight:900">العب الآن ←</div>
-        </div>
-      </div>
-
-      <div style="background:rgba(14,11,4,0.6);border:1px solid rgba(200,169,64,0.1);
-        border-radius:14px;padding:16px;text-align:center">
-        <div style="font-size:28px;margin-bottom:8px">🎯</div>
-        <div style="font-size:13px;font-weight:700;color:#b09060;margin-bottom:4px">ألعاب جديدة قريباً</div>
-        <div style="font-size:11px;color:#705030">نعمل على إضافة المزيد من الألعاب</div>
-      </div>
-
-      <div id="game-area"></div>
-    </div>`;
+function bgOpen(id) {
+  const g = GAMES_LIST.find(x => x.id === id); if (!g) return;
+  const isFav = bhGetFavs().includes(id);
+  const art = g.art ? '<img src="assets/props3d/' + g.art + '.webp" alt="">' : '<span class="g-emo big">' + (g.icon || '🎮') + '</span>';
+  beeSheet.open(g.name,
+    '<div class="gs">' +
+      '<div class="g-cv big" style="--w:' + (g.wash || 'rgba(226,176,76,.2)') + '">' + art + '</div>' +
+      (g.cat ? '<div class="gs-meta"><span class="gs-badge">' + g.cat + '</span></div>' : '') +
+      (g.desc ? '<div class="gs-desc">' + g.desc + '</div>' : '') +
+      '<div class="gs-acts">' +
+        '<button class="gs-btn sec" id="gs-fav" onclick="if(bgToggleFav(\'' + id + '\')){bgOpen(\'' + id + '\')}">' + (isFav ? 'إزالة من المفضلة' : 'أضف للمفضلة') + '</button>' +
+        '<button class="gs-btn pri" onclick="beeSheet.close();showFriendlyGamePopup(\'' + id + '\')">العب الآن</button>' +
+      '</div>' +
+    '</div>');
 }
 
 // ===== فتح لعبة كلعبة نشطة في الرئيسية =====
@@ -117,6 +133,7 @@ const GAME_FILES = {
 function showFriendlyGamePopup(gameId) {
   const game = GAMES_LIST.find(g => g.id === gameId);
   const gameFile = GAME_FILES[gameId];
+  if (game && typeof bgPushRecent === 'function') bgPushRecent(gameId);
   if (!game || !gameFile) { showSection('games'); return; }
 
   const fallbackAvatar = savedAvatarColor || '😎';
@@ -141,17 +158,17 @@ function showTournamentsPopup(gameId) {
   content.innerHTML = `
     <div style="text-align:center">
       <div style="font-size:40px;margin-bottom:8px">🏆</div>
-      <h3 style="margin:0 0 8px;color:#fbbf24">البطولات</h3>
-      <p style="font-size:12px;color:#888;margin-bottom:16px">البطولات الرسمية قريباً!</p>
-      <div style="background:rgba(200,169,64,0.08);border:1px solid rgba(200,169,64,0.3);
+      <h3 style="margin:0 0 8px;color:#E2B04C">البطولات</h3>
+      <p style="font-size:12px;color:#8B8B94;margin-bottom:16px">البطولات الرسمية قريباً!</p>
+      <div style="background:rgba(226,176,76,0.08);border:1px solid rgba(226,176,76,0.3);
         border-radius:12px;padding:14px;margin-bottom:10px;text-align:right">
-        <div style="font-size:13px;font-weight:800;color:#fbbf24">🥇 بطولة التاج الذهبي</div>
-        <div style="font-size:11px;color:#888;margin-top:3px">الاثنين 08:30 مساء</div>
+        <div style="font-size:13px;font-weight:800;color:#E2B04C">🥇 بطولة التاج الذهبي</div>
+        <div style="font-size:11px;color:#8B8B94;margin-top:3px">الاثنين 08:30 مساء</div>
         <div style="font-size:12px;color:#2ed573;margin-top:6px;font-weight:700">الجائزة: 10,000 🪙</div>
       </div>
       <button onclick="showSection('games');renderGames();document.getElementById('profile-modal').style.display='none'"
-        style="width:100%;padding:10px;background:linear-gradient(135deg,#c8a940,#f0c040);
-          color:#1a0800;border:none;border-radius:10px;font-weight:900;font-size:13px;
+        style="width:100%;padding:10px;background:#E2B04C;
+          color:#0B0B0D;border:none;border-radius:10px;font-weight:900;font-size:13px;
           cursor:pointer;font-family:inherit">
         اذهب للألعاب ↗
       </button>

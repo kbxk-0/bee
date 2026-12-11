@@ -30,7 +30,7 @@ const STICKER_DURATION = {
       position: fixed; z-index: 60;
       width: 46px; height: 46px; border-radius: 50%;
       background: linear-gradient(135deg,#7a1a1a,#3a0d0d);
-      border: 1px solid rgba(200,169,64,.4);
+      border: 1px solid rgba(226,176,76,.4);
       box-shadow: 0 4px 16px rgba(0,0,0,.4);
       display: flex; align-items: center; justify-content: center;
       font-size: 22px; cursor: pointer; user-select: none;
@@ -48,7 +48,7 @@ const STICKER_DURATION = {
     .stk-panel {
       width: min(420px, 94vw); margin-bottom: 14px;
       background: linear-gradient(135deg,#0d0d20,#12122e);
-      border: 1px solid rgba(200,169,64,.35);
+      border: 1px solid rgba(226,176,76,.35);
       border-radius: 20px 20px 8px 8px;
       padding: 14px 12px 16px;
       transform: translateY(30px); opacity: 0;
@@ -56,16 +56,16 @@ const STICKER_DURATION = {
       direction: rtl; font-family: inherit;
     }
     .stk-overlay.show .stk-panel { transform: translateY(0); opacity: 1; }
-    .stk-panel-title { color:#c8a940; font-weight:900; font-size:.95rem; margin-bottom:12px; text-align:center; }
+    .stk-panel-title { color:#E2B04C; font-weight:900; font-size:.95rem; margin-bottom:12px; text-align:center; }
     .stk-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
     .stk-pick {
-      background: rgba(200,169,64,.1);
-      border: 1px solid rgba(200,169,64,.3);
+      background: rgba(226,176,76,.1);
+      border: 1px solid rgba(226,176,76,.3);
       border-radius: 14px; padding: 12px 4px;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       cursor: pointer; transition: background .15s, transform .1s;
     }
-    .stk-pick:active { transform: scale(0.93); background: rgba(200,169,64,.25); }
+    .stk-pick:active { transform: scale(0.93); background: rgba(226,176,76,.25); }
     .stk-pick .ic { font-size: 28px; }
     .stk-pick .lb { font-size: .68rem; color: #fff; }
 
@@ -90,7 +90,7 @@ const STICKER_DURATION = {
     .stk-goal-net { position:absolute; top:0; right:8px; font-size:32px; }
     .stk-goal-ball { position:absolute; font-size:26px; left:6px; bottom:6px; animation: stk-ball-fly .6s ease-in forwards; }
     @keyframes stk-ball-fly { 0%{left:6px;bottom:6px;transform:rotate(0)} 70%{left:58px;bottom:62px;transform:rotate(420deg)} 100%{left:66px;bottom:68px;transform:rotate(480deg) scale(.85);opacity:0} }
-    .stk-goal-cap { position:absolute; bottom:-4px; left:50%; transform:translateX(-50%); font-size:1.05rem; color:#f0c040;
+    .stk-goal-cap { position:absolute; bottom:-4px; left:50%; transform:translateX(-50%); font-size:1.05rem; color:#E2B04C;
       animation: stk-pop .4s .55s ease-out forwards, stk-shake .35s .95s ease-in-out 2; opacity:0; }
 
     /* نار */

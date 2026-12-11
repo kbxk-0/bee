@@ -57,15 +57,20 @@ function getMyClubPerms(clan, uid) {
 function renderClan() {
   const sec = document.getElementById('clan');
   if (!sec) return;
-
+  if (typeof beeSheet !== 'undefined') beeSheet.close();
   if (currentClanId) renderMyClubHome(sec);
   else renderClubsBrowser(sec);
+}
+
+// بطاقة إجراء بأيقونة ثلاثية الأبعاد
+function clubAction(img, title, sub, onclick) {
+  return '<button class="cb-act" onclick="' + onclick + '"><img src="assets/props3d/' + img + '.webp" alt=""><span><b>' + title + '</b><small>' + sub + '</small></span></button>';
 }
 
 // ── من جوا: صفحة ناديك ──
 function renderMyClubHome(sec) {
   const user = auth.currentUser;
-  sec.innerHTML = `<div style="text-align:center;color:#705030;padding:60px">جاري التحميل...</div>`;
+  sec.innerHTML = '<div class="g-wrap"><div class="g-hint" style="padding:40px 0;text-align:center">جاري التحميل...</div></div>';
   if (!user) return;
 
   db.ref('clans/' + currentClanId).once('value', snap => {
@@ -75,124 +80,79 @@ function renderMyClubHome(sec) {
     const lvl   = getClubLevelInfo(clan.totalXp || 0);
     const type  = CLUB_TYPES[clan.type] || CLUB_TYPES.open;
     const perms = getMyClubPerms(clan, user.uid);
-    const photo = clan.photoURL
-      ? `<img src="${clan.photoURL}" style="width:100%;height:100%;object-fit:cover">`
-      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:34px">🛡️</div>`;
+    const xp    = clan.totalXp || 0;
+    const pct   = lvl.next ? Math.min(100, Math.round((xp - lvl.xpNeeded) / (lvl.next.xpNeeded - lvl.xpNeeded) * 100)) : 100;
+    const art   = clan.photoURL ? '<img class="cb-photo" src="' + clan.photoURL + '" alt="">' : '<img class="cb-shield" src="assets/props3d/shield.webp" alt="">';
 
-    const xpProgress = lvl.next ? Math.min(100, Math.round(((clan.totalXp||0) - lvl.xpNeeded) / (lvl.next.xpNeeded - lvl.xpNeeded) * 100)) : 100;
-
-    sec.innerHTML = `
-      <div style="padding:12px;color:white;display:flex;flex-direction:column;
-        gap:10px;height:calc(100vh - 70px);overflow:hidden">
-
-        <div style="background:rgba(14,11,4,0.85);border:1px solid rgba(200,169,64,0.3);
-          border-radius:16px;padding:12px;flex-shrink:0">
-          <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
-            <div style="width:54px;height:54px;border-radius:14px;overflow:hidden;flex-shrink:0;
-              background:rgba(200,169,64,0.1);border:1px solid rgba(200,169,64,0.3)">${photo}</div>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:16px;font-weight:900;color:#f0c040;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                [ ${escapeHTML(clan.name)} ]
-              </div>
-              <div style="font-size:11px;color:#888;margin-top:2px">
-                ${type.icon} ${type.label} · 👥 ${clan.memberCount||1}/${lvl.maxMembers} · ⭐ مستوى ${lvl.level}
-              </div>
-            </div>
-          </div>
-          <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:6px;overflow:hidden">
-            <div style="height:100%;width:${xpProgress}%;background:linear-gradient(90deg,#c8a940,#f0c040);border-radius:10px"></div>
-          </div>
-          <div style="font-size:9px;color:#705030;margin-top:4px">
-            ${lvl.next ? `${(clan.totalXp||0).toLocaleString('ar')} / ${lvl.next.xpNeeded.toLocaleString('ar')} XP للمستوى ${lvl.next.level}` : 'وصل النادي لأعلى مستوى 🏆'}
-          </div>
-        </div>
-
-        <div style="display:flex;gap:6px;flex-shrink:0">
-          <button onclick="showClanMembers()" style="${clubBtnStyle('#f0c040')}">👥 الأعضاء</button>
-          ${perms.createGames ? `<button onclick="startClubGameSession('${currentClanId}')" style="${clubBtnStyle('#2ed573')}">🃏 ابدأ جلسة</button>` : ''}
-          ${(perms.isOwner) ? `<button onclick="showClanSettings()" style="${clubBtnStyle('#a78bfa')}">⚙️ إعدادات</button>` : ''}
-          <button onclick="leaveClan()" style="${clubBtnStyle('#ff4757')}">مغادرة</button>
-        </div>
-
-        <div id="clan-settings-panel"
-          style="display:none;background:rgba(14,11,4,0.85);border-radius:14px;
-            border:1px solid rgba(168,85,247,0.4);padding:12px;flex-shrink:0;max-height:50vh;overflow-y:auto">
-          <div id="clan-settings-content">جاري التحميل...</div>
-        </div>
-
-        <div style="flex:1;background:rgba(14,11,4,0.85);border-radius:14px;
-          border:1px solid rgba(200,169,64,0.25);display:flex;flex-direction:column;min-height:0">
-          <div style="background:linear-gradient(135deg,#a87e10,#f0c040);color:#1a0800;padding:9px 12px;font-weight:900;
-            font-size:13px;border-radius:14px 14px 0 0;flex-shrink:0">
-            💬 شات النادي
-          </div>
-          <div id="clan-chat-messages"
-            style="flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
-          </div>
-          <div style="padding:8px;border-top:1px solid rgba(255,255,255,0.07);display:flex;gap:6px;flex-shrink:0">
-            <input type="text" id="clan-chat-input" placeholder="رسالة للنادي..."
-              class="input-field" style="flex:1"
-              onkeydown="if(event.key==='Enter') sendClanMessage()">
-            ${perms.notify ? `<button onclick="openClanAnnouncementBox()" title="إعلان" style="padding:0 12px;background:rgba(168,85,247,0.2);color:#a78bfa;border:1px solid rgba(168,85,247,0.4);border-radius:8px;font-size:14px;cursor:pointer">📢</button>` : ''}
-            <button onclick="sendClanMessage()"
-              style="padding:0 14px;background:linear-gradient(135deg,#c8a940,#f0c040);color:#1a0800;
-                border:none;border-radius:8px;font-size:16px;cursor:pointer;font-weight:900">➤</button>
-          </div>
-        </div>
-      </div>`;
-    listenToClanChat();
+    sec.innerHTML =
+      '<div class="g-wrap">' +
+        '<div class="g-head"><span class="g-h1">الأندية</span><button class="c-new" style="background:var(--surface-2);color:var(--bone);border:1px solid var(--line-strong);box-shadow:none" onclick="clubAllSheet()">كل الأندية</button></div>' +
+        '<div class="cb-hero"><div class="cb-art">' + art + '</div>' +
+          '<div class="cb-name">' + escapeHTML(clan.name) + '</div>' +
+          '<div class="cb-meta">' + type.label + ' · <span class="c-num">' + (clan.memberCount || 1) + ' / ' + lvl.maxMembers + '</span> عضو · مستوى <span class="c-num">' + lvl.level + '</span></div>' +
+          '<div class="cb-xp"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="cb-xpt">' + (lvl.next ? '<span class="c-num">' + xp.toLocaleString('en-US') + ' / ' + lvl.next.xpNeeded.toLocaleString('en-US') + '</span> نقطة للمستوى ' + lvl.next.level : 'وصل النادي لأعلى مستوى') + '</div></div>' +
+        '<div class="cb-acts">' +
+          clubAction('bubble', 'دردشة النادي', 'تكلّم مع أعضاء ناديك', 'clubChatSheet()') +
+          clubAction('people', 'الأعضاء', 'الرتب والصلاحيات', 'showClanMembers()') +
+          (perms.createGames ? clubAction('cards', 'ابدأ جلسة', 'ادعُ ناديك للعب', "startClubGameSession('" + currentClanId + "')") : '') +
+          (perms.isOwner ? clubAction('shield', 'إعدادات النادي', 'النوع والصورة والإدارة', 'clubSettingsSheet()') : '') +
+        '</div>' +
+        '<button class="cb-leave" onclick="leaveClan()">مغادرة النادي</button>' +
+      '</div>';
   });
 }
 
-function clubBtnStyle(color) {
-  return `flex:1;background:rgba(255,255,255,0.05);color:${color};border:1px solid ${color}55;
-    border-radius:10px;font-size:11px;font-weight:700;padding:9px 4px;cursor:pointer;font-family:inherit`;
+function clubChatSheet() {
+  const perms = { notify: false };
+  db.ref('clans/' + currentClanId).once('value', snap => {
+    const clan = snap.val(); if (!clan) return;
+    const p = getMyClubPerms(clan, auth.currentUser.uid);
+    beeSheet.open('دردشة النادي',
+      '<div class="cc"><div id="clan-chat-messages" class="cc-msgs"></div>' +
+      '<div class="cc-bar"><input type="text" id="clan-chat-input" placeholder="رسالة للنادي..." autocomplete="off" enterkeyhint="send" onkeydown="if(event.key===\'Enter\') sendClanMessage()">' +
+      (p.notify ? '<button class="cc-ib" onclick="openClanAnnouncementBox()" aria-label="إعلان">📢</button>' : '') +
+      '<button class="cc-send" onclick="sendClanMessage()" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg></button></div></div>',
+      { tall: true, onClose: () => { if (clanChatListener) { clanChatListener.off(); clanChatListener = null; } } });
+    listenToClanChat();
+    void perms;
+  });
 }
 
-// ── من برا: تصفّح وإنشاء نادي ──
-function renderClubsBrowser(sec) {
-  sec.innerHTML = `
-    <div style="padding:14px;color:white;height:calc(100vh - 70px);overflow-y:auto">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h2 style="margin:0;font-size:18px;color:#f0c040">🛡️ النوادي</h2>
-        <button onclick="toggleCreateForm()"
-          style="background:linear-gradient(135deg,#c8a940,#f0c040);color:#1a0800;border:none;border-radius:10px;
-            padding:8px 14px;font-size:12px;font-weight:900;cursor:pointer">
-          + إنشاء نادي
-        </button>
-      </div>
+function clubSettingsSheet() {
+  beeSheet.open('إعدادات النادي', '<div id="clan-settings-panel" style="display:none"><div id="clan-settings-content">جاري التحميل...</div></div>', { tall: true });
+  showClanSettings();
+}
 
-      <div id="create-clan-form"
-        style="display:none;background:rgba(14,11,4,0.85);border-radius:14px;
-          border:1px solid rgba(200,169,64,0.3);padding:14px;margin-bottom:14px">
-        <h4 style="margin:0 0 10px;color:#f0c040;font-size:14px">إنشاء نادي جديد</h4>
-        <input type="text" id="new-clan-name" placeholder="اسم النادي (3-20 حرف)..."
-          class="input-field" style="margin-bottom:6px;width:100%;box-sizing:border-box">
-        <div id="clan-name-status" style="font-size:10px;color:#555;margin-bottom:10px;min-height:14px"></div>
-        <div style="font-size:12px;color:#aaa;margin-bottom:8px">نوع الانضمام:</div>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-          ${Object.entries(CLUB_TYPES).map(([key, t]) => `
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:white">
-              <input type="radio" name="clan-type" value="${key}" ${key==='open'?'checked':''}>
-              ${t.icon} ${t.label} — ${t.desc}
-            </label>`).join('')}
-        </div>
-        <button onclick="createClan()"
-          style="width:100%;padding:10px;background:linear-gradient(135deg,#c8a940,#f0c040);color:#1a0800;
-            border:none;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer">
-          تأسيس النادي 🛡️
-        </button>
-      </div>
-
-      <input type="text" id="clan-search-input" placeholder="🔍 ابحث عن نادي..."
-        class="input-field" style="width:100%;box-sizing:border-box;margin-bottom:12px"
-        oninput="searchClansList(this.value)">
-
-      <div id="clans-list">
-        <div style="text-align:center;color:#666;padding:30px">جاري التحميل...</div>
-      </div>
-    </div>`;
+function clubAllSheet() {
+  beeSheet.open('كل الأندية',
+    '<label class="g-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>' +
+    '<input type="text" id="clan-search-input" placeholder="ابحث عن نادي" autocomplete="off" oninput="searchClansList(this.value)"></label>' +
+    '<div id="clans-list" style="margin-top:12px"><div class="g-hint" style="text-align:center;padding:30px 0">جاري التحميل...</div></div>', { tall: true });
   loadClansList();
+}
+
+function clubCreateSheet() {
+  beeSheet.open('أسّس نادي',
+    '<div id="create-clan-form"><label class="g-search"><input type="text" id="new-clan-name" placeholder="اسم النادي (3-20 حرف)" autocomplete="off" maxlength="20"></label>' +
+    '<div class="cb-opts">' + Object.entries(CLUB_TYPES).map(([key, t]) =>
+      '<label class="cb-opt"><input type="radio" name="clan-type" value="' + key + '"' + (key === 'open' ? ' checked' : '') + '><span><b>' + t.label + '</b><small>' + t.desc + '</small></span></label>').join('') + '</div>' +
+    '<button class="gs-btn pri" style="width:100%;margin-top:16px" onclick="createClan()">تأسيس النادي</button></div>');
+  setTimeout(() => document.getElementById('new-clan-name')?.focus(), 350);
+}
+
+// ── من برا: لست في نادي ──
+function renderClubsBrowser(sec) {
+  sec.innerHTML =
+    '<div class="g-wrap">' +
+      '<div class="g-head"><span class="g-h1">الأندية</span></div>' +
+      '<div class="cb-hero"><div class="cb-art"><img class="cb-shield" src="assets/props3d/shield.webp" alt=""></div>' +
+        '<div class="cb-name">العب مع ناس يشبهونك</div><div class="cb-meta">انضم لنادي أو أسّس ناديك</div></div>' +
+      '<div class="cb-acts">' +
+        clubAction('people', 'ابحث عن نادي', 'انضم لنادي موجود', 'clubAllSheet()') +
+        clubAction('shield', 'أسّس نادي', 'اختر اسمًا ونوع الانضمام', 'clubCreateSheet()') +
+      '</div>' +
+    '</div>';
 }
 
 function toggleCreateForm() {
@@ -227,39 +187,22 @@ function renderClansListItems(clans) {
   if (!d) return;
 
   if (!clans.length) {
-    d.innerHTML = '<div style="text-align:center;color:#666;padding:40px">🛡️<br>لا توجد نوادي</div>';
+    d.innerHTML = '<div class="g-empty"><div>لا توجد أندية</div><small>جرّب اسمًا ثانيًا</small></div>';
     return;
   }
 
-  d.innerHTML = clans.map(c => {
+  d.innerHTML = clans.slice(0, 100).map(c => {
     const type  = CLUB_TYPES[c.type] || CLUB_TYPES.open;
     const lvl   = getClubLevelInfo(c.totalXp || 0);
-    const photo = c.photoURL
-      ? `<img src="${c.photoURL}" style="width:100%;height:100%;object-fit:cover">`
-      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px">🛡️</div>`;
+    const photo = c.photoURL ? '<img src="' + c.photoURL + '" alt="">' : '<img src="assets/props3d/shield.webp" alt="">';
     const full  = (c.memberCount || 1) >= lvl.maxMembers;
-
-    return `
-      <div style="background:rgba(14,11,4,0.7);border-radius:12px;border:1px solid rgba(200,169,64,0.18);
-        padding:11px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
-        <div style="width:42px;height:42px;border-radius:11px;overflow:hidden;flex-shrink:0;
-          background:rgba(200,169,64,0.1);border:1px solid rgba(200,169,64,0.25)">${photo}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:800;color:#f0e8d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-            [ ${escapeHTML(c.name)} ]
-          </div>
-          <div style="font-size:10px;color:#888;margin-top:2px">
-            👥 ${c.memberCount||1}/${lvl.maxMembers} · ${type.icon} ${type.label} · ⭐ ${lvl.level}
-          </div>
-        </div>
-        ${full ? '<span style="font-size:10px;color:#ff4757;font-weight:700;flex-shrink:0">مكتمل</span>'
-          : c.type === 'open'
-          ? `<button onclick="joinClan('${c.id}','${jsAttrEscape(c.name)}')" style="${clubJoinBtn('#2ed573','black')}">انضمام</button>`
-          : c.type === 'closed'
-          ? `<button onclick="requestJoinClan('${c.id}','${jsAttrEscape(c.name)}')" style="${clubJoinBtn('#6c63ff','white')}">طلب انضمام</button>`
-          : '<span style="font-size:10px;color:#ff4757;flex-shrink:0">🔒 خاص</span>'}
-      </div>`;
-  }).join('');
+    const act = full ? '<span class="cl-note">مكتمل</span>'
+      : c.type === 'open' ? '<button class="cl-btn" onclick="joinClan(\'' + c.id + '\',\'' + jsAttrEscape(c.name) + '\')">انضمام</button>'
+      : c.type === 'closed' ? '<button class="cl-btn sec" onclick="requestJoinClan(\'' + c.id + '\',\'' + jsAttrEscape(c.name) + '\')">طلب انضمام</button>'
+      : '<span class="cl-note">خاص</span>';
+    return '<div class="cl-row"><span class="cl-ph">' + photo + '</span><div class="cl-main"><div class="cl-name">' + escapeHTML(c.name) + '</div>' +
+      '<div class="cl-sub">' + type.label + ' · <span class="c-num">' + (c.memberCount || 1) + ' / ' + lvl.maxMembers + '</span> · مستوى <span class="c-num">' + lvl.level + '</span></div></div>' + act + '</div>';
+  }).join('') + (clans.length > 100 ? '<div class="g-hint" style="text-align:center;padding:12px 0">يظهر أول 100 نادي. استخدم البحث للوصول لغيرها</div>' : '');
 }
 
 function clubJoinBtn(bg, color) {
@@ -386,32 +329,32 @@ function showClanSettings() {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <div style="font-size:12px;color:#a78bfa;font-weight:800;margin-bottom:10px">⚙️ إعدادات النادي</div>
+        <div style="font-size:12px;color:#E2B04C;font-weight:800;margin-bottom:10px">⚙️ إعدادات النادي</div>
 
         <div style="margin-bottom:12px">
-          <div style="font-size:11px;color:#888;margin-bottom:6px">
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:6px">
             🖼️ صورة النادي ${!canChangePhoto ? '<span style="color:#ff4757">(يتطلب مستوى 2)</span>' : ''}
           </div>
           ${canChangePhoto ? `
             <input type="file" id="clan-photo-input" accept="image/*" style="display:none" onchange="handleClanPhotoUpload(this)">
             <button onclick="document.getElementById('clan-photo-input').click()"
-              style="padding:7px 14px;background:rgba(200,169,64,0.12);color:#f0c040;
-                border:1px solid rgba(200,169,64,0.3);border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit">
+              style="padding:7px 14px;background:rgba(226,176,76,0.12);color:#E2B04C;
+                border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit">
               📷 تغيير الصورة
             </button>
-            <span id="clan-photo-status" style="font-size:10px;color:#888;margin-right:6px"></span>
+            <span id="clan-photo-status" style="font-size:10px;color:#8B8B94;margin-right:6px"></span>
           ` : ''}
         </div>
 
         <div style="margin-bottom:12px">
-          <div style="font-size:11px;color:#888;margin-bottom:6px">نوع النادي</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:6px">نوع النادي</div>
           <div style="display:flex;gap:6px">
             ${Object.entries(CLUB_TYPES).map(([key, t]) => `
               <button onclick="changeClanType('${currentClanId}','${key}')"
                 style="flex:1;padding:7px 4px;border-radius:8px;font-size:10px;cursor:pointer;font-family:inherit;
-                  background:${clan.type===key?'rgba(200,169,64,0.2)':'rgba(255,255,255,0.05)'};
-                  color:${clan.type===key?'#f0c040':'#888'};
-                  border:1px solid ${clan.type===key?'rgba(200,169,64,0.4)':'rgba(255,255,255,0.1)'}">
+                  background:${clan.type===key?'rgba(226,176,76,0.2)':'rgba(255,255,255,0.05)'};
+                  color:${clan.type===key?'#E2B04C':'#8B8B94'};
+                  border:1px solid ${clan.type===key?'rgba(226,176,76,0.4)':'rgba(255,255,255,0.1)'}">
                 ${t.icon} ${t.label}
               </button>`).join('')}
           </div>
@@ -419,11 +362,11 @@ function showClanSettings() {
 
         ${(clan.pendingRequests && Object.keys(clan.pendingRequests).length) ? `
           <div style="margin-bottom:12px">
-            <div style="font-size:11px;color:#888;margin-bottom:6px">طلبات الانضمام (${Object.keys(clan.pendingRequests).length})</div>
+            <div style="font-size:11px;color:#8B8B94;margin-bottom:6px">طلبات الانضمام (${Object.keys(clan.pendingRequests).length})</div>
             ${Object.entries(clan.pendingRequests).map(([uid, r]) => `
               <div style="display:flex;align-items:center;gap:8px;padding:7px;background:rgba(255,255,255,0.04);
                 border-radius:8px;margin-bottom:5px">
-                <span style="flex:1;font-size:12px;color:#f0e8d0">${escapeHTML(r.username||'لاعب')}</span>
+                <span style="flex:1;font-size:12px;color:#F4F1EA">${escapeHTML(r.username||'لاعب')}</span>
                 <button onclick="acceptRequest('${currentClanId}','${uid}','${jsAttrEscape(r.username||'')}')"
                   style="background:#2ed573;color:black;border:none;border-radius:6px;font-size:10px;padding:5px 9px;cursor:pointer;font-family:inherit">قبول</button>
                 <button onclick="rejectRequest('${currentClanId}','${uid}')"
@@ -432,17 +375,17 @@ function showClanSettings() {
           </div>` : ''}
 
         <div>
-          <div style="font-size:11px;color:#888;margin-bottom:6px">المشرفون وصلاحياتهم</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:6px">المشرفون وصلاحياتهم</div>
           ${others.map(([uid, m]) => {
             const isMod = m.role === 'moderator';
             const p = (clan.modPerms && clan.modPerms[uid]) || {};
             return `
               <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:9px;margin-bottom:6px">
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:${isMod?'6px':'0'}">
-                  <span style="flex:1;font-size:12px;color:#f0e8d0">${escapeHTML(m.username||'عضو')}</span>
+                  <span style="flex:1;font-size:12px;color:#F4F1EA">${escapeHTML(m.username||'عضو')}</span>
                   ${!isMod
-                    ? `<button onclick="promoteToModerator('${currentClanId}','${uid}')" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">ترقية لمشرف 🛡️</button>`
-                    : `<button onclick="demoteModerator('${currentClanId}','${uid}')" style="background:rgba(168,85,247,0.15);color:#a78bfa;border:1px solid rgba(168,85,247,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">تخفيض</button>`}
+                    ? `<button onclick="promoteToModerator('${currentClanId}','${uid}')" style="background:rgba(226,176,76,0.15);color:#E2B04C;border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">ترقية لمشرف 🛡️</button>`
+                    : `<button onclick="demoteModerator('${currentClanId}','${uid}')" style="background:rgba(226,176,76,0.15);color:#E2B04C;border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">تخفيض</button>`}
                 </div>
                 ${isMod ? `
                   <div style="display:flex;flex-wrap:wrap;gap:4px">
@@ -456,7 +399,7 @@ function showClanSettings() {
                       </button>`).join('')}
                   </div>` : ''}
               </div>`;
-          }).join('') || '<div style="font-size:11px;color:#555;text-align:center;padding:8px">لا يوجد أعضاء آخرين بعد</div>'}
+          }).join('') || '<div style="font-size:11px;color:#8B8B94;text-align:center;padding:8px">لا يوجد أعضاء آخرين بعد</div>'}
         </div>
 
         <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07)">
@@ -575,11 +518,11 @@ function listenToClanChat() {
     const isAnnounce = msg.type === 'announcement';
     const bubble = document.createElement('div');
     if (isAnnounce) {
-      bubble.style.cssText = 'background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.35);border-radius:10px;padding:8px 10px;font-size:12px;color:#d8c8ff';
+      bubble.style.cssText = 'background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.35);border-radius:10px;padding:8px 10px;font-size:12px;color:#d8c8ff';
       bubble.innerHTML = `<b>📢 ${escapeHTML(msg.sender||'')}:</b> ${escapeHTML(msg.text||'')}`;
     } else {
-      bubble.style.cssText = 'background:rgba(255,255,255,0.05);border-radius:10px;padding:7px 10px;font-size:12px;color:#f0e8d0';
-      bubble.innerHTML = `<b style="color:#f0c040">${escapeHTML(msg.sender||'')}:</b> ${escapeHTML(msg.text||'')}`;
+      bubble.style.cssText = 'background:rgba(255,255,255,0.05);border-radius:10px;padding:7px 10px;font-size:12px;color:#F4F1EA';
+      bubble.innerHTML = `<b style="color:#E2B04C">${escapeHTML(msg.sender||'')}:</b> ${escapeHTML(msg.text||'')}`;
     }
     box.appendChild(bubble);
     box.scrollTop = box.scrollHeight;
@@ -630,7 +573,7 @@ function showClanMembers() {
   if (!modal || !content) return;
   resetModalStack();
   modal.style.display = 'flex';
-  content.innerHTML = '<div style="color:#888;text-align:center;padding:20px">جاري التحميل...</div>';
+  content.innerHTML = '<div style="color:#8B8B94;text-align:center;padding:20px">جاري التحميل...</div>';
 
   const user = auth.currentUser; if (!user || !currentClanId) return;
 
@@ -641,13 +584,13 @@ function showClanMembers() {
     const roleRank = { owner: 3, moderator: 2, member: 1 };
     members.sort((a, b) => (roleRank[b[1].role]||1) - (roleRank[a[1].role]||1));
 
-    const roleBadge = { owner: ['👑','المالك','#f0c040'], moderator: ['🛡️','مشرف','#a78bfa'], member: ['','عضو','#888'] };
+    const roleBadge = { owner: ['👑','المالك','#E2B04C'], moderator: ['🛡️','مشرف','#E2B04C'], member: ['','عضو','#8B8B94'] };
 
     content.innerHTML = `
       <div style="text-align:right">
-        <h3 style="margin:0 0 12px;color:#f0c040;font-size:15px">
+        <h3 style="margin:0 0 12px;color:#E2B04C;font-size:15px">
           🛡️ أعضاء [ ${escapeHTML(clan.name)} ]
-          <span style="font-size:11px;color:#888;font-weight:400">(${members.length})</span>
+          <span style="font-size:11px;color:#8B8B94;font-weight:400">(${members.length})</span>
         </h3>
         <div style="display:flex;flex-direction:column;gap:6px" id="clan-members-list"></div>
       </div>`;
@@ -661,15 +604,15 @@ function showClanMembers() {
       const row = document.createElement('div');
       row.style.cssText = `display:flex;align-items:center;gap:10px;padding:10px;
         background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
-        border-radius:12px;${isMe?'border-color:rgba(200,169,64,0.3)':''}`;
+        border-radius:12px;${isMe?'border-color:rgba(226,176,76,0.3)':''}`;
 
       const av = renderAvatarHTML({ username: m.username, photoURL: m.photoURL }, 36);
 
       row.innerHTML = `
         ${av}
         <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:700;color:#f0e8d0">
-            ${escapeHTML(m.username||'عضو')} ${isMe ? '<span style="font-size:9px;color:#c8a940">(أنت)</span>' : ''}
+          <div style="font-size:13px;font-weight:700;color:#F4F1EA">
+            ${escapeHTML(m.username||'عضو')} ${isMe ? '<span style="font-size:9px;color:#E2B04C">(أنت)</span>' : ''}
           </div>
           <div style="font-size:11px;margin-top:1px;color:${color}">${icon} ${label}</div>
         </div>

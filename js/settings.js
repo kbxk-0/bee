@@ -11,7 +11,7 @@ function openSettings() {
   panel.id    = 'settings-panel';
   panel.style.cssText = `
     position:fixed;inset:0;z-index:8500;
-    background:#0a0a14;overflow-y:auto;
+    background:#0B0B0D;overflow-y:auto;
     font-family:inherit;direction:rtl;
   `;
 
@@ -25,51 +25,51 @@ function openSettings() {
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-top:8px">
           <button onclick="document.getElementById('settings-panel').remove()"
             style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-              width:36px;height:36px;color:#aaa;cursor:pointer;font-size:16px;flex-shrink:0">
+              width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">
             ←
           </button>
-          <h2 style="margin:0;font-size:17px;color:#f0e8d0">⚙️ الإعدادات</h2>
+          <h2 style="margin:0;font-size:17px;color:#F4F1EA">⚙️ الإعدادات</h2>
         </div>
 
         <!-- الملف الشخصي -->
         <div onclick="document.getElementById('settings-panel').remove();showEditProfile()"
-          style="background:rgba(14,11,4,0.8);border:1px solid rgba(200,169,64,0.2);
+          style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px;display:flex;align-items:center;
           gap:12px;cursor:pointer">
           ${renderAvatarHTML(u, 50)}
           <div style="flex:1;min-width:0">
-            <div style="font-size:14px;font-weight:800;color:#f0e8d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            <div style="font-size:14px;font-weight:800;color:#F4F1EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
               ${escapeHTML(u.username || 'لاعب')}
             </div>
-            <div style="font-size:11px;color:#705030;margin-top:2px">👤 تعديل الاسم والصورة الشخصية</div>
+            <div style="font-size:11px;color:#8B8B94;margin-top:2px">👤 تعديل الاسم والصورة الشخصية</div>
           </div>
-          <div style="color:#705030;font-size:20px;flex-shrink:0">‹</div>
+          <div style="color:#8B8B94;font-size:20px;flex-shrink:0">‹</div>
         </div>
 
         <!-- بطاقة الحساب -->
-        <div style="background:rgba(14,11,4,0.8);border:1px solid rgba(200,169,64,0.2);
+        <div style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px">
-          <div style="font-size:11px;color:#705030;margin-bottom:10px;font-weight:700">👤 الحساب</div>
-          <div style="font-size:13px;color:#888;margin-bottom:4px">البريد الإلكتروني</div>
-          <div style="font-size:14px;color:#f0e8d0;margin-bottom:12px">${user.email}</div>
-          <div style="font-size:13px;color:#888;margin-bottom:4px">عضو منذ</div>
-          <div style="font-size:14px;color:#f0e8d0;margin-bottom:12px">
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:10px;font-weight:700">👤 الحساب</div>
+          <div style="font-size:13px;color:#8B8B94;margin-bottom:4px">البريد الإلكتروني</div>
+          <div style="font-size:14px;color:#F4F1EA;margin-bottom:12px">${user.email}</div>
+          <div style="font-size:13px;color:#8B8B94;margin-bottom:4px">عضو منذ</div>
+          <div style="font-size:14px;color:#F4F1EA;margin-bottom:12px">
             ${user.metadata && user.metadata.creationTime
               ? new Date(user.metadata.creationTime).toLocaleDateString('ar', { day:'numeric', month:'long', year:'numeric' })
               : '—'}
           </div>
           <button onclick="changePassword()"
-            style="width:100%;padding:10px;background:rgba(108,99,255,0.15);color:#a78bfa;
-              border:1px solid rgba(108,99,255,0.3);border-radius:10px;font-size:13px;
+            style="width:100%;padding:10px;background:rgba(226,176,76,0.15);color:#E2B04C;
+              border:1px solid rgba(226,176,76,0.3);border-radius:10px;font-size:13px;
               cursor:pointer;font-weight:700;font-family:inherit">
             🔑 تغيير كلمة المرور
           </button>
         </div>
 
         <!-- الخصوصية -->
-        <div style="background:rgba(14,11,4,0.8);border:1px solid rgba(200,169,64,0.2);
+        <div style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px">
-          <div style="font-size:11px;color:#705030;margin-bottom:12px;font-weight:700">🔒 الخصوصية</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:12px;font-weight:700">🔒 الخصوصية</div>
 
           ${settingToggle('show-online', 'إظهار حالة الأونلاين', 'يرى أصدقاؤك أنك متصل', u.privacy?.showOnline !== false)}
           ${settingToggle('show-stats',  'إظهار إحصائيات الألعاب', 'يرى الآخرون نتائجك', u.privacy?.showStats !== false)}
@@ -78,9 +78,9 @@ function openSettings() {
         </div>
 
         <!-- الإشعارات -->
-        <div style="background:rgba(14,11,4,0.8);border:1px solid rgba(200,169,64,0.2);
+        <div style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px">
-          <div style="font-size:11px;color:#705030;margin-bottom:12px;font-weight:700">🔔 الإشعارات</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:12px;font-weight:700">🔔 الإشعارات</div>
 
           ${settingToggle('notif-friends', 'إشعارات الأصدقاء',    'عند إضافة صديق جديد',    u.notifSettings?.friends  !== false)}
           ${settingToggle('notif-gifts',   'إشعارات الهدايا',     'عند استلام هدية',         u.notifSettings?.gifts    !== false)}
@@ -90,8 +90,8 @@ function openSettings() {
 
         <!-- حفظ -->
         <button onclick="saveSettings()"
-          style="width:100%;padding:14px;background:linear-gradient(135deg,#c8a940,#f0c040);
-            color:#1a0e00;border:none;border-radius:14px;font-weight:900;font-size:15px;
+          style="width:100%;padding:14px;background:#E2B04C;
+            color:#0B0B0D;border:none;border-radius:14px;font-weight:900;font-size:15px;
             cursor:pointer;font-family:inherit;margin-bottom:16px">
           حفظ الإعدادات ✓
         </button>
@@ -107,7 +107,7 @@ function openSettings() {
             🗑️ حذف الحساب نهائياً
           </button>
           <button onclick="doLogout()"
-            style="width:100%;padding:10px;background:rgba(255,255,255,0.05);color:#888;
+            style="width:100%;padding:10px;background:rgba(255,255,255,0.05);color:#8B8B94;
               border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:13px;
               cursor:pointer;font-weight:700;font-family:inherit">
             🚪 تسجيل الخروج
@@ -132,15 +132,15 @@ function settingToggle(id, title, subtitle, checked) {
     <div style="display:flex;align-items:center;justify-content:space-between;
       padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
       <div>
-        <div style="font-size:13px;color:#f0e8d0;font-weight:600">${title}</div>
-        <div style="font-size:11px;color:#555;margin-top:1px">${subtitle}</div>
+        <div style="font-size:13px;color:#F4F1EA;font-weight:600">${title}</div>
+        <div style="font-size:11px;color:#8B8B94;margin-top:1px">${subtitle}</div>
       </div>
       <label style="position:relative;display:inline-block;width:46px;height:26px;flex-shrink:0">
         <input type="checkbox" id="${id}" ${checked ? 'checked' : ''}
           style="opacity:0;width:0;height:0">
         <span onclick="toggleSwitch('${id}')" style="position:absolute;cursor:pointer;
           inset:0;border-radius:26px;transition:.3s;
-          background:${checked ? 'linear-gradient(135deg,#c8a940,#f0c040)' : '#2a2a3f'}" id="sw-${id}">
+          background:${checked ? '#E2B04C' : '#2A2A31'}" id="sw-${id}">
           <span style="position:absolute;content:'';height:20px;width:20px;left:3px;bottom:3px;
             background:white;border-radius:50%;transition:.3s;
             transform:${checked ? 'translateX(20px)' : 'translateX(0)'}" id="knob-${id}">
@@ -156,7 +156,7 @@ function toggleSwitch(id) {
   const knob  = document.getElementById('knob-' + id);
   if (!input) return;
   input.checked = !input.checked;
-  if (sw)   sw.style.background   = input.checked ? 'linear-gradient(135deg,#c8a940,#f0c040)' : '#2a2a3f';
+  if (sw)   sw.style.background   = input.checked ? '#E2B04C' : '#2A2A31';
   if (knob) knob.style.transform  = input.checked ? 'translateX(20px)' : 'translateX(0)';
   Sounds.play('toggle'); Haptic.light();
 }

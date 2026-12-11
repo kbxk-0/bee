@@ -23,10 +23,10 @@ const Toast = (() => {
   };
 
   const STYLE = {
-    gold:    { border: 'rgba(200,169,64,0.55)', bg: 'rgba(24,18,2,0.92)',  bar: '#f0c040' },
+    gold:    { border: 'rgba(226,176,76,0.55)', bg: 'rgba(24,18,2,0.92)',  bar: '#E2B04C' },
     success: { border: 'rgba(5,150,105,0.5)',   bg: 'rgba(2,20,10,0.92)',  bar: '#10b981' },
     error:   { border: 'rgba(220,38,38,0.5)',   bg: 'rgba(20,2,2,0.92)',   bar: '#ef4444' },
-    warning: { border: 'rgba(245,158,11,0.5)',  bg: 'rgba(20,14,2,0.92)',  bar: '#f59e0b' },
+    warning: { border: 'rgba(245,158,11,0.5)',  bg: 'rgba(20,14,2,0.92)',  bar: '#E2B04C' },
     info:    { border: 'rgba(99,102,241,0.5)',  bg: 'rgba(8,8,22,0.92)',   bar: '#818cf8' }
   };
 
@@ -97,7 +97,7 @@ const Toast = (() => {
       'font-family:Cairo,sans-serif',
       'font-size:13px',
       'font-weight:600',
-      'color:#f0e8d0',
+      'color:#F4F1EA',
       'direction:rtl',
       'flex:1',
       'line-height:1.45'

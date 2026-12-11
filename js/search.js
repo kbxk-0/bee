@@ -9,7 +9,7 @@ function openSearch() {
   const panel = document.createElement('div');
   panel.id    = 'search-panel';
   panel.style.cssText = `
-    position:fixed;inset:0;z-index:8500;background:#0a0a14;
+    position:fixed;inset:0;z-index:8500;background:#0B0B0D;
     display:flex;flex-direction:column;font-family:inherit;direction:rtl;
   `;
 
@@ -18,7 +18,7 @@ function openSearch() {
       display:flex;gap:10px;align-items:center;flex-shrink:0">
       <button onclick="document.getElementById('search-panel').remove()"
         style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:36px;height:36px;color:#aaa;cursor:pointer;font-size:16px;flex-shrink:0">
+          width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">
         ←
       </button>
       <div style="flex:1;position:relative">
@@ -30,7 +30,7 @@ function openSearch() {
             color:white;border-radius:12px;padding:10px 40px 10px 12px;
             font-family:inherit;font-size:14px;box-sizing:border-box;outline:none">
         <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-          color:#555;font-size:16px;pointer-events:none">🔍</span>
+          color:#8B8B94;font-size:16px;pointer-events:none">🔍</span>
       </div>
     </div>
 
@@ -48,7 +48,7 @@ function openSearch() {
     <div id="search-results" style="flex:1;overflow-y:auto;padding:10px 14px">
       <div style="text-align:center;padding:60px 20px">
         <div style="font-size:48px;margin-bottom:12px">🔍</div>
-        <div style="color:#555;font-size:13px">ابحث عن أي شخص أو كلان</div>
+        <div style="color:#8B8B94;font-size:13px">ابحث عن أي شخص أو كلان</div>
       </div>
     </div>`;
 
@@ -61,9 +61,9 @@ let searchTimer  = null;
 
 function filterBtnStyle(active) {
   return `padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;
-    font-family:inherit;font-weight:700;border:1px solid ${active ? 'var(--accent,#c8a940)' : '#2a2a3f'};
-    background:${active ? 'rgba(200,169,64,0.15)' : '#1a1a28'};
-    color:${active ? '#c8a940' : '#888'}`;
+    font-family:inherit;font-weight:700;border:1px solid ${active ? 'var(--accent,#E2B04C)' : '#2A2A31'};
+    background:${active ? 'rgba(226,176,76,0.15)' : '#1a1a28'};
+    color:${active ? '#E2B04C' : '#8B8B94'}`;
 }
 
 function setSearchFilter(filter) {
@@ -82,13 +82,13 @@ function handleGlobalSearch(val) {
   const q = val.trim();
   if (q.length < 2) {
     document.getElementById('search-results').innerHTML = `
-      <div style="text-align:center;padding:40px;color:#555;font-size:12px">
+      <div style="text-align:center;padding:40px;color:#8B8B94;font-size:12px">
         اكتب حرفين على الأقل للبحث
       </div>`;
     return;
   }
   const res = document.getElementById('search-results');
-  res.innerHTML = '<div style="text-align:center;color:#555;padding:30px;font-size:12px">جاري البحث...</div>';
+  res.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:30px;font-size:12px">جاري البحث...</div>';
   searchTimer = setTimeout(() => runSearch(q), 350);
 }
 
@@ -136,7 +136,7 @@ function renderSearchResults(results, q) {
     res.innerHTML = `
       <div style="text-align:center;padding:50px 20px">
         <div style="font-size:36px;margin-bottom:10px">😕</div>
-        <div style="color:#555;font-size:13px">لا نتائج لـ "${escapeHTML(q)}"</div>
+        <div style="color:#8B8B94;font-size:13px">لا نتائج لـ "${escapeHTML(q)}"</div>
       </div>`;
     return;
   }
@@ -145,13 +145,13 @@ function renderSearchResults(results, q) {
 
   // ── اللاعبون ──
   if (players.length) {
-    html += `<div style="font-size:11px;color:#705030;margin-bottom:8px;font-weight:700">
+    html += `<div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">
       👤 لاعبون (${players.length})</div>`;
 
     html += players.map(p => {
       const isMe = p.uid === myUid;
       const av   = p.photoURL
-        ? `<img src="${p.photoURL}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(200,169,64,0.3)">`
+        ? `<img src="${p.photoURL}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(226,176,76,0.3)">`
         : `<div style="width:44px;height:44px;border-radius:50%;background:${getAvatarColor(p.username||'?')};
             display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:white;flex-shrink:0">
             ${(p.username||'?').charAt(0).toUpperCase()}</div>`;
@@ -160,7 +160,7 @@ function renderSearchResults(results, q) {
       const name = escapeHTML(p.username || 'لاعب');
       const highlighted = name.replace(
         new RegExp(escapeHTML(q), 'gi'),
-        m => `<span style="color:#c8a940;font-weight:900">${m}</span>`
+        m => `<span style="color:#E2B04C;font-weight:900">${m}</span>`
       );
 
       return `
@@ -170,12 +170,12 @@ function renderSearchResults(results, q) {
             border-radius:14px;margin-bottom:8px;cursor:pointer">
           ${av}
           <div style="flex:1;min-width:0">
-            <div style="font-size:14px;font-weight:700;color:#f0e8d0">
+            <div style="font-size:14px;font-weight:700;color:#F4F1EA">
               ${highlighted}
-              ${isMe ? '<span style="font-size:9px;color:#c8a940">(أنت)</span>' : ''}
-              ${p.isVIP ? '<span style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a0800;font-size:8px;padding:1px 5px;border-radius:6px;font-weight:900;margin-right:3px">VIP</span>' : ''}
+              ${isMe ? '<span style="font-size:9px;color:#E2B04C">(أنت)</span>' : ''}
+              ${p.isVIP ? '<span style="background:#E2B04C;color:#0B0B0D;font-size:8px;padding:1px 5px;border-radius:6px;font-weight:900;margin-right:3px">VIP</span>' : ''}
             </div>
-            <div style="font-size:11px;color:#555;margin-top:2px">
+            <div style="font-size:11px;color:#8B8B94;margin-top:2px">
               ⭐ Lv.${p.level||1}
               ${p.clan ? ` · ⚔️ ${escapeHTML(p.clan)}` : ''}
               · 🪙 ${(p.coins||0).toLocaleString('ar')}
@@ -189,7 +189,7 @@ function renderSearchResults(results, q) {
   // ── الكلانات ──
   if (clans.length) {
     if (players.length) html += `<div style="height:8px"></div>`;
-    html += `<div style="font-size:11px;color:#705030;margin-bottom:8px;font-weight:700">
+    html += `<div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">
       ⚔️ كلانات (${clans.length})</div>`;
 
     const typeIcons = { open: '🔓', request: '📋', closed: '🔒' };
@@ -199,7 +199,7 @@ function renderSearchResults(results, q) {
       const name        = escapeHTML(c.name || 'كلان');
       const highlighted = name.replace(
         new RegExp(escapeHTML(q), 'gi'),
-        m => `<span style="color:#c8a940;font-weight:900">${m}</span>`
+        m => `<span style="color:#E2B04C;font-weight:900">${m}</span>`
       );
       const alreadyIn = currentClan === c.name;
 
@@ -208,13 +208,13 @@ function renderSearchResults(results, q) {
           background:rgba(255,255,255,0.04);border:1px solid ${alreadyIn ? 'rgba(46,213,115,0.3)' : 'rgba(255,255,255,0.07)'};
           border-radius:14px;margin-bottom:8px">
           <div style="width:44px;height:44px;border-radius:12px;
-            background:linear-gradient(135deg,rgba(108,99,255,0.3),rgba(168,85,247,0.2));
+            background:linear-gradient(135deg,rgba(226,176,76,0.3),rgba(226,176,76,0.2));
             display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">
             ⚔️
           </div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:14px;font-weight:700;color:#f0e8d0">[ ${highlighted} ]</div>
-            <div style="font-size:11px;color:#555;margin-top:2px">
+            <div style="font-size:14px;font-weight:700;color:#F4F1EA">[ ${highlighted} ]</div>
+            <div style="font-size:11px;color:#8B8B94;margin-top:2px">
               👥 ${c.memberCount||1} عضو
               · ${typeIcons[c.type]||'🔓'} ${typeNames[c.type]||'مفتوح'}
             </div>
@@ -222,7 +222,7 @@ function renderSearchResults(results, q) {
           ${alreadyIn
             ? '<span style="font-size:11px;color:#2ed573;font-weight:700">كلانك ✓</span>'
             : currentClan
-            ? '<span style="font-size:11px;color:#555">في كلان</span>'
+            ? '<span style="font-size:11px;color:#8B8B94">في كلان</span>'
             : c.type === 'open'
             ? `<button onclick="joinClanFromSearch('${c.id}','${escapeHTML(c.name)}')"
                 style="background:#2ed573;color:black;border:none;border-radius:8px;

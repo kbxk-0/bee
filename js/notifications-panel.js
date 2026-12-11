@@ -65,7 +65,7 @@ function openNotificationsPanel() {
   panel.id    = 'notif-panel';
   panel.style.cssText = [
     'position:fixed', 'inset:0', 'z-index:8500',
-    'background:#0a0a14',
+    'background:#0B0B0D',
     'display:flex', 'flex-direction:column',
     'font-family:inherit', 'direction:rtl'
   ].join(';');
@@ -75,18 +75,18 @@ function openNotificationsPanel() {
       display:flex;align-items:center;gap:12px;flex-shrink:0">
       <button onclick="document.getElementById('notif-panel').remove()"
         style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:36px;height:36px;color:#aaa;cursor:pointer;font-size:16px;flex-shrink:0">
+          width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">
         ←
       </button>
-      <h2 style="margin:0;font-size:16px;color:#f0e8d0;flex:1">🔔 الإشعارات</h2>
+      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1">🔔 الإشعارات</h2>
       <button onclick="_markAllRead('${user.uid}')"
-        style="background:none;border:none;color:#c8a940;font-size:12px;
+        style="background:none;border:none;color:#E2B04C;font-size:12px;
           cursor:pointer;font-family:inherit;font-weight:700">
         قراءة الكل ✓
       </button>
     </div>
     <div id="notif-list" style="flex:1;overflow-y:auto">
-      <div style="text-align:center;color:#555;padding:40px;font-size:13px">
+      <div style="text-align:center;color:#8B8B94;padding:40px;font-size:13px">
         جاري التحميل...
       </div>
     </div>`;
@@ -120,7 +120,7 @@ function _loadNotifications(uid) {
         list.innerHTML = `
           <div style="text-align:center;padding:60px 20px">
             <div style="font-size:48px;margin-bottom:12px">🔔</div>
-            <div style="color:#555;font-size:13px">لا توجد إشعارات بعد</div>
+            <div style="color:#8B8B94;font-size:13px">لا توجد إشعارات بعد</div>
           </div>`;
         return;
       }
@@ -140,15 +140,15 @@ function _loadNotifications(uid) {
             data-notif-id="${n.id}"
             style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;
               border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;
-              background:${isNew ? 'rgba(200,169,64,0.05)' : 'transparent'}">
+              background:${isNew ? 'rgba(226,176,76,0.05)' : 'transparent'}">
             <div style="width:42px;height:42px;border-radius:50%;flex-shrink:0;
-              background:rgba(200,169,64,0.1);border:1px solid rgba(200,169,64,0.18);
+              background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.18);
               display:flex;align-items:center;justify-content:center;font-size:19px">
               ${icon}
             </div>
             <div style="flex:1;min-width:0">
               <div style="font-size:13px;font-weight:${isNew ? '800' : '600'};
-                color:${isNew ? '#f0e8d0' : '#888'};margin-bottom:3px">
+                color:${isNew ? '#F4F1EA' : '#8B8B94'};margin-bottom:3px">
                 ${typeof escapeHTML === 'function' ? escapeHTML(n.title || '') : (n.title || '')}
               </div>
               <div style="font-size:12px;color:#666;line-height:1.4">
@@ -157,7 +157,7 @@ function _loadNotifications(uid) {
               ${time ? `<div style="font-size:10px;color:#444;margin-top:4px">${time}</div>` : ''}
             </div>
             ${isNew ? `<div style="width:8px;height:8px;border-radius:50%;
-              background:#c8a940;flex-shrink:0;margin-top:6px;flex-shrink:0"></div>` : ''}
+              background:#E2B04C;flex-shrink:0;margin-top:6px;flex-shrink:0"></div>` : ''}
           </div>`;
       }).join('');
 
@@ -171,7 +171,7 @@ function _markRead(uid, notifId, el) {
   db.ref('notifications/' + uid + '/feed/' + notifId + '/read').set(true);
   if (el) {
     el.style.background = 'transparent';
-    el.querySelector('[style*="border-radius:50%"][style*="background:#c8a940"]')?.remove();
+    el.querySelector('[style*="border-radius:50%"][style*="background:#E2B04C"]')?.remove();
   }
 }
 

@@ -19,7 +19,7 @@ function formatTimeLeft(ms) {
 function renderInventory() {
   const list = document.getElementById('inventory-list');
   if (!list || !auth.currentUser) return;
-  list.innerHTML = '<div style="text-align:center;color:#888;padding:20px">جاري التحميل...</div>';
+  list.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
   clearInterval(window._invCountdownTimer); // نوقف أي عداد قديم قبل لا نبني واحد جديد
 
   db.ref('users/' + auth.currentUser.uid + '/inventory').once('value', snap => {
@@ -29,10 +29,10 @@ function renderInventory() {
       list.innerHTML = `
         <div style="text-align:center;padding:50px 20px">
           <div style="font-size:48px;margin-bottom:12px">🎒</div>
-          <div style="color:#888;font-size:14px;font-weight:700">حقيبتك فارغة</div>
+          <div style="color:#8B8B94;font-size:14px;font-weight:700">حقيبتك فارغة</div>
           <button onclick="showSection('store')"
-            style="margin-top:16px;padding:10px 24px;background:linear-gradient(135deg,#c8a940,#f0c040);
-              color:#1a0e00;border:none;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit">
+            style="margin-top:16px;padding:10px 24px;background:#E2B04C;
+              color:#0B0B0D;border:none;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit">
             اذهب للمتجر 🛒
           </button>
         </div>`;
@@ -66,31 +66,31 @@ function renderInventory() {
           border-radius:14px;margin-bottom:8px;opacity:${isExpired ? '0.7' : '1'}">
 
           <div style="width:42px;height:42px;border-radius:12px;
-            background:${isExpired ? 'rgba(255,71,87,0.1)' : 'rgba(200,169,64,0.1)'};
+            background:${isExpired ? 'rgba(255,71,87,0.1)' : 'rgba(226,176,76,0.1)'};
             display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
             ${icon}
           </div>
 
           <div style="flex:1;min-width:0">
             <div style="font-size:13px;font-weight:700;
-              color:${item.color || (isExpired ? '#ff4757' : '#f0e8d0')};
+              color:${item.color || (isExpired ? '#ff4757' : '#F4F1EA')};
               white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
               ${escapeHTML(key.replace('frame_','').replace('effect_',''))}
             </div>
             <div id="countdown-${key}" style="font-size:10px;margin-top:2px;
-              color:${isExpired ? '#ff4757' : days !== null && days <= 3 ? '#fbbf24' : '#888'}">
+              color:${isExpired ? '#ff4757' : days !== null && days <= 3 ? '#E2B04C' : '#8B8B94'}">
               ${isExpired ? '⚠️ منتهي' : item.expires ? formatTimeLeft(left) : '♾️ دائم'}
             </div>
           </div>
 
           ${isExpired ? `
             <button onclick="renewItem('${key}','${cat}',${renewPrice})"
-              style="background:linear-gradient(135deg,#c8a940,#f0c040);color:#1a0e00;border:none;
+              style="background:#E2B04C;color:#0B0B0D;border:none;
                 border-radius:8px;font-size:11px;padding:7px 12px;cursor:pointer;
                 font-weight:900;font-family:inherit;flex-shrink:0">
               🔄 تجديد<br><span style="font-size:9px">${renewPrice} 🪙</span>
             </button>` : item.expires && days <= 3 ? `
-            <div style="font-size:9px;color:#fbbf24;text-align:center;flex-shrink:0;font-weight:700">
+            <div style="font-size:9px;color:#E2B04C;text-align:center;flex-shrink:0;font-weight:700">
               ينتهي<br>قريباً!
             </div>` : ''}
         </div>`;
@@ -98,7 +98,7 @@ function renderInventory() {
 
     list.innerHTML = `
       ${active.length ? `
-        <div style="font-size:11px;color:#888;margin-bottom:8px;padding:0 2px">
+        <div style="font-size:11px;color:#8B8B94;margin-bottom:8px;padding:0 2px">
           ✅ النشطة (${active.length})
         </div>
         ${active.map(i => renderItem(i, false)).join('')}
@@ -111,7 +111,7 @@ function renderInventory() {
         ${expired.map(i => renderItem(i, true)).join('')}
       ` : ''}
 
-      <div style="font-size:11px;color:#888;margin:18px 0 8px;padding:0 2px">📜 سجل المشتريات</div>
+      <div style="font-size:11px;color:#8B8B94;margin:18px 0 8px;padding:0 2px">📜 سجل المشتريات</div>
       <div id="purchase-history-list"></div>`;
 
     loadPurchaseHistory();
@@ -139,7 +139,7 @@ function renderInventory() {
 function loadPurchaseHistory() {
   const box = document.getElementById('purchase-history-list');
   if (!box || !auth.currentUser) return;
-  box.innerHTML = '<div style="text-align:center;color:#555;padding:10px;font-size:11px">جاري التحميل...</div>';
+  box.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:10px;font-size:11px">جاري التحميل...</div>';
 
   db.ref('purchase_history/' + auth.currentUser.uid).limitToLast(30).once('value', snap => {
     const entries = [];
@@ -147,7 +147,7 @@ function loadPurchaseHistory() {
     entries.reverse(); // الأحدث أول
 
     if (!entries.length) {
-      box.innerHTML = `<div style="text-align:center;color:#555;padding:14px;font-size:11px">لا توجد مشتريات سابقة</div>`;
+      box.innerHTML = `<div style="text-align:center;color:#8B8B94;padding:14px;font-size:11px">لا توجد مشتريات سابقة</div>`;
       return;
     }
 
@@ -158,12 +158,12 @@ function loadPurchaseHistory() {
         <div style="display:flex;align-items:center;justify-content:space-between;
           padding:9px 12px;background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:6px">
           <div style="min-width:0">
-            <div style="font-size:12px;font-weight:700;color:#f0e8d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            <div style="font-size:12px;font-weight:700;color:#F4F1EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
               ${escapeHTML(e.item || '—')}
             </div>
-            <div style="font-size:10px;color:#555577;margin-top:1px">${dateStr}</div>
+            <div style="font-size:10px;color:#8B8B94;margin-top:1px">${dateStr}</div>
           </div>
-          <div style="color:#fbbf24;font-weight:800;font-size:12px;flex-shrink:0">- ${e.price || 0} 🪙</div>
+          <div style="color:#E2B04C;font-weight:800;font-size:12px;flex-shrink:0">- ${e.price || 0} 🪙</div>
         </div>`;
     }).join('');
   });

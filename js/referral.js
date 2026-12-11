@@ -25,7 +25,7 @@ function openReferral() {
   if (!modal || !content) return;
   saveModalSnapshot();
   modal.style.display = 'flex';
-  content.innerHTML = '<div style="text-align:center;color:#888;padding:20px">جاري التحميل...</div>';
+  content.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
 
   const user = auth.currentUser; if (!user) return;
   const myCode = generateReferralCode(user.uid);
@@ -37,25 +37,25 @@ function openReferral() {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <h3 style="margin:0 0 14px;color:#f0c040;font-size:15px">🎁 نظام الإحالة</h3>
+        <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px">🎁 نظام الإحالة</h3>
 
         <!-- كودك -->
-        <div style="background:linear-gradient(135deg,rgba(200,169,64,.15),rgba(200,169,64,.08));
-          border:1px solid rgba(200,169,64,.35);border-radius:16px;padding:16px;
+        <div style="background:linear-gradient(135deg,rgba(226,176,76,.15),rgba(226,176,76,.08));
+          border:1px solid rgba(226,176,76,.35);border-radius:16px;padding:16px;
           text-align:center;margin-bottom:14px">
-          <div style="font-size:11px;color:#888;margin-bottom:8px">كود الإحالة الخاص بك</div>
-          <div style="font-size:26px;font-weight:900;color:#f0c040;letter-spacing:4px;
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">كود الإحالة الخاص بك</div>
+          <div style="font-size:26px;font-weight:900;color:#E2B04C;letter-spacing:4px;
             font-family:monospace;margin-bottom:12px">${myCode}</div>
           <div style="display:flex;gap:8px;justify-content:center">
             <button onclick="copyReferralCode('${myCode}')"
-              style="padding:8px 20px;background:linear-gradient(135deg,#c8a940,#f0c040);
-                color:#1a0e00;border:none;border-radius:10px;font-weight:900;
+              style="padding:8px 20px;background:#E2B04C;
+                color:#0B0B0D;border:none;border-radius:10px;font-weight:900;
                 cursor:pointer;font-family:inherit;font-size:12px">
               📋 نسخ الكود
             </button>
             <button onclick="shareReferral('${myCode}')"
-              style="padding:8px 16px;background:rgba(200,169,64,.15);color:#c8a940;
-                border:1px solid rgba(200,169,64,.3);border-radius:10px;font-weight:700;
+              style="padding:8px 16px;background:rgba(226,176,76,.15);color:#E2B04C;
+                border:1px solid rgba(226,176,76,.3);border-radius:10px;font-weight:700;
                 cursor:pointer;font-family:inherit;font-size:12px">
               📤 مشاركة
             </button>
@@ -67,18 +67,18 @@ function openReferral() {
           <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
             border-radius:12px;padding:12px;text-align:center">
             <div style="font-size:24px;font-weight:900;color:#2ed573">${invited.length}</div>
-            <div style="font-size:10px;color:#888;margin-top:3px">مستخدم مدعو</div>
+            <div style="font-size:10px;color:#8B8B94;margin-top:3px">مستخدم مدعو</div>
           </div>
           <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
             border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:24px;font-weight:900;color:#fbbf24">🪙 ${earned}</div>
-            <div style="font-size:10px;color:#888;margin-top:3px">كوينز مكتسبة</div>
+            <div style="font-size:24px;font-weight:900;color:#E2B04C">🪙 ${earned}</div>
+            <div style="font-size:10px;color:#8B8B94;margin-top:3px">كوينز مكتسبة</div>
           </div>
         </div>
 
         <!-- كيف يعمل -->
         <div style="background:rgba(255,255,255,.03);border-radius:12px;padding:12px;margin-bottom:14px">
-          <div style="font-size:11px;color:#888;margin-bottom:8px;font-weight:700">كيف يعمل؟</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">كيف يعمل؟</div>
           ${[
             ['1', 'شارك كودك مع أصدقائك'],
             ['2', 'يدخلون الكود عند التسجيل'],
@@ -86,8 +86,8 @@ function openReferral() {
           ].map(([n, t]) => `
             <div style="display:flex;align-items:center;gap:10px;padding:5px 0;
               border-bottom:1px solid rgba(255,255,255,.04)">
-              <div style="width:22px;height:22px;border-radius:50%;background:rgba(200,169,64,.2);
-                color:#c8a940;font-size:11px;font-weight:900;display:flex;
+              <div style="width:22px;height:22px;border-radius:50%;background:rgba(226,176,76,.2);
+                color:#E2B04C;font-size:11px;font-weight:900;display:flex;
                 align-items:center;justify-content:center;flex-shrink:0">${n}</div>
               <div style="font-size:12px;color:#b0a0d0">${t}</div>
             </div>`).join('')}
@@ -95,15 +95,15 @@ function openReferral() {
 
         <!-- قائمة المدعوين -->
         ${invited.length ? `
-          <div style="font-size:11px;color:#888;margin-bottom:8px">المستخدمون الذين دعوتهم</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">المستخدمون الذين دعوتهم</div>
           <div style="display:flex;flex-direction:column;gap:5px">
             ${invited.slice(-5).reverse().map(inv => `
               <div style="display:flex;align-items:center;gap:8px;padding:8px;
                 background:rgba(46,213,115,.05);border:1px solid rgba(46,213,115,.15);
                 border-radius:10px;font-size:12px">
                 <span style="color:#2ed573">✓</span>
-                <span style="color:#f0e8d0">${escapeHTML(inv.username || 'مستخدم')}</span>
-                <span style="color:#555;font-size:10px;margin-right:auto">
+                <span style="color:#F4F1EA">${escapeHTML(inv.username || 'مستخدم')}</span>
+                <span style="color:#8B8B94;font-size:10px;margin-right:auto">
                   +${REFERRAL_BONUS_INVITER} 🪙
                 </span>
               </div>`).join('')}
@@ -113,7 +113,7 @@ function openReferral() {
         <!-- إدخال كود الإحالة -->
         ${!data.usedCode ? `
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)">
-            <div style="font-size:11px;color:#888;margin-bottom:8px">هل دعاك أحد؟ أدخل كوده</div>
+            <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">هل دعاك أحد؟ أدخل كوده</div>
             <div style="display:flex;gap:8px">
               <input type="text" id="ref-code-input" placeholder="BEE..."
                 class="input-field" style="flex:1;font-size:13px;text-transform:uppercase;letter-spacing:2px">

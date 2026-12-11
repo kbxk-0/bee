@@ -10,7 +10,7 @@ function viewProfile(uid) {
   if (!modal || !content) return;
   resetModalStack();
   modal.style.display = 'flex';
-  content.innerHTML = '<div style="color:#705030;text-align:center;padding:20px">جاري التحميل...</div>';
+  content.innerHTML = '<div style="color:#8B8B94;text-align:center;padding:20px">جاري التحميل...</div>';
 
   db.ref('users/' + uid).once('value', snap => {
     const u = snap.val();
@@ -27,10 +27,10 @@ function viewProfile(uid) {
     const bg = bgStyles[u.profileBg] || bgStyles['bg_default'];
 
     const avatarHtml = u.photoURL
-      ? `<img src="${u.photoURL}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid rgba(200,169,64,0.5)">`
+      ? `<img src="${u.photoURL}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid rgba(226,176,76,0.5)">`
       : `<div style="width:68px;height:68px;border-radius:50%;background:${getAvatarColor(u.username||'?')};
           display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;
-          color:white;border:2px solid rgba(200,169,64,0.5)">
+          color:white;border:2px solid rgba(226,176,76,0.5)">
           ${(u.username || '?').charAt(0).toUpperCase()}
         </div>`;
 
@@ -47,43 +47,43 @@ function viewProfile(uid) {
         <div style="display:flex;align-items:center;gap:12px">
           ${avatarHtml}
           <div>
-            <div style="font-size:17px;font-weight:900;color:#f0e8d0">${escapeHTML(u.username || 'لاعب')}</div>
-            <div style="font-size:11px;color:#c8a940;margin-top:3px">${badges.join(' ') || 'لاعب جديد'}</div>
-            <div style="font-size:10px;color:#705030;margin-top:2px">⭐ المستوى ${u.level || 1}</div>
+            <div style="font-size:17px;font-weight:900;color:#F4F1EA">${escapeHTML(u.username || 'لاعب')}</div>
+            <div style="font-size:11px;color:#E2B04C;margin-top:3px">${badges.join(' ') || 'لاعب جديد'}</div>
+            <div style="font-size:10px;color:#8B8B94;margin-top:2px">⭐ المستوى ${u.level || 1}</div>
           </div>
         </div>
         ${u.bio ? `<div style="margin-top:10px;font-size:12px;color:#b09060;padding:8px;background:rgba(0,0,0,0.3);border-radius:8px">"${escapeHTML(u.bio)}"</div>` : ''}
       </div>
 
       <div style="font-size:12px;line-height:2.2;color:#b09060;margin-bottom:12px">
-        <div>🪙 الكوينز: <strong style="color:#f0c040">${(u.coins || 0).toLocaleString('ar')}</strong></div>
+        <div>🪙 الكوينز: <strong style="color:#E2B04C">${(u.coins || 0).toLocaleString('ar')}</strong></div>
         <div>🛡️ الكلان: <span style="color:#4a9d5c">${u.clan || 'لا يوجد'}</span></div>
-        <div>💎 ${u.isVIP ? '<span style="color:#f0c040">VIP ★</span>' : 'عادي'}</div>
+        <div>💎 ${u.isVIP ? '<span style="color:#E2B04C">VIP ★</span>' : 'عادي'}</div>
       </div>
 
       ${isMe ? `
         <div style="margin-bottom:10px">
-          <div style="font-size:11px;color:#705030;margin-bottom:5px">✏️ حالتك</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:5px">✏️ حالتك</div>
           <input type="text" id="bio-input" value="${escapeHTML(u.bio || '')}" maxlength="60"
             placeholder="اكتب حالتك..." class="input-field" style="font-size:12px;margin-bottom:8px">
           <button onclick="saveFullProfile()"
-            style="width:100%;padding:10px;background:linear-gradient(135deg,#c8a940,#f0c040);
-              color:#1a0e00;border:none;border-radius:10px;font-weight:900;font-size:13px;
+            style="width:100%;padding:10px;background:#E2B04C;
+              color:#0B0B0D;border:none;border-radius:10px;font-weight:900;font-size:13px;
               cursor:pointer;font-family:inherit">
             حفظ التغييرات
           </button>
         </div>
       ` : `
         <button onclick="sendFriendRequest('${uid}','${escapeHTML(u.username || '')}',this)"
-          style="width:100%;padding:9px;background:rgba(200,169,64,0.12);color:#f0c040;
-            border:1px solid rgba(200,169,64,0.3);border-radius:8px;font-size:12px;
+          style="width:100%;padding:9px;background:rgba(226,176,76,0.12);color:#E2B04C;
+            border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:12px;
             cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
           + إضافة صديق
         </button>
       `}
       <button onclick="showPlayerStats('${uid}')"
-        style="width:100%;padding:9px;background:rgba(251,191,36,0.1);color:#fbbf24;
-          border:1px solid rgba(251,191,36,0.3);border-radius:8px;font-size:12px;
+        style="width:100%;padding:9px;background:rgba(226,176,76,0.1);color:#E2B04C;
+          border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
         📊 إحصائيات الألعاب
       </button>
@@ -94,14 +94,14 @@ function viewProfile(uid) {
         🎁 نظام الإحالة
       </button>
       <button onclick="openLoadout()" 
-        style="width:100%;padding:9px;background:rgba(108,99,255,.1);color:#a78bfa;
-          border:1px solid rgba(108,99,255,.25);border-radius:8px;font-size:12px;
+        style="width:100%;padding:9px;background:rgba(226,176,76,.1);color:#E2B04C;
+          border:1px solid rgba(226,176,76,.25);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
         🎒 تجهيز الشخصية
       </button>
       <button onclick="showAchievements('${uid}')" 
-        style="width:100%;padding:9px;background:rgba(200,169,64,0.08);color:#c8a940;
-          border:1px solid rgba(200,169,64,0.25);border-radius:8px;font-size:12px;
+        style="width:100%;padding:9px;background:rgba(226,176,76,0.08);color:#E2B04C;
+          border:1px solid rgba(226,176,76,0.25);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
         🏅 الإنجازات
       </button>
@@ -136,7 +136,7 @@ function showEditProfile() {
   modal.style.display = 'flex';
 
   const colors = ['#6c63ff','#ff6584','#2ed573','#ffd700','#00d2d3',
-                  '#ff4757','#a78bfa','#ff9f43','#1dd1a1','#54a0ff'];
+                  '#ff4757','#E2B04C','#ff9f43','#1dd1a1','#54a0ff'];
   const currentColor = getAvatarColor(currentUsername);
 
   // جلب الصورة الحالية لو موجودة
@@ -147,14 +147,14 @@ function showEditProfile() {
     const avatarHtml = photoURL
       ? `<img id="avatar-preview" src="${photoURL}"
            style="width:72px;height:72px;border-radius:50%;object-fit:cover;
-             border:3px solid rgba(200,169,64,0.5);margin:0 auto 6px;display:block;cursor:pointer"
+             border:3px solid rgba(226,176,76,0.5);margin:0 auto 6px;display:block;cursor:pointer"
            onclick="document.getElementById('photo-upload-input').click()">`
       : `<div id="avatar-preview"
            onclick="document.getElementById('photo-upload-input').click()"
            style="width:72px;height:72px;border-radius:50%;background:${currentColor};
              display:flex;align-items:center;justify-content:center;cursor:pointer;
              font-size:28px;font-weight:bold;color:white;margin:0 auto 6px;
-             border:3px solid rgba(200,169,64,0.3)">
+             border:3px solid rgba(226,176,76,0.3)">
            ${currentUsername.charAt(0).toUpperCase()}
          </div>`;
 
@@ -167,8 +167,8 @@ function showEditProfile() {
         <input type="file" id="photo-upload-input" accept="image/*"
           style="display:none" onchange="handlePhotoUpload(this)">
         <button onclick="document.getElementById('photo-upload-input').click()"
-          style="background:rgba(200,169,64,0.12);border:1px solid rgba(200,169,64,0.3);
-            color:#c8a940;padding:6px 16px;border-radius:10px;font-size:11px;
+          style="background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.3);
+            color:#E2B04C;padding:6px 16px;border-radius:10px;font-size:11px;
             cursor:pointer;font-family:inherit;font-weight:700">
           📷 تغيير الصورة
         </button>
@@ -178,10 +178,10 @@ function showEditProfile() {
             cursor:pointer;font-family:inherit;font-weight:700;margin-right:6px">
           🗑️ حذف
         </button>` : ''}
-        <div id="upload-status" style="font-size:10px;color:#888;margin-top:5px"></div>
+        <div id="upload-status" style="font-size:10px;color:#8B8B94;margin-top:5px"></div>
       </div>
 
-      <div style="font-size:12px;color:#888;margin-bottom:8px;text-align:center">اختر لون الأفاتار</div>
+      <div style="font-size:12px;color:#8B8B94;margin-bottom:8px;text-align:center">اختر لون الأفاتار</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px">
         ${colors.map(c => `
           <div onclick="selectAvatarColor('${c}')" data-color="${c}"
@@ -190,10 +190,10 @@ function showEditProfile() {
           </div>`).join('')}
       </div>
 
-      <div style="font-size:12px;color:#888;margin-bottom:6px;text-align:right">اسم المستخدم</div>
+      <div style="font-size:12px;color:#8B8B94;margin-bottom:6px;text-align:right">اسم المستخدم</div>
       <input type="text" id="edit-username-input" value="${escapeHTML(currentUsername)}"
         maxlength="15" class="input-field" style="margin-bottom:6px;text-align:center">
-      <div style="font-size:10px;color:#555;margin-bottom:14px;text-align:center">يمكن التغيير مرة كل 7 أيام</div>
+      <div style="font-size:10px;color:#8B8B94;margin-bottom:14px;text-align:center">يمكن التغيير مرة كل 7 أيام</div>
 
       <button onclick="saveProfile()" class="btn btn-primary btn-full" style="margin-bottom:8px">
         حفظ التغييرات
@@ -293,45 +293,45 @@ function showProfilePopup() {
   popup.onclick = e => { if (e.target === popup) popup.remove(); };
 
   popup.innerHTML = `
-    <div style="margin-top:auto;background:linear-gradient(135deg,#0d0d20,#12122a);
-      border-radius:24px 24px 0 0;border-top:1px solid rgba(168,85,247,0.3);
+    <div style="margin-top:auto;background:#141418;
+      border-radius:24px 24px 0 0;border-top:1px solid rgba(226,176,76,0.3);
       max-height:85vh;overflow-y:auto;padding:20px 16px 30px">
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
         <div style="font-size:16px;font-weight:900">الملف الشخصي</div>
         <button onclick="document.getElementById('profile-popup').remove()"
           style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-            width:32px;height:32px;color:#aaa;cursor:pointer;font-size:16px">✕</button>
+            width:32px;height:32px;color:#8B8B94;cursor:pointer;font-size:16px">✕</button>
       </div>
 
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
         <div id="profile-popup-avatar" onclick="showEditProfile()" style="cursor:pointer;position:relative">
           <div style="width:62px;height:62px;border-radius:50%;background:${getAvatarColor(currentUsername)};
             display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;
-            color:white;border:2px solid rgba(168,85,247,0.6)">
+            color:white;border:2px solid rgba(226,176,76,0.6)">
             ${currentUsername.charAt(0).toUpperCase()}
           </div>
-          <div style="position:absolute;bottom:0;right:0;background:#7c3aed;border-radius:50%;
+          <div style="position:absolute;bottom:0;right:0;background:#E2B04C;border-radius:50%;
             width:20px;height:20px;display:flex;align-items:center;justify-content:center;
-            font-size:10px;border:2px solid #08081a">✏️</div>
+            font-size:10px;border:2px solid #0B0B0D">✏️</div>
         </div>
         <div>
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
             <span style="font-size:17px;font-weight:900">${escapeHTML(currentUsername)}</span>
-            ${isVIP ? '<span style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a0a00;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:900">★ VIP</span>' : ''}
+            ${isVIP ? '<span style="background:#E2B04C;color:#0B0B0D;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:900">★ VIP</span>' : ''}
             ${isAdmin ? '<span style="background:linear-gradient(135deg,#dc2626,#ef4444);color:white;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:900">Admin</span>' : ''}
           </div>
-          ${currentTitle ? `<div style="font-size:12px;color:${currentTitleColor || '#a855f7'};font-weight:700">‹${escapeHTML(currentTitle)}›</div>` : ''}
+          ${currentTitle ? `<div style="font-size:12px;color:${currentTitleColor || '#E2B04C'};font-weight:700">‹${escapeHTML(currentTitle)}›</div>` : ''}
           <div style="font-size:11px;color:#9999cc">⭐ Lv.${currentLevel}</div>
         </div>
       </div>
 
       <div style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;font-size:9px;color:#555577;margin-bottom:5px">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:#8B8B94;margin-bottom:5px">
           <span>XP</span><span>${xpCurrent} / ${xpNeeded}</span>
         </div>
         <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:7px;overflow:hidden">
-          <div style="height:100%;width:${xpPct}%;background:linear-gradient(90deg,#7c3aed,#a855f7,#fbbf24);border-radius:10px"></div>
+          <div style="height:100%;width:${xpPct}%;background:#E2B04C;border-radius:10px"></div>
         </div>
       </div>
 
@@ -342,8 +342,8 @@ function showProfilePopup() {
           🎁 مكافأة يومية
         </button>
         <button onclick="showSection('inventory');document.getElementById('profile-popup').remove()"
-          style="padding:11px;background:linear-gradient(135deg,#4c1d95,#6d28d9);color:white;
-            border:1px solid rgba(168,85,247,0.3);border-radius:12px;font-weight:800;
+          style="padding:11px;background:#2A2A31;color:white;
+            border:1px solid rgba(226,176,76,0.3);border-radius:12px;font-weight:800;
             font-size:12px;cursor:pointer;font-family:inherit">
           🎒 حقيبتي
         </button>
@@ -351,21 +351,21 @@ function showProfilePopup() {
 
       <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
         border-radius:16px;padding:14px;margin-bottom:12px">
-        <div style="font-size:13px;font-weight:900;color:#fbbf24;margin-bottom:12px">🎯 المهام اليومية</div>
+        <div style="font-size:13px;font-weight:900;color:#E2B04C;margin-bottom:12px">🎯 المهام اليومية</div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
           <div style="flex:1">
             <div style="font-size:12px;font-weight:700;margin-bottom:5px">
-              💬 رسائل الشات <span style="color:#555577;font-size:10px">${questChat}/5</span>
+              💬 رسائل الشات <span style="color:#8B8B94;font-size:10px">${questChat}/5</span>
             </div>
             <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;overflow:hidden;width:85%">
-              <div style="height:100%;width:${Math.min(100, questChat/5*100)}%;background:linear-gradient(90deg,#7c3aed,#a855f7);border-radius:10px"></div>
+              <div style="height:100%;width:${Math.min(100, questChat/5*100)}%;background:#E2B04C;border-radius:10px"></div>
             </div>
           </div>
           ${claimedChatQuest
             ? '<span style="color:#10b981;font-size:13px">✓</span>'
             : `<button onclick="claimQuest('chat')" ${questChat >= 5 ? '' : 'disabled'}
-                style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a0a00;border:none;
+                style="background:#E2B04C;color:#0B0B0D;border:none;
                   border-radius:8px;font-size:11px;padding:5px 10px;cursor:pointer;
                   font-weight:900;font-family:inherit;${questChat >= 5 ? '' : 'opacity:0.35'}">+20🪙</button>`}
         </div>
@@ -373,43 +373,43 @@ function showProfilePopup() {
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div style="flex:1">
             <div style="font-size:12px;font-weight:700;margin-bottom:5px">
-              🎲 قلب العملة <span style="color:#555577;font-size:10px">${questFlip}/3</span>
+              🎲 قلب العملة <span style="color:#8B8B94;font-size:10px">${questFlip}/3</span>
             </div>
             <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;overflow:hidden;width:85%">
-              <div style="height:100%;width:${Math.min(100, questFlip/3*100)}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:10px"></div>
+              <div style="height:100%;width:${Math.min(100, questFlip/3*100)}%;background:#E2B04C;border-radius:10px"></div>
             </div>
           </div>
           ${claimedFlipQuest
             ? '<span style="color:#10b981;font-size:13px">✓</span>'
             : `<button onclick="claimQuest('flip')" ${questFlip >= 3 ? '' : 'disabled'}
-                style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a0a00;border:none;
+                style="background:#E2B04C;color:#0B0B0D;border:none;
                   border-radius:8px;font-size:11px;padding:5px 10px;cursor:pointer;
                   font-weight:900;font-family:inherit;${questFlip >= 3 ? '' : 'opacity:0.35'}">+30🪙</button>`}
         </div>
       </div>
 
-      <div style="background:linear-gradient(135deg,#1c1500,#251d00);border:1px solid rgba(251,191,36,0.2);
+      <div style="background:#1A1A1F;border:1px solid rgba(226,176,76,0.2);
         border-radius:16px;padding:14px;margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
-            <div style="font-size:13px;font-weight:900;color:#fbbf24;margin-bottom:3px">🔥 السلسلة اليومية</div>
+            <div style="font-size:13px;font-weight:900;color:#E2B04C;margin-bottom:3px">🔥 السلسلة اليومية</div>
             <div style="font-size:11px;color:#9999cc">${streak > 0 ? streak + ' يوم متتالي 🔥' : 'ابدأ سلسلتك اليوم!'}</div>
           </div>
           <div style="text-align:left">
-            <div style="font-size:10px;color:#555577;margin-bottom:2px">مكافأة الغد</div>
-            <div style="font-size:15px;font-weight:900;color:#fbbf24">🪙 ${nextReward}</div>
+            <div style="font-size:10px;color:#8B8B94;margin-bottom:2px">مكافأة الغد</div>
+            <div style="font-size:15px;font-weight:900;color:#E2B04C">🪙 ${nextReward}</div>
           </div>
         </div>
       </div>
 
       <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);
         border-radius:16px;padding:14px;margin-bottom:12px">
-        <div style="font-size:13px;font-weight:900;color:#a855f7;margin-bottom:10px">💸 تحويل كوينز</div>
+        <div style="font-size:13px;font-weight:900;color:#E2B04C;margin-bottom:10px">💸 تحويل كوينز</div>
         <input type="text"   id="tr-user"   placeholder="اسم المستخدم..." class="input-field" style="margin-bottom:8px">
         <input type="number" id="tr-amount" placeholder="الكمية..."       class="input-field" style="margin-bottom:10px">
         <button onclick="transferCoins()"
-          style="width:100%;padding:11px;background:linear-gradient(135deg,#7c3aed,#a855f7);
-            color:white;border:none;border-radius:12px;font-weight:900;font-size:13px;
+          style="width:100%;padding:11px;background:#E2B04C;
+            color:#0B0B0D;border:none;border-radius:12px;font-weight:900;font-size:13px;
             cursor:pointer;font-family:inherit">إرسال الآن</button>
       </div>
 
@@ -432,10 +432,10 @@ function showProfilePopup() {
       const avatarWrap = document.getElementById('profile-popup-avatar');
       if (photoURL && avatarWrap) {
         avatarWrap.innerHTML = `
-          <img src="${photoURL}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid rgba(168,85,247,0.6)">
-          <div style="position:absolute;bottom:0;right:0;background:#7c3aed;border-radius:50%;
+          <img src="${photoURL}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid rgba(226,176,76,0.6)">
+          <div style="position:absolute;bottom:0;right:0;background:#E2B04C;border-radius:50%;
             width:20px;height:20px;display:flex;align-items:center;justify-content:center;
-            font-size:10px;border:2px solid #08081a">✏️</div>`;
+            font-size:10px;border:2px solid #0B0B0D">✏️</div>`;
       }
     });
   }
@@ -542,7 +542,7 @@ function showPlayerStats(uid) {
   if (!modal || !content) return;
   saveModalSnapshot();
   modal.style.display = 'flex';
-  content.innerHTML = '<div style="text-align:center;color:#705030;padding:20px">جاري التحميل...</div>';
+  content.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
 
   const gameNames = {
     million: '🃏 مليون'
@@ -567,29 +567,29 @@ function showPlayerStats(uid) {
 
       content.innerHTML = `
         <div style="text-align:right">
-          <h3 style="margin:0 0 14px;color:#fbbf24;font-size:15px">📊 إحصائيات الألعاب</h3>
+          <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px">📊 إحصائيات الألعاب</h3>
 
           <!-- ملخص عام -->
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
             <div style="background:rgba(46,213,115,0.1);border:1px solid rgba(46,213,115,0.3);
               border-radius:12px;padding:12px;text-align:center">
               <div style="font-size:22px;font-weight:900;color:#2ed573">${totalWins}</div>
-              <div style="font-size:10px;color:#888">فوز</div>
+              <div style="font-size:10px;color:#8B8B94">فوز</div>
             </div>
             <div style="background:rgba(255,71,87,0.1);border:1px solid rgba(255,71,87,0.3);
               border-radius:12px;padding:12px;text-align:center">
               <div style="font-size:22px;font-weight:900;color:#ff4757">${totalLosses}</div>
-              <div style="font-size:10px;color:#888">خسارة</div>
+              <div style="font-size:10px;color:#8B8B94">خسارة</div>
             </div>
-            <div style="background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);
+            <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
               border-radius:12px;padding:12px;text-align:center">
-              <div style="font-size:22px;font-weight:900;color:#fbbf24">${winRate}%</div>
-              <div style="font-size:10px;color:#888">نسبة الفوز</div>
+              <div style="font-size:22px;font-weight:900;color:#E2B04C">${winRate}%</div>
+              <div style="font-size:10px;color:#8B8B94">نسبة الفوز</div>
             </div>
-            <div style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);
+            <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
               border-radius:12px;padding:12px;text-align:center">
-              <div style="font-size:22px;font-weight:900;color:#a78bfa">${totalProfit.toLocaleString('ar')}</div>
-              <div style="font-size:10px;color:#888">🪙 ربح كلي</div>
+              <div style="font-size:22px;font-weight:900;color:#E2B04C">${totalProfit.toLocaleString('ar')}</div>
+              <div style="font-size:10px;color:#8B8B94">🪙 ربح كلي</div>
             </div>
           </div>
 
@@ -603,22 +603,22 @@ function showPlayerStats(uid) {
                 border-radius:12px;padding:12px;margin-bottom:8px">
                 <div style="display:flex;justify-content:space-between;margin-bottom:6px">
                   <span style="font-size:13px;font-weight:700">${gameNames[id] || id}</span>
-                  <span style="font-size:11px;color:#888">${games} مباراة</span>
+                  <span style="font-size:11px;color:#8B8B94">${games} مباراة</span>
                 </div>
                 <div style="background:rgba(255,255,255,0.06);border-radius:6px;height:6px;overflow:hidden;margin-bottom:4px">
-                  <div style="height:100%;width:${barW}%;background:linear-gradient(90deg,#2ed573,#fbbf24);border-radius:6px"></div>
+                  <div style="height:100%;width:${barW}%;background:linear-gradient(90deg,#2ed573,#E2B04C);border-radius:6px"></div>
                 </div>
-                <div style="display:flex;justify-content:space-between;font-size:10px;color:#888">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:#8B8B94">
                   <span style="color:#2ed573">${g.wins || 0} فوز</span>
-                  <span style="color:#fbbf24">${rate}% نسبة الفوز</span>
+                  <span style="color:#E2B04C">${rate}% نسبة الفوز</span>
                   <span style="color:#ff4757">${g.losses || 0} خسارة</span>
                 </div>
               </div>`;
-          }).join('') || '<div style="text-align:center;color:#555;padding:16px;font-size:12px">لا توجد إحصائيات بعد</div>'}
+          }).join('') || '<div style="text-align:center;color:#8B8B94;padding:16px;font-size:12px">لا توجد إحصائيات بعد</div>'}
 
           <!-- آخر المباريات -->
           ${history.length ? `
-            <div style="font-size:12px;color:#888;margin:12px 0 8px">⏱️ آخر المباريات</div>
+            <div style="font-size:12px;color:#8B8B94;margin:12px 0 8px">⏱️ آخر المباريات</div>
             ${history.map(h => `
               <div style="display:flex;justify-content:space-between;align-items:center;
                 padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px">

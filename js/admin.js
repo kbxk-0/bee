@@ -23,30 +23,30 @@ function renderAdminPanelPage() {
             style="flex-shrink:0;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;
               cursor:pointer;font-family:inherit;white-space:nowrap;border:1px solid;
               ${i===0 ? 'background:rgba(255,71,87,0.15);color:#ff4757;border-color:rgba(255,71,87,0.4)'
-                      : 'background:rgba(255,255,255,0.04);color:#888;border-color:rgba(255,255,255,0.1)'}">
+                      : 'background:rgba(255,255,255,0.04);color:#8B8B94;border-color:rgba(255,255,255,0.1)'}">
             ${icon} ${label}
           </button>`).join('')}
       </div>
 
       <div class="admin-tab-panel" data-tab="general" style="display:block">
       <!-- البانر الرئيسي -->
-      <div style="background:#1a1a28;border-radius:12px;border:1px solid #c8a940;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#c8a940;font-size:13px">🎯 البانر الرئيسي</h4>
+      <div style="background:#1a1a28;border-radius:12px;border:1px solid #E2B04C;padding:14px;margin-bottom:12px">
+        <h4 style="margin:0 0 10px;color:#E2B04C;font-size:13px">🎯 البانر الرئيسي</h4>
         <input type="text" id="banner-title-input"   placeholder="عنوان البانر..."  class="input-field" style="margin-bottom:8px">
         <input type="text" id="banner-sub-input"     placeholder="النص الثانوي..."  class="input-field" style="margin-bottom:8px">
         <input type="text" id="banner-icon-input"    placeholder="الأيقونة..."      class="input-field" style="margin-bottom:8px">
         <button onclick="adminUpdateBanner()"
-          style="width:100%;padding:9px;background:#c8a940;color:black;
+          style="width:100%;padding:9px;background:#E2B04C;color:black;
             border:none;border-radius:8px;font-weight:bold;cursor:pointer">حفظ البانر</button>
       </div>
 
       <!-- تحدي الأسبوع -->
-      <div style="background:#1a1a28;border-radius:12px;border:1px solid #f59e0b;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#f59e0b;font-size:13px">🏆 تحدي الأسبوع</h4>
+      <div style="background:#1a1a28;border-radius:12px;border:1px solid #E2B04C;padding:14px;margin-bottom:12px">
+        <h4 style="margin:0 0 10px;color:#E2B04C;font-size:13px">🏆 تحدي الأسبوع</h4>
         <input type="text" id="challenge-title-input" placeholder="عنوان التحدي..." class="input-field" style="margin-bottom:8px">
         <input type="text" id="challenge-sub-input"   placeholder="تفاصيل التحدي..." class="input-field" style="margin-bottom:8px">
         <button onclick="adminUpdateChallenge()"
-          style="width:100%;padding:9px;background:#f59e0b;color:black;
+          style="width:100%;padding:9px;background:#E2B04C;color:black;
             border:none;border-radius:8px;font-weight:bold;cursor:pointer">حفظ التحدي</button>
       </div>
 
@@ -93,7 +93,7 @@ function renderAdminPanelPage() {
 
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <input type="checkbox" id="upd-forced" style="width:16px;height:16px;cursor:pointer">
-          <label for="upd-forced" style="font-size:12px;color:#aaa;cursor:pointer">
+          <label for="upd-forced" style="font-size:12px;color:#8B8B94;cursor:pointer">
             تحديث إجباري (لا يمكن تخطيه)
           </label>
         </div>
@@ -128,7 +128,7 @@ function renderAdminPanelPage() {
       <!-- تصفير النوادي (مرة واحدة، إجراء مدمّر) -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #ff4757;padding:14px;margin-top:12px">
         <h4 style="margin:0 0 8px;color:#ff4757;font-size:13px">🗑️ تصفير كل النوادي</h4>
-        <p style="font-size:11px;color:#888;margin:0 0 10px">
+        <p style="font-size:11px;color:#8B8B94;margin:0 0 10px">
           يحذف كل النوادي الحالية ويزيل عضوية كل لاعب منها نهائياً — للبدء من جديد بالنظام الجديد. لا يمكن التراجع.
         </p>
         <button onclick="adminWipeAllClans()"
@@ -150,7 +150,7 @@ function renderAdminPanelPage() {
               border-radius:6px;font-size:11px;padding:4px 10px;cursor:pointer">تحديث</button>
         </div>
         <div id="admin-reports-list">
-          <div style="text-align:center;color:#555;font-size:12px;padding:12px">
+          <div style="text-align:center;color:#8B8B94;font-size:12px;padding:12px">
             اضغط تحديث لعرض الإبلاغات
           </div>
         </div>
@@ -166,7 +166,7 @@ function switchAdminTab(tabId) {
   document.querySelectorAll('[id^="admin-tab-btn-"]').forEach(btn => {
     const active = btn.id === 'admin-tab-btn-' + tabId;
     btn.style.background   = active ? 'rgba(255,71,87,0.15)' : 'rgba(255,255,255,0.04)';
-    btn.style.color        = active ? '#ff4757' : '#888';
+    btn.style.color        = active ? '#ff4757' : '#8B8B94';
     btn.style.borderColor  = active ? 'rgba(255,71,87,0.4)' : 'rgba(255,255,255,0.1)';
   });
 }
@@ -269,11 +269,11 @@ function adminModifyClanName() {
 function loadAdminReports() {
   const list = document.getElementById('admin-reports-list');
   if (!list) return;
-  list.innerHTML = '<div style="text-align:center;color:#888;font-size:12px;padding:12px">جاري التحميل...</div>';
+  list.innerHTML = '<div style="text-align:center;color:#8B8B94;font-size:12px;padding:12px">جاري التحميل...</div>';
 
   db.ref('reports').orderByChild('timestamp').limitToLast(20).once('value', snap => {
     if (!snap.exists()) {
-      list.innerHTML = '<div style="text-align:center;color:#555;font-size:12px;padding:12px">لا توجد إبلاغات</div>';
+      list.innerHTML = '<div style="text-align:center;color:#8B8B94;font-size:12px;padding:12px">لا توجد إبلاغات</div>';
       return;
     }
 
@@ -287,24 +287,24 @@ function loadAdminReports() {
         <div style="background:rgba(255,101,132,0.05);border:1px solid rgba(255,101,132,${isPending?'0.3':'0.1'});
           border-radius:10px;padding:10px;margin-bottom:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span style="font-size:11px;font-weight:700;color:${isPending?'#ff6584':'#888'}">
+            <span style="font-size:11px;font-weight:700;color:${isPending?'#ff6584':'#8B8B94'}">
               ${isPending ? '🔴 جديد' : '✅ تمت المراجعة'}
             </span>
-            <span style="font-size:10px;color:#555">${date}</span>
+            <span style="font-size:10px;color:#8B8B94">${date}</span>
           </div>
           <div style="font-size:12px;color:#ddd;margin-bottom:3px">
-            بلّغ: <strong style="color:#a78bfa">${escapeHTML(r.reportedBy||'')}</strong>
+            بلّغ: <strong style="color:#E2B04C">${escapeHTML(r.reportedBy||'')}</strong>
             عن: <strong style="color:#ff6584">${escapeHTML(r.reportedUser||'')}</strong>
           </div>
-          <div style="font-size:11px;color:#888;margin-bottom:8px">
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">
             السبب: ${escapeHTML(r.reason||'')}
             ${r.details ? `<br>تفاصيل: ${escapeHTML(r.details)}` : ''}
           </div>
           <div style="display:flex;gap:6px">
             ${isPending ? `
               <button onclick="resolveReport('${r.id}','warn','${escapeHTML(r.reportedUser||'')}')"
-                style="flex:1;padding:6px;background:rgba(251,191,36,0.15);color:#fbbf24;
-                  border:1px solid rgba(251,191,36,0.3);border-radius:6px;font-size:10px;
+                style="flex:1;padding:6px;background:rgba(226,176,76,0.15);color:#E2B04C;
+                  border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:10px;
                   cursor:pointer;font-family:inherit">
                 ⚠️ تحذير
               </button>
