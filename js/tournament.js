@@ -3,51 +3,6 @@
 //  نظام البطولات الكامل
 // ============================================================
 
-// ===== صفحة البطولات =====
-function openTournaments() {
-  document.getElementById('tourn-page')?.remove();
-
-  const page = document.createElement('div');
-  page.id    = 'tourn-page';
-  page.style.cssText = `
-    position:fixed;inset:0;z-index:8000;background:#08080f;
-    display:flex;flex-direction:column;font-family:inherit;direction:rtl;overflow:hidden;
-  `;
-
-  page.innerHTML = `
-    <div style="padding:14px 16px;border-bottom:1px solid rgba(226,176,76,0.15);
-      background:linear-gradient(135deg,#0d0d1e,#141428);
-      display:flex;align-items:center;gap:12px;flex-shrink:0">
-      <button onclick="document.getElementById('tourn-page').remove()"
-        style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">←</button>
-      <div style="flex:1">
-        <h2 style="margin:0;font-size:17px;color:#E2B04C">🏆 البطولات</h2>
-        <div style="font-size:10px;color:#8B8B94;margin-top:1px">تنافس وافوز بالجوائز</div>
-      </div>
-      ${isAdmin ? `<button onclick="openCreateTournament()"
-        style="background:#E2B04C;color:#0B0B0D;
-          border:none;border-radius:10px;padding:8px 14px;font-size:12px;
-          font-weight:900;cursor:pointer;font-family:inherit">+ إنشاء</button>` : ''}
-    </div>
-
-    <div style="display:flex;gap:0;border-bottom:1px solid rgba(255,255,255,0.07);flex-shrink:0">
-      ${['active','upcoming','finished'].map((t,i) => `
-        <button id="tab-${t}" onclick="switchTournTab('${t}')"
-          style="flex:1;padding:10px;background:${i===0?'rgba(226,176,76,0.1)':'transparent'};
-            color:${i===0?'#E2B04C':'#8B8B94'};border:none;border-bottom:2px solid ${i===0?'#E2B04C':'transparent'};
-            font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s">
-          ${t==='active'?'🔴 نشطة':t==='upcoming'?'⏳ قادمة':'✅ منتهية'}
-        </button>`).join('')}
-    </div>
-
-    <div id="tourn-list" style="flex:1;overflow-y:auto;padding:12px 14px">
-      <div style="text-align:center;color:#8B8B94;padding:40px">جاري التحميل...</div>
-    </div>`;
-
-  document.body.appendChild(page);
-  loadTournaments('active');
-}
 
 let currentTab = 'active';
 function switchTournTab(tab) {
@@ -95,7 +50,7 @@ function buildTournamentCard(t) {
   const prize2     = Math.floor(prize1 * 0.5);
   const prize3     = Math.floor(prize1 * 0.25);
   const statusColors = { active:'#2ed573', upcoming:'#E2B04C', finished:'#8B8B94' };
-  const statusLabels = { active:'🔴 جارية', upcoming:'⏳ قادمة', finished:'✅ منتهية' };
+  const statusLabels = { active:' جارية', upcoming:'⏳ قادمة', finished:' منتهية' };
 
   return `
     <div style="background:linear-gradient(135deg,rgba(15,12,3,0.9),rgba(22,18,5,0.9));
@@ -118,7 +73,7 @@ function buildTournamentCard(t) {
         </div>
         <div style="text-align:left">
           <div style="font-size:20px;font-weight:900;color:#E2B04C">
-            🪙 ${(prize1||0).toLocaleString('ar')}
+             ${(prize1||0).toLocaleString('ar')}
           </div>
           <div style="font-size:9px;color:#8B8B94">الجائزة الأولى</div>
         </div>
@@ -129,16 +84,16 @@ function buildTournamentCard(t) {
         ${[['🥇','1',prize1],['🥈','2',prize2],['🥉','3',prize3]].map(([m,p,v]) => `
           <div style="flex:1;background:rgba(255,255,255,0.04);border-radius:8px;padding:6px;text-align:center">
             <div style="font-size:14px">${m}</div>
-            <div style="font-size:11px;font-weight:700;color:#E2B04C">${v.toLocaleString('ar')} 🪙</div>
+            <div style="font-size:11px;font-weight:700;color:#E2B04C">${v.toLocaleString('ar')} </div>
           </div>`).join('')}
       </div>
 
       <!-- معلومات -->
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:11px;color:#8B8B94">
-        <span>👥 ${count}/${t.maxPlayers||8} لاعب</span>
-        <span>🎮 ${escapeHTML(t.game || 'مليون')}</span>
-        <span>💰 دخول: ${t.entryFee||0} 🪙</span>
-        ${t.startDate ? `<span>📅 ${new Date(t.startDate).toLocaleDateString('ar')}</span>` : ''}
+        <span> ${count}/${t.maxPlayers||8} لاعب</span>
+        <span> ${escapeHTML(t.game || 'مليون')}</span>
+        <span> دخول: ${t.entryFee||0} </span>
+        ${t.startDate ? `<span> ${new Date(t.startDate).toLocaleDateString('ar')}</span>` : ''}
       </div>
 
       <!-- شريط التسجيل -->
@@ -151,7 +106,7 @@ function buildTournamentCard(t) {
         ${registered
           ? `<div style="width:100%;padding:10px;background:rgba(46,213,115,0.1);color:#2ed573;
               border:1px solid rgba(46,213,115,0.3);border-radius:10px;text-align:center;
-              font-size:12px;font-weight:700">✅ مسجّل بالفعل</div>`
+              font-size:12px;font-weight:700"> مسجّل بالفعل</div>`
           : full
           ? `<div style="width:100%;padding:10px;background:rgba(255,255,255,0.05);color:#8B8B94;
               border:1px solid rgba(255,255,255,0.1);border-radius:10px;text-align:center;
@@ -160,14 +115,14 @@ function buildTournamentCard(t) {
               style="width:100%;padding:11px;background:#E2B04C;
                 color:#0B0B0D;border:none;border-radius:10px;font-weight:900;font-size:13px;
                 cursor:pointer;font-family:inherit">
-              ${t.entryFee > 0 ? `🪙 سجّل (${t.entryFee} كوينز)` : 'سجّل مجاناً'}
+              ${t.entryFee > 0 ? ` سجّل (${t.entryFee} كوينز)` : 'سجّل مجاناً'}
             </button>`}
       ` : t.status === 'active' ? `
         <button onclick="viewBracket('${t.id}')"
           style="width:100%;padding:11px;background:rgba(226,176,76,0.15);color:#E2B04C;
             border:1px solid rgba(226,176,76,0.3);border-radius:10px;font-weight:900;
             font-size:13px;cursor:pointer;font-family:inherit">
-          👁️ شاهد الـBracket
+           شاهد الـBracket
         </button>
       ` : `
         <button onclick="viewBracket('${t.id}')"
@@ -186,7 +141,7 @@ function registerTournament(tournId, fee) {
   fee = parseInt(fee) || 0;
 
   if (fee > 0 && currentCoins < fee) {
-    Toast.show(`تحتاج ${fee} 🪙 للتسجيل!`, 'success'); return;
+    Toast.show(`تحتاج ${fee}  للتسجيل!`, 'success'); return;
   }
 
   db.ref('tournaments/' + tournId + '/players/' + user.uid).once('value', snap => {
@@ -198,9 +153,9 @@ function registerTournament(tournId, fee) {
         registeredAt: firebase.database.ServerValue.TIMESTAMP
       }, err => {
         if (!err) {
-          Toast.show('✅ تم التسجيل في البطولة!', 'gold'); Sounds.play('success'); Haptic.success();
+          Toast.show(' تم التسجيل في البطولة!', 'gold'); Sounds.play('success'); Haptic.success();
           if (typeof sendNotification === 'function')
-            sendNotification(user.uid, 'system', '🏆 تم التسجيل', `سجّلت في بطولة بنجاح!`);
+            sendNotification(user.uid, 'system', ' تم التسجيل', `سجّلت في بطولة بنجاح!`);
           loadTournaments(currentTab);
 
           // فحص اكتمال العدد
@@ -266,7 +221,7 @@ function generateBracket(tournId) {
       currentRound: 1,
       status: 'active'
     }, () => {
-      Toast.show('🏆 بدأت البطولة!', 'gold'); Sounds.play('gameStart'); Haptic.heavy();
+      Toast.show(' بدأت البطولة!', 'gold'); Sounds.play('gameStart'); Haptic.heavy();
       loadTournaments('active');
     });
   });
@@ -294,9 +249,9 @@ function viewBracket(tournId) {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <h3 style="margin:0 0 4px;color:#E2B04C;font-size:15px">🏆 ${escapeHTML(t.name||'بطولة')}</h3>
+        <h3 style="margin:0 0 4px;color:#E2B04C;font-size:15px"> ${escapeHTML(t.name||'بطولة')}</h3>
         <div style="font-size:11px;color:#8B8B94;margin-bottom:14px">
-          الجائزة الأولى: <strong style="color:#E2B04C">${(t.prize||0).toLocaleString('ar')} 🪙</strong>
+          الجائزة الأولى: <strong style="color:#E2B04C">${(t.prize||0).toLocaleString('ar')} </strong>
         </div>
 
         ${Object.entries(rounds).map(([round, matches]) => `
@@ -309,7 +264,7 @@ function viewBracket(tournId) {
                 border-radius:12px;padding:10px;margin-bottom:8px">
                 ${m.status === 'bye'
                   ? `<div style="font-size:12px;color:#2ed573">
-                      ✅ ${escapeHTML(m.player1?.username||'')} — عبر مباشرة
+                       ${escapeHTML(m.player1?.username||'')} — عبر مباشرة
                     </div>`
                   : `<div style="display:flex;align-items:center;gap:8px">
                       <div style="flex:1">
@@ -333,7 +288,7 @@ function viewBracket(tournId) {
                         </button>` : ''}
                     </div>`}
                 <div style="font-size:10px;color:#444;margin-top:4px;text-align:center">
-                  ${m.status==='pending'?'⏳ لم تُلعب':m.status==='bye'?'':'✅ انتهت'}
+                  ${m.status==='pending'?'⏳ لم تُلعب':m.status==='bye'?'':' انتهت'}
                 </div>
               </div>`).join('')}
           </div>`).join('')}
@@ -383,7 +338,7 @@ function declareWinner(tournId, matchId, p1Uid, p1Name, p2Uid, p2Name) {
           // الجوائز
           db.ref('users/' + champion.uid + '/coins').transaction(c => (c||0) + prize1);
           if (typeof sendNotification === 'function')
-            sendNotification(champion.uid, 'system', '🏆 بطل البطولة!', `فزت بـ ${prize1.toLocaleString()} 🪙!`);
+            sendNotification(champion.uid, 'system', ' بطل البطولة!', `فزت بـ ${prize1.toLocaleString()} !`);
 
           // الثاني والثالث من الجولة الأخيرة
           const losers = roundMatches.map(m => ({
@@ -394,14 +349,14 @@ function declareWinner(tournId, matchId, p1Uid, p1Name, p2Uid, p2Name) {
           if (losers[0]) {
             db.ref('users/' + losers[0].uid + '/coins').transaction(c => (c||0) + prize2);
             if (typeof sendNotification === 'function')
-              sendNotification(losers[0].uid, 'system', '🥈 المركز الثاني', `حصلت على ${prize2.toLocaleString()} 🪙!`);
+              sendNotification(losers[0].uid, 'system', ' المركز الثاني', `حصلت على ${prize2.toLocaleString()} !`);
           }
 
           db.ref('tournaments/' + tournId).update({
             status: 'finished', champion: champion.username,
             championUid: champion.uid
           });
-          Toast.show(`🏆 ${champion.username} بطل البطولة!`, 'gold'); Sounds.play('tournament'); Haptic.heavy();
+          Toast.show(` ${champion.username} بطل البطولة!`, 'gold'); Sounds.play('tournament'); Haptic.heavy();
 
         } else if (winners.length > 1) {
           // بناء الجولة التالية
@@ -447,13 +402,13 @@ function openCreateTournament() {
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0,16);
 
   content.innerHTML = `
-    <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px">🏆 إنشاء بطولة جديدة</h3>
+    <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px"> إنشاء بطولة جديدة</h3>
     <input type="text" id="t-name" placeholder="اسم البطولة..." class="input-field" style="margin-bottom:8px">
     <select id="t-game" class="input-field" style="margin-bottom:8px">
       ${games.map(g => `<option>${g}</option>`).join('')}
     </select>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-      <input type="number" id="t-prize"    placeholder="الجائزة 🪙" class="input-field" value="500">
+      <input type="number" id="t-prize"    placeholder="الجائزة " class="input-field" value="500">
       <input type="number" id="t-fee"      placeholder="رسوم الدخول" class="input-field" value="0">
       <input type="number" id="t-max"      placeholder="أقصى لاعبين" class="input-field" value="8">
       <input type="datetime-local" id="t-date" class="input-field" value="${tomorrow}">
@@ -464,7 +419,7 @@ function openCreateTournament() {
       style="width:100%;padding:12px;background:#E2B04C;
         color:#0B0B0D;border:none;border-radius:12px;font-weight:900;font-size:14px;
         cursor:pointer;font-family:inherit">
-      🏆 إنشاء البطولة
+       إنشاء البطولة
     </button>`;
 }
 
@@ -491,7 +446,7 @@ function createTournament() {
     createdBy: currentUsername
   }, err => {
     if (!err) {
-      Toast.show('✅ تم إنشاء البطولة!', 'success');
+      Toast.show(' تم إنشاء البطولة!', 'success');
       document.getElementById('profile-modal').style.display = 'none';
       loadTournaments('upcoming');
       switchTournTab('upcoming');

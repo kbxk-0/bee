@@ -42,8 +42,8 @@ function claimQuest(type) {
     if (committed && snap.exists()) {
       const userData = snap.val();
       if (userData.tempSuccess) {
-        if (type === 'chat') { claimedChatQuest = true; Toast.show('🎉 استلمت 20 🪙 مكافأة المهمة!', 'gold'); Sounds.play('coins'); Haptic.success(); }
-        if (type === 'flip') { claimedFlipQuest = true; Toast.show('🎉 استلمت 30 🪙 مكافأة المهمة!', 'gold'); Sounds.play('coins'); Haptic.success(); }
+        if (type === 'chat') { claimedChatQuest = true; Toast.show(' استلمت 20  مكافأة المهمة!', 'gold'); Sounds.play('coins'); Haptic.success(); }
+        if (type === 'flip') { claimedFlipQuest = true; Toast.show(' استلمت 30  مكافأة المهمة!', 'gold'); Sounds.play('coins'); Haptic.success(); }
         if (typeof renderHome === 'function') renderHome();
       } else {
         Toast.show('لم تكمل المهمة بعد، أو قمت بالاستلام مسبقاً!', 'info');
@@ -92,9 +92,9 @@ function claimDaily() {
     if (committed && snap.exists()) {
       const userData = snap.val();
       if (userData.tempReward) {
-        const streakMsg = userData.dailyStreak > 1 ? `\n🔥 سلسلة ${userData.dailyStreak} أيام!` : '';
-        const xpMsg     = userData.tempXP ? `\n⭐ +${userData.tempXP} XP` : '';
-        Toast.show(`🎁 استلمت ${userData.tempReward} 🪙 مكافأة يومية!${xpMsg}${streakMsg}`, 'gold');
+        const streakMsg = userData.dailyStreak > 1 ? `\n سلسلة ${userData.dailyStreak} أيام!` : '';
+        const xpMsg     = userData.tempXP ? `\n +${userData.tempXP} XP` : '';
+        Toast.show(` استلمت ${userData.tempReward}  مكافأة يومية!${xpMsg}${streakMsg}`, 'gold');
         Sounds.play('coins'); if(userData.dailyStreak>1) setTimeout(()=>Sounds.play('levelUp'),400); Haptic.success();
         if (typeof renderHome === 'function') renderHome();
       } else if (userData.tempTimeLeft) {
@@ -141,7 +141,7 @@ function transferCoins() {
         db.ref('users/' + tid + '/coins')
           .set(firebase.database.ServerValue.increment(amount))
           .then(() => {
-            Toast.show(`تم تحويل 🪙 ${amount} إلى ${target} بنجاح!`, 'gold');
+            Toast.show(`تم تحويل  ${amount} إلى ${target} بنجاح!`, 'gold');
             Sounds.play('coins'); Haptic.success();
             targetInput.value = '';
             amountInput.value = '';
@@ -168,7 +168,7 @@ function sendGift(targetUid, targetName, giftId) {
 
   const user = auth.currentUser;
   if (!user) return;
-  if (currentCoins < gift.cost) { Toast.show(`لا تملك كوينز كافية! تحتاج ${gift.cost} 🪙`, 'error'); return; }
+  if (currentCoins < gift.cost) { Toast.show(`لا تملك كوينز كافية! تحتاج ${gift.cost} `, 'error'); return; }
 
   db.ref('users/' + user.uid).transaction(u => {
     if (u && u.coins >= gift.cost) { u.coins -= gift.cost; return u; }
@@ -182,7 +182,7 @@ function sendGift(targetUid, targetName, giftId) {
     });
 
     db.ref('global_chat').push({
-      uid: user.uid, sender: '🎁 النظام',
+      uid: user.uid, sender: ' النظام',
       text: `${gift.emoji} ${currentUsername} أهدى ${gift.name} إلى ${targetName}!`,
       isSystem: true,
       timestamp: firebase.database.ServerValue.TIMESTAMP

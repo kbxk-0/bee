@@ -9,7 +9,7 @@ function renderAdminPanelPage() {
 
   sec.innerHTML = `
     <div style="padding:14px;color:white;max-height:calc(100vh - 70px);overflow-y:auto">
-      <h2 style="color:#ff4757;margin-top:0">⚙️ لوحة التحكم</h2>
+      <h2 style="color:#ff4757;margin-top:0"> لوحة التحكم</h2>
 
       <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none">
         ${[
@@ -31,7 +31,7 @@ function renderAdminPanelPage() {
       <div class="admin-tab-panel" data-tab="general" style="display:block">
       <!-- البانر الرئيسي -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #E2B04C;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#E2B04C;font-size:13px">🎯 البانر الرئيسي</h4>
+        <h4 style="margin:0 0 10px;color:#E2B04C;font-size:13px"> البانر الرئيسي</h4>
         <input type="text" id="banner-title-input"   placeholder="عنوان البانر..."  class="input-field" style="margin-bottom:8px">
         <input type="text" id="banner-sub-input"     placeholder="النص الثانوي..."  class="input-field" style="margin-bottom:8px">
         <input type="text" id="banner-icon-input"    placeholder="الأيقونة..."      class="input-field" style="margin-bottom:8px">
@@ -42,7 +42,7 @@ function renderAdminPanelPage() {
 
       <!-- تحدي الأسبوع -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #E2B04C;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#E2B04C;font-size:13px">🏆 تحدي الأسبوع</h4>
+        <h4 style="margin:0 0 10px;color:#E2B04C;font-size:13px"> تحدي الأسبوع</h4>
         <input type="text" id="challenge-title-input" placeholder="عنوان التحدي..." class="input-field" style="margin-bottom:8px">
         <input type="text" id="challenge-sub-input"   placeholder="تفاصيل التحدي..." class="input-field" style="margin-bottom:8px">
         <button onclick="adminUpdateChallenge()"
@@ -55,7 +55,7 @@ function renderAdminPanelPage() {
       <div class="admin-tab-panel" data-tab="users" style="display:none">
       <!-- منح كوينز -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #ffd700;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#ffd700;font-size:13px">🪙 منح كوينز</h4>
+        <h4 style="margin:0 0 10px;color:#ffd700;font-size:13px"> منح كوينز</h4>
         <input type="text"   id="admin-coins-user"   placeholder="اسم المستخدم (فارغ = لنفسك)..." class="input-field" style="margin-bottom:8px">
         <input type="number" id="admin-coins-amount" placeholder="الكمية..." class="input-field" style="margin-bottom:8px">
         <button onclick="adminGiveCoins()"
@@ -65,7 +65,7 @@ function renderAdminPanelPage() {
 
       <!-- صلاحيات الإدارة -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #ff4757;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#ff4757;font-size:13px">👑 صلاحيات الإدارة</h4>
+        <h4 style="margin:0 0 10px;color:#ff4757;font-size:13px"> صلاحيات الإدارة</h4>
         <input type="text" id="admin-target-username" placeholder="اسم المستخدم..." class="input-field" style="margin-bottom:8px">
         <div style="display:flex;gap:8px">
           <button onclick="assignAdminStatus(true)"
@@ -82,7 +82,7 @@ function renderAdminPanelPage() {
       <div class="admin-tab-panel" data-tab="update" style="display:none">
       <!-- نظام التحديث -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #2ed573;padding:14px;margin-bottom:12px">
-        <h4 style="margin:0 0 10px;color:#2ed573;font-size:13px">🚀 إدارة التحديث</h4>
+        <h4 style="margin:0 0 10px;color:#2ed573;font-size:13px"> إدارة التحديث</h4>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
           <input type="text"   id="upd-version" placeholder="الإصدار (1.0.1)"  class="input-field">
@@ -102,12 +102,12 @@ function renderAdminPanelPage() {
           <button onclick="publishUpdate(true)"
             style="flex:1;padding:9px;background:#2ed573;color:black;
               border:none;border-radius:8px;font-weight:bold;cursor:pointer">
-            📢 نشر التحديث
+             نشر التحديث
           </button>
           <button onclick="publishUpdate(false)"
             style="flex:1;padding:9px;background:rgba(255,71,87,.2);color:#ff4757;
               border:1px solid rgba(255,71,87,.3);border-radius:8px;font-weight:bold;cursor:pointer">
-            🛑 إيقاف
+             إيقاف
           </button>
         </div>
       </div>
@@ -117,7 +117,7 @@ function renderAdminPanelPage() {
       <div class="admin-tab-panel" data-tab="clans" style="display:none">
       <!-- تعديل اسم نادي -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid var(--accent);padding:14px">
-        <h4 style="margin:0 0 10px;color:var(--accent);font-size:13px">🛡️ تعديل اسم نادي</h4>
+        <h4 style="margin:0 0 10px;color:var(--accent);font-size:13px"> تعديل اسم نادي</h4>
         <input type="text" id="admin-clan-target"   placeholder="اسم النادي الحالي..." class="input-field" style="margin-bottom:8px">
         <input type="text" id="admin-clan-new-name" placeholder="الاسم الجديد..."       class="input-field" style="margin-bottom:8px">
         <button onclick="adminModifyClanName()"
@@ -127,7 +127,7 @@ function renderAdminPanelPage() {
 
       <!-- تصفير النوادي (مرة واحدة، إجراء مدمّر) -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #ff4757;padding:14px;margin-top:12px">
-        <h4 style="margin:0 0 8px;color:#ff4757;font-size:13px">🗑️ تصفير كل النوادي</h4>
+        <h4 style="margin:0 0 8px;color:#ff4757;font-size:13px"> تصفير كل النوادي</h4>
         <p style="font-size:11px;color:#8B8B94;margin:0 0 10px">
           يحذف كل النوادي الحالية ويزيل عضوية كل لاعب منها نهائياً — للبدء من جديد بالنظام الجديد. لا يمكن التراجع.
         </p>
@@ -144,7 +144,7 @@ function renderAdminPanelPage() {
       <!-- الإبلاغات -->
       <div style="background:#1a1a28;border-radius:12px;border:1px solid #ff6584;padding:14px;margin-top:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <h4 style="margin:0;color:#ff6584;font-size:13px">🚩 الإبلاغات</h4>
+          <h4 style="margin:0;color:#ff6584;font-size:13px"> الإبلاغات</h4>
           <button onclick="loadAdminReports()"
             style="background:rgba(255,101,132,0.15);color:#ff6584;border:1px solid rgba(255,101,132,0.3);
               border-radius:6px;font-size:11px;padding:4px 10px;cursor:pointer">تحديث</button>
@@ -177,7 +177,7 @@ function adminUpdateBanner() {
   const icon  = document.getElementById('banner-icon-input')?.value.trim();
   if (!title) { Toast.show('أدخل عنوان البانر', 'error'); return; }
   db.ref('settings/banner').set({ title, sub: sub || '', icon: icon || '🐝' }, e => {
-    if (!e) { Toast.show('تم حفظ البانر ✅', 'success'); if (typeof renderHome === 'function') renderHome(); }
+    if (!e) { Toast.show('تم حفظ البانر ', 'success'); if (typeof renderHome === 'function') renderHome(); }
   });
 }
 
@@ -186,7 +186,7 @@ function adminUpdateChallenge() {
   const sub   = document.getElementById('challenge-sub-input')?.value.trim();
   if (!title) { Toast.show('أدخل عنوان التحدي', 'error'); return; }
   db.ref('settings/challenge').set({ title, sub: sub || '' }, e => {
-    if (!e) { Toast.show('تم حفظ التحدي ✅', 'success'); if (typeof renderHome === 'function') renderHome(); }
+    if (!e) { Toast.show('تم حفظ التحدي ', 'success'); if (typeof renderHome === 'function') renderHome(); }
   });
 }
 
@@ -198,13 +198,13 @@ function adminGiveCoins() {
   if (!username) {
     const user = auth.currentUser; if (!user) return;
     db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) + amount,
-      (e, ok) => { if (ok) Toast.show(`تم منح ${amount} 🪙 لنفسك!`, 'gold'); Sounds.play('coins'); Haptic.success(); });
+      (e, ok) => { if (ok) Toast.show(`تم منح ${amount}  لنفسك!`, 'gold'); Sounds.play('coins'); Haptic.success(); });
   } else {
     db.ref('users').orderByChild('username').equalTo(username).once('value', snap => {
       if (!snap.exists()) { Toast.show('المستخدم غير موجود!', 'error'); return; }
       const uid = Object.keys(snap.val())[0];
       db.ref('users/' + uid + '/coins').transaction(c => (c || 0) + amount,
-        (e, ok) => { if (ok) Toast.show(`تم منح ${amount} 🪙 لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light(); });
+        (e, ok) => { if (ok) Toast.show(`تم منح ${amount}  لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light(); });
     });
   }
 }
@@ -216,7 +216,7 @@ function adminGiveCoinsToUser(uid, username) {
   db.ref('users/' + uid + '/coins').transaction(c => (c || 0) + amount,
     (e, ok) => {
       if (ok) {
-        Toast.show(`تم منح ${amount} 🪙 لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light();
+        Toast.show(`تم منح ${amount}  لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light();
         if (typeof renderLeaderboard === 'function') renderLeaderboard();
       }
     });
@@ -288,7 +288,7 @@ function loadAdminReports() {
           border-radius:10px;padding:10px;margin-bottom:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <span style="font-size:11px;font-weight:700;color:${isPending?'#ff6584':'#8B8B94'}">
-              ${isPending ? '🔴 جديد' : '✅ تمت المراجعة'}
+              ${isPending ? ' جديد' : ' تمت المراجعة'}
             </span>
             <span style="font-size:10px;color:#8B8B94">${date}</span>
           </div>
@@ -306,13 +306,13 @@ function loadAdminReports() {
                 style="flex:1;padding:6px;background:rgba(226,176,76,0.15);color:#E2B04C;
                   border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:10px;
                   cursor:pointer;font-family:inherit">
-                ⚠️ تحذير
+                 تحذير
               </button>
               <button onclick="resolveReport('${r.id}','mute','${escapeHTML(r.reportedUser||'')}')"
                 style="flex:1;padding:6px;background:rgba(255,71,87,0.15);color:#ff4757;
                   border:1px solid rgba(255,71,87,0.3);border-radius:6px;font-size:10px;
                   cursor:pointer;font-family:inherit">
-                🤫 كتم
+                 كتم
               </button>
               <button onclick="resolveReport('${r.id}','dismiss','')"
                 style="flex:1;padding:6px;background:rgba(255,255,255,0.05);color:#666;
@@ -352,7 +352,7 @@ function resolveReport(reportId, action, targetUsername) {
   db.ref('reports/' + reportId + '/status').set(
     action === 'dismiss' ? 'dismissed' : 'resolved',
     () => {
-      Toast.show('✅ تم التعامل مع الإبلاغ', 'success');
+      Toast.show(' تم التعامل مع الإبلاغ', 'success');
       loadAdminReports();
     }
   );
@@ -370,13 +370,13 @@ function publishUpdate(active) {
     if (!version) { Toast.show('أدخل رقم الإصدار', 'error'); return; }
     db.ref('settings/update').set({
       active: true, minVersion: version,
-      url: url || '', title: title || '🔄 تحديث جديد',
+      url: url || '', title: title || ' تحديث جديد',
       message: message || 'يتوفر تحديث جديد. يرجى التحديث.',
       forced, publishedAt: Date.now(), publishedBy: currentUsername
-    }, err => { if(!err) { if(typeof showToast==='function') showToast('✅ تم نشر التحديث!'); }});
+    }, err => { if(!err) { if(typeof showToast==='function') showToast(' تم نشر التحديث!'); }});
   } else {
     db.ref('settings/update/active').set(false, err => {
-      if(!err) { if(typeof showToast==='function') showToast('🛑 تم إيقاف التحديث'); }
+      if(!err) { if(typeof showToast==='function') showToast(' تم إيقاف التحديث'); }
     });
   }
 }

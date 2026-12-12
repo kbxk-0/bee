@@ -81,19 +81,14 @@
   <section id="store" class="page" style="display:none;overflow-y:auto;padding-bottom:75px"></section>
 
   <!-- المتصدرون -->
-  <section id="leaderboard" class="page" style="display:none;padding:14px 14px 75px;overflow-y:auto;color:white">
-    <h2 style="text-align:center;margin:0 0 16px;font-size:18px;background:linear-gradient(135deg,var(--accent2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🏆 لوحة الشرف</h2>
-    <div id="leaderboard-list" style="background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden"></div>
-  </section>
+  <section id="leaderboard" class="page" style="display:none"></section>
 
   <!-- الحقيبة -->
-  <section id="inventory" class="page" style="display:none;padding:14px 14px 75px;overflow-y:auto;color:white">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <h2 style="margin:0;font-size:18px">🎒 حقيبتي</h2>
-      <button onclick="showSection('home')" class="btn btn-ghost" style="font-size:12px;padding:7px 14px">← رجوع</button>
-    </div>
-    <div id="inventory-list"></div>
-  </section>
+  <section id="inventory" class="page" style="display:none"><div class="g-wrap">
+    <div class="g-head"><span class="g-h1">حقيبتي</span>
+      <button class="lb-back" onclick="showSection('store')" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="g-scroll" id="inventory-list"></div>
+  </div></section>
 
   <!-- لوحة الإدارة -->
   <section id="admin-panel" class="page" style="display:none;overflow-y:auto;padding-bottom:75px"></section>

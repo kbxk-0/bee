@@ -145,23 +145,4 @@ function createCard(value, suit, options = {}) {
   return el;
 }
 
-// ── دوال مساعدة ──
-function renderCards(container, cardsData, options = {}) {
-  if (!container) return;
-  const { size = 'md', gap = '6px', selectable = true } = options;
-  container.style.display = 'flex';
-  container.style.gap = gap;
-  container.style.alignItems = 'flex-end';
-  container.innerHTML = '';
-  if (cardsData.length > 0) setTimeout(() => Sounds.play('cardDeal'), 50);
-  cardsData.forEach((c, i) => {
-    const val = c.val || c.value || c[0];
-    const suit = c.suit || c[1];
-    const card = createCard(val, suit, { size, selectable, dealDelay: i * 0.12 });
-    container.appendChild(card);
-  });
-}
 
-function createBackCard(size = 'sm') {
-  return createCard(null, null, { back: true, size, selectable: false });
-}

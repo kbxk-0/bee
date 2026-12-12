@@ -145,7 +145,7 @@ function showAchievementPopup(achievement) {
     </div>
     <div>
       <div style="font-size:10px;color:${tierColor};font-weight:700;letter-spacing:1px;margin-bottom:2px">
-        🏅 ${achievement.tier ? achievement.tier + ' · ' : ''}إنجاز جديد!
+         ${achievement.tier ? achievement.tier + ' · ' : ''}إنجاز جديد!
       </div>
       <div style="font-size:15px;font-weight:900;color:#F4F1EA">${achievement.name}</div>
       <div style="font-size:11px;color:#8B8B94;margin-top:2px">${achievement.desc}</div>
@@ -198,7 +198,7 @@ function showAchievements(uid) {
     }).join('');
 
     const specialHTML = `
-      <div style="font-size:12px;font-weight:800;color:#F4F1EA;margin-bottom:8px">🎖️ شارات خاصة</div>
+      <div style="font-size:12px;font-weight:800;color:#F4F1EA;margin-bottom:8px"> شارات خاصة</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         ${SPECIAL_ACHIEVEMENTS.map(a => {
           const done = !!unlocked[a.id];
@@ -218,7 +218,7 @@ function showAchievements(uid) {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <h3 style="margin:0 0 6px;color:#E2B04C;font-size:15px">🏅 الإنجازات</h3>
+        <h3 style="margin:0 0 6px;color:#E2B04C;font-size:15px"> الإنجازات</h3>
         <div style="font-size:12px;color:#8B8B94;margin-bottom:14px">
           ${count} / ${total} مكتملة
           <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;

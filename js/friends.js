@@ -14,7 +14,7 @@ function showFriendsPanel() {
 
   content.innerHTML = `
     <div style="text-align:right">
-      <h3 style="margin:0 0 12px;color:#E2B04C;font-size:15px">👥 الأصدقاء</h3>
+      <h3 style="margin:0 0 12px;color:#E2B04C;font-size:15px"> الأصدقاء</h3>
       <div style="margin-bottom:12px">
         <input type="text" id="friend-search-input" placeholder="ابحث عن لاعب (اكتب 3 حروف)..."
           class="input-field" style="width:100%;font-size:12px;box-sizing:border-box"
@@ -58,7 +58,7 @@ function showFriendsPanel() {
             <button onclick="event.stopPropagation();openGiftPicker('${fUid}','${escapeHTML(f.username||'')}')"
               style="background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.3);
                 border-radius:8px;font-size:15px;padding:5px 9px;cursor:pointer;flex-shrink:0">
-              🎁
+              
             </button>
             <span style="color:#8B8B94;font-size:11px">←</span>`;
           list.appendChild(div);
@@ -129,15 +129,10 @@ function liveSearchPlayer(val) {
     });
 }
 
-// إبقاء البحث القديم للتوافق
-function searchPlayer() {
-  const inp = document.getElementById('friend-search-input');
-  if (inp) liveSearchPlayer(inp.value);
-}
 
 function sendFriendRequest(targetUid, targetName, btn) {
   const user = auth.currentUser; if (!user) return;
-  if (btn) { btn.disabled = true; btn.textContent = '✓ تم'; }
+  if (btn) { btn.disabled = true; btn.textContent = ' تم'; }
 
   db.ref('friends/' + user.uid + '/' + targetUid).once('value', snap => {
     if (snap.val()) { Toast.show('أنتما أصدقاء بالفعل!', 'error'); return; }
@@ -167,7 +162,7 @@ function renderOnlineDot(isOnline) {
 
 // ============================================================
 //  نظام الهدايا — يحترم إعداد الخصوصية "السماح بالهدايا"
-//  (نفس الكاتالوج المستخدم بزر "🎁 هدية" بصفحة البروفايل الكاملة — chat.js)
+//  (نفس الكاتالوج المستخدم بزر " هدية" بصفحة البروفايل الكاملة — chat.js)
 // ============================================================
 const GIFT_CATALOG = {
   gift_honey: { emoji: '🍯', name: 'عسل ملكي',   cost: 20  },
@@ -188,7 +183,7 @@ function openGiftPicker(targetUid, targetName) {
   popup.innerHTML = `
     <div style="background:#141418;border:1px solid rgba(226,176,76,0.4);
       border-radius:20px;padding:18px;max-width:300px;width:100%">
-      <div style="font-size:14px;font-weight:900;color:#E2B04C;margin-bottom:4px">🎁 إرسال هدية</div>
+      <div style="font-size:14px;font-weight:900;color:#E2B04C;margin-bottom:4px"> إرسال هدية</div>
       <div style="font-size:11px;color:#8B8B94;margin-bottom:14px">إلى ${escapeHTML(targetName)}</div>
       ${Object.entries(GIFT_CATALOG).map(([id, g]) => `
         <button onclick="sendGift('${targetUid}','${escapeHTML(targetName)}','${id}')"
@@ -197,7 +192,7 @@ function openGiftPicker(targetUid, targetName) {
             font-size:13px;font-weight:700;cursor:pointer;
             display:flex;justify-content:space-between;align-items:center;font-family:inherit">
           <span>${g.emoji} ${g.name}</span>
-          <span style="color:#E2B04C;font-weight:900">${g.cost} 🪙</span>
+          <span style="color:#E2B04C;font-weight:900">${g.cost} </span>
         </button>`).join('')}
       <button onclick="document.getElementById('gift-picker-popup').remove()"
         style="width:100%;padding:9px;background:rgba(255,255,255,0.06);color:#8B8B94;
@@ -208,7 +203,7 @@ function openGiftPicker(targetUid, targetName) {
   popup.addEventListener('click', e => { if (e.target === popup) popup.remove(); });
 }
 
-// ملاحظة: نفس هذي الدالة يستدعيها زر "🎁 هدية" بصفحة البروفايل الكاملة (chat.js) أيضاً
+// ملاحظة: نفس هذي الدالة يستدعيها زر " هدية" بصفحة البروفايل الكاملة (chat.js) أيضاً
 function sendGift(targetUid, targetName, giftId) {
   const gift = GIFT_CATALOG[giftId];
   if (!gift) return;
@@ -243,7 +238,7 @@ function sendGift(targetUid, targetName, giftId) {
         timestamp: firebase.database.ServerValue.TIMESTAMP
       });
 
-      Toast.show(`🎁 أرسلت ${gift.emoji} ${gift.name} إلى ${targetName}!`, 'gold');
+      Toast.show(` أرسلت ${gift.emoji} ${gift.name} إلى ${targetName}!`, 'gold');
       Sounds.play('purchase'); Haptic.success();
       document.getElementById('gift-picker-popup')?.remove();
       if (typeof closePlayerMenu === 'function') closePlayerMenu();

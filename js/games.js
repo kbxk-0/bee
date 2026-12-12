@@ -116,12 +116,6 @@ function bgOpen(id) {
     '</div>');
 }
 
-// ===== فتح لعبة كلعبة نشطة في الرئيسية =====
-function openGame(id) {
-  activeGame = id;
-  localStorage.setItem('activeGame', id);
-  showSection('home');
-}
 
 // ===== الانتقال الفعلي للعبة الصحيحة (يمرّر الاسم + الصورة الحقيقية لو موجودة) =====
 const GAME_FILES = {
@@ -150,30 +144,6 @@ function showFriendlyGamePopup(gameId) {
   }
 }
 
-function showTournamentsPopup(gameId) {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  modal.style.display = 'flex';
-  content.innerHTML = `
-    <div style="text-align:center">
-      <div style="font-size:40px;margin-bottom:8px">🏆</div>
-      <h3 style="margin:0 0 8px;color:#E2B04C">البطولات</h3>
-      <p style="font-size:12px;color:#8B8B94;margin-bottom:16px">البطولات الرسمية قريباً!</p>
-      <div style="background:rgba(226,176,76,0.08);border:1px solid rgba(226,176,76,0.3);
-        border-radius:12px;padding:14px;margin-bottom:10px;text-align:right">
-        <div style="font-size:13px;font-weight:800;color:#E2B04C">🥇 بطولة التاج الذهبي</div>
-        <div style="font-size:11px;color:#8B8B94;margin-top:3px">الاثنين 08:30 مساء</div>
-        <div style="font-size:12px;color:#2ed573;margin-top:6px;font-weight:700">الجائزة: 10,000 🪙</div>
-      </div>
-      <button onclick="showSection('games');renderGames();document.getElementById('profile-modal').style.display='none'"
-        style="width:100%;padding:10px;background:#E2B04C;
-          color:#0B0B0D;border:none;border-radius:10px;font-weight:900;font-size:13px;
-          cursor:pointer;font-family:inherit">
-        اذهب للألعاب ↗
-      </button>
-    </div>`;
-}
 
 // ============================================================
 //  applyGameResult — دالة عامة لمنح كوينز + خبرة + تحديث الإحصائيات

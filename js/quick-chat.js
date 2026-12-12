@@ -112,7 +112,7 @@ function openQuickChatPanel(onPick) {
 
   const panel = document.createElement('div');
   panel.className = 'qc-panel';
-  panel.innerHTML = `<div class="qc-panel-title">💬 رسائل جاهزة</div><div class="qc-grid"></div>`;
+  panel.innerHTML = `<div class="qc-panel-title">رسائل جاهزة</div><div class="qc-grid"></div>`;
   const grid = panel.querySelector('.qc-grid');
 
   QUICK_MESSAGES.forEach(msg => {

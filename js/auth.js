@@ -63,7 +63,7 @@ async function doRegister() {
     const refCode = document.getElementById('l-refcode')?.value?.trim();
     if (refCode && typeof applyReferralOnRegister === 'function')
       applyReferralOnRegister(uid, name, refCode);
-    Toast.show(`مرحباً ${name}! تم إنشاء حسابك وحصلت على 100 🪙 هدية ترحيبية!`, 'gold');
+    Toast.show(`مرحباً ${name}! تم إنشاء حسابك وحصلت على 100  هدية ترحيبية!`, 'gold');
   } catch (err) {
     const errors = {
       'auth/email-already-in-use': 'هذا البريد مسجل بالفعل',
@@ -145,7 +145,7 @@ auth.onAuthStateChanged((user) => {
       snap.ref.remove();
       if (typeof showToastTransfer === 'function' && t.amount > 0) showToastTransfer(t.from, t.amount);
       if (typeof sendNotification === 'function' && t.amount > 0)
-        sendNotification(user.uid, 'transfer', 'تحويل كوينز', `استلمت ${t.amount} 🪙 من ${t.from}`);
+        sendNotification(user.uid, 'transfer', 'تحويل كوينز', `استلمت ${t.amount}  من ${t.from}`);
       if (typeof sendNotification === 'function' && t.type === 'gift')
         sendNotification(user.uid, 'gift', 'هدية جديدة!', `${t.from} أرسل لك ${t.giftEmoji} ${t.giftName}`);
     });
@@ -254,7 +254,7 @@ auth.onAuthStateChanged((user) => {
     });
 
   } else {
-    // ❌ المستخدم غير مسجل — أظهر شاشة الدخول
+    //  المستخدم غير مسجل — أظهر شاشة الدخول
     if (overlay) overlay.style.display = 'flex';
 
     // أوقف مستمعي Firebase عند تسجيل الخروج لمنع استهلاك البيانات

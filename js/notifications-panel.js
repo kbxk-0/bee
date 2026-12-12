@@ -78,11 +78,11 @@ function openNotificationsPanel() {
           width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">
         ←
       </button>
-      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1">🔔 الإشعارات</h2>
+      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1"> الإشعارات</h2>
       <button onclick="_markAllRead('${user.uid}')"
         style="background:none;border:none;color:#E2B04C;font-size:12px;
           cursor:pointer;font-family:inherit;font-weight:700">
-        قراءة الكل ✓
+        قراءة الكل 
       </button>
     </div>
     <div id="notif-list" style="flex:1;overflow-y:auto">
@@ -186,6 +186,6 @@ function _markAllRead(uid) {
       db.ref('notifications/' + uid + '/feed').update(upd);
       _unreadNotifCount = 0;
       _updateNotifDot(0);
-      Toast.show('✓ تمت قراءة كل الإشعارات', 'success');
+      Toast.show(' تمت قراءة كل الإشعارات', 'success');
     });
 }

@@ -47,8 +47,9 @@ function renderCompetitions() {
   const fcount = (_cFilter.status ? 1 : 0) + (_cFilter.fee ? 1 : 0) + (_cFilter.reg ? 1 : 0) + (_cSort !== 'new' ? 1 : 0);
   sec.innerHTML =
     '<div class="g-wrap">' +
-      '<div class="g-head"><span class="g-h1">المنافسات</span>' +
-        (typeof isAdmin !== 'undefined' && isAdmin ? '<button class="c-new" onclick="openCreateTournament()">+ أنشئ</button>' : '') + '</div>' +
+      '<div class="g-head"><span class="g-h1">المنافسات</span><span class="c-hbtns">' +
+        '<button class="c-lb" onclick="showSection(\'leaderboard\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V11M12 20V5M17 20v-6"/></svg>المتصدرون</button>' +
+        (typeof isAdmin !== 'undefined' && isAdmin ? '<button class="c-new" onclick="openCreateTournament()">+ أنشئ</button>' : '') + '</span></div>' +
       '<div class="g-chips" style="margin-top:0">' +
         ids.map(id => { const x = GAMES_LIST.find(q => q.id === id); return x ? '<button class="g-chip' + (id === g.id ? ' on' : '') + '" onclick="cSetGame(\'' + id + '\')">' + x.name + '</button>' : ''; }).join('') +
         (GAMES_LIST.length > ids.length ? '<button class="g-chip" onclick="cPickGame()">ألعاب أخرى +</button>' : '') +

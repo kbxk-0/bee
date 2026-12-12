@@ -18,19 +18,25 @@ const STORE_ITEMS = [
   { cat: 3, kind: 'frames', name: 'إطار ملكي',  price: 20, days: 30, grad: 'linear-gradient(135deg,#6c63ff,#a78bfa)' },
   { cat: 3, kind: 'frames', name: 'إطار ذهبي',  price: 35, days: 30, grad: 'linear-gradient(135deg,#ffd700,#ff9f43)' },
   { cat: 3, kind: 'frames', name: 'إطار نجمي',  price: 25, days: 30, grad: 'linear-gradient(135deg,#fff,#aaa)' },
-  { cat: 4, kind: 'effects', name: 'رسائل متوهجة', desc: 'تتوهج رسائلك في الدردشة', price: 15, days: 7, icon: '💫' },
-  { cat: 4, kind: 'effects', name: 'تأثير قوس قزح', desc: 'ألوان متعددة لاسمك', price: 20, days: 7, icon: '🌈' },
-  { cat: 4, kind: 'effects', name: 'تأثير النار', desc: 'اسمك يتوهج باللون الناري', price: 25, days: 7, icon: '🔥' }
+  { cat: 4, kind: 'effects', name: 'رسائل متوهجة', desc: 'تتوهج رسائلك في الدردشة', price: 15, days: 7, icon: 'glow' },
+  { cat: 4, kind: 'effects', name: 'تأثير قوس قزح', desc: 'ألوان متعددة لاسمك', price: 20, days: 7, icon: 'rainbow' },
+  { cat: 4, kind: 'effects', name: 'تأثير النار', desc: 'اسمك يتوهج باللون الناري', price: 25, days: 7, icon: 'fire' }
 ];
+const ST_ICON = {
+  vip:     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>',
+  glow:    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7L12 2zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>',
+  rainbow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 19a9 9 0 0118 0M7 19a5 5 0 0110 0"/></svg>',
+  fire:    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 017 12.5c0-2 1-3.2 2-4.2.2 1.6 1 2.3 1.8 2.5C10.5 8 10.8 4.5 12 2z"/></svg>'
+};
 let _storeCat = 0;
 const _sEsc = s => String(s).replace(/'/g, "\\'");
 
 function storePreview(it, big) {
   const initial = (typeof currentUsername !== 'undefined' && currentUsername ? currentUsername.charAt(0).toUpperCase() : 'N');
-  if (it.kind === 'vip')     return '<div class="st-vip' + (big ? ' big' : '') + '">👑</div>';
+  if (it.kind === 'vip')     return '<div class="st-vip' + (big ? ' big' : '') + '">' + ST_ICON.vip + '</div>';
   if (it.kind === 'titles')  return '<span class="st-title" style="color:' + it.color + ';border-color:' + it.color + '66">[ ' + it.name + ' ]</span>';
   if (it.kind === 'frames')  return '<span class="st-frame' + (big ? ' big' : '') + '" style="background:' + it.grad + '"><b>' + initial + '</b></span>';
-  return '<span class="st-fx' + (big ? ' big' : '') + '">' + it.icon + '</span>';
+  return '<span class="st-fx' + (big ? ' big' : '') + '">' + (ST_ICON[it.icon] || '') + '</span>';
 }
 
 function renderStore() {

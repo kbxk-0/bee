@@ -281,7 +281,7 @@ function openStickerPanel(onPick) {
 
   const panel = document.createElement('div');
   panel.className = 'stk-panel';
-  panel.innerHTML = `<div class="stk-panel-title">🎉 ستيكرات</div><div class="stk-grid"></div>`;
+  panel.innerHTML = `<div class="stk-panel-title">الملصقات</div><div class="stk-grid"></div>`;
   const grid = panel.querySelector('.stk-grid');
 
   STICKER_TYPES.forEach(s => {

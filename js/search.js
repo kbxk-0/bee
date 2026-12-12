@@ -39,9 +39,9 @@ function openSearch() {
       <button id="filter-all"     onclick="setSearchFilter('all')"
         style="${filterBtnStyle(true)}">الكل</button>
       <button id="filter-players" onclick="setSearchFilter('players')"
-        style="${filterBtnStyle(false)}">👤 لاعبين</button>
+        style="${filterBtnStyle(false)}"> لاعبين</button>
       <button id="filter-clans"   onclick="setSearchFilter('clans')"
-        style="${filterBtnStyle(false)}">⚔️ كلانات</button>
+        style="${filterBtnStyle(false)}"> كلانات</button>
     </div>
 
     <!-- النتائج -->
@@ -146,7 +146,7 @@ function renderSearchResults(results, q) {
   // ── اللاعبون ──
   if (players.length) {
     html += `<div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">
-      👤 لاعبون (${players.length})</div>`;
+       لاعبون (${players.length})</div>`;
 
     html += players.map(p => {
       const isMe = p.uid === myUid;
@@ -176,9 +176,9 @@ function renderSearchResults(results, q) {
               ${p.isVIP ? '<span style="background:#E2B04C;color:#0B0B0D;font-size:8px;padding:1px 5px;border-radius:6px;font-weight:900;margin-right:3px">VIP</span>' : ''}
             </div>
             <div style="font-size:11px;color:#8B8B94;margin-top:2px">
-              ⭐ Lv.${p.level||1}
-              ${p.clan ? ` · ⚔️ ${escapeHTML(p.clan)}` : ''}
-              · 🪙 ${(p.coins||0).toLocaleString('ar')}
+               Lv.${p.level||1}
+              ${p.clan ? ` ·  ${escapeHTML(p.clan)}` : ''}
+              ·  ${(p.coins||0).toLocaleString('ar')}
             </div>
           </div>
           <span style="color:#444;font-size:14px">←</span>
@@ -190,7 +190,7 @@ function renderSearchResults(results, q) {
   if (clans.length) {
     if (players.length) html += `<div style="height:8px"></div>`;
     html += `<div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">
-      ⚔️ كلانات (${clans.length})</div>`;
+       كلانات (${clans.length})</div>`;
 
     const typeIcons = { open: '🔓', request: '📋', closed: '🔒' };
     const typeNames = { open: 'مفتوح', request: 'بطلب', closed: 'مغلق' };
@@ -210,17 +210,17 @@ function renderSearchResults(results, q) {
           <div style="width:44px;height:44px;border-radius:12px;
             background:linear-gradient(135deg,rgba(226,176,76,0.3),rgba(226,176,76,0.2));
             display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">
-            ⚔️
+            
           </div>
           <div style="flex:1;min-width:0">
             <div style="font-size:14px;font-weight:700;color:#F4F1EA">[ ${highlighted} ]</div>
             <div style="font-size:11px;color:#8B8B94;margin-top:2px">
-              👥 ${c.memberCount||1} عضو
+               ${c.memberCount||1} عضو
               · ${typeIcons[c.type]||'🔓'} ${typeNames[c.type]||'مفتوح'}
             </div>
           </div>
           ${alreadyIn
-            ? '<span style="font-size:11px;color:#2ed573;font-weight:700">كلانك ✓</span>'
+            ? '<span style="font-size:11px;color:#2ed573;font-weight:700">كلانك </span>'
             : currentClan
             ? '<span style="font-size:11px;color:#8B8B94">في كلان</span>'
             : c.type === 'open'

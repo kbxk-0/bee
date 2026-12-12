@@ -14,7 +14,7 @@ function triggerMarquee(text) {
 }
 
 function showToastTransfer(fromName, amount) {
-  Toast.show(`💰 استلمت ${amount} 🪙 من ${fromName}`, 'gold');
+  Toast.show(` استلمت ${amount}  من ${fromName}`, 'gold');
   Sounds.play('coins');
   Haptic.success();
 }
@@ -99,7 +99,7 @@ function showChatAnnouncement(text, isAdmin, sender) {
   }
 
   const labelBg  = isAdmin ? 'rgba(255,255,255,0.15)' : 'rgba(180,130,0,0.3)';
-  const label    = isAdmin ? '📢 إعلان رسمي' : `📣 ${escapeHTML(sender||'')}`;
+  const label    = isAdmin ? ' إعلان رسمي' : ` ${escapeHTML(sender||'')}`;
   const safe     = escapeHTML(text);
 
   bar.innerHTML = `
@@ -166,7 +166,7 @@ function buildMessageElement(msgKey, msg) {
 
   // شارات — بدون لفل (اللفل يظهر في البروفايل فقط)
   const vipBadge = msg.isVIP
-    ? `<span style="background:#E2B04C;color:#0B0B0D;font-size:9px;padding:1px 6px;border-radius:5px;font-weight:900">★VIP</span>`
+    ? `<span style="background:#E2B04C;color:#0B0B0D;font-size:9px;padding:1px 6px;border-radius:5px;font-weight:900">VIP</span>`
     : '';
   const titleBadge = msg.title
     ? `<span style="color:${msg.titleColor || '#E2B04C'};font-size:10px;font-weight:700">‹${escapeHTML(msg.title)}›</span>`
@@ -275,7 +275,7 @@ function sendMessage(isAmplifier = false) {
   window._lastChatSend = _now;
 
   if (isAmplifier) {
-    if (currentCoins < 10000) { Toast.show('تحتاج 10,000 🪙 لاستخدام المكبر!', 'error'); return; }
+    if (currentCoins < 10000) { Toast.show('تحتاج 10,000  لاستخدام المكبر!', 'error'); return; }
     db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) - 10000);
     db.ref('global_chat').push({
       uid: user.uid, sender: currentUsername, text,
@@ -353,7 +353,7 @@ function renderChatControlPanel() {
       border-bottom:1px solid rgba(255,71,87,0.3);
       display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#ff4757;`;
     bar.innerHTML = `
-      <span>👑 الإدارة</span>
+      <span> الإدارة</span>
       <button onclick="openChatAdminPanel()" style="
         background:rgba(255,71,87,0.15);border:1px solid rgba(255,71,87,0.35);
         color:#ff4757;padding:4px 14px;border-radius:7px;cursor:pointer;
@@ -363,7 +363,7 @@ function renderChatControlPanel() {
       border-bottom:1px solid rgba(108,99,255,0.25);
       display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#7c73f0;`;
     bar.innerHTML = `
-      <span>🛡️ الإشراف</span>
+      <span> الإشراف</span>
       <button onclick="openChatModPanel()" style="
         background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.3);
         color:#a78bfa;padding:4px 14px;border-radius:7px;cursor:pointer;

@@ -28,12 +28,11 @@ function renderInventory() {
     if (!items) {
       list.innerHTML = `
         <div style="text-align:center;padding:50px 20px">
-          <div style="font-size:48px;margin-bottom:12px">🎒</div>
           <div style="color:#8B8B94;font-size:14px;font-weight:700">حقيبتك فارغة</div>
           <button onclick="showSection('store')"
             style="margin-top:16px;padding:10px 24px;background:#E2B04C;
               color:#0B0B0D;border:none;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit">
-            اذهب للمتجر 🛒
+            اذهب للمتجر
           </button>
         </div>`;
       return;
@@ -49,8 +48,7 @@ function renderInventory() {
     const renderItem = ([key, item], isExpired) => {
       const left  = item.expires ? item.expires - now : null;
       const days  = left !== null ? Math.ceil(left / (1000 * 60 * 60 * 24)) : null;
-      const icons = { frame: '🖼️', effect: '✨', membership: '👑' };
-      const icon  = icons[item.type] || '🏷️';
+      const icon  = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z"/></svg>';
 
       const cat = key.startsWith('frame_')  ? 'frames'
                 : key.startsWith('effect_') ? 'effects'
@@ -67,7 +65,7 @@ function renderInventory() {
 
           <div style="width:42px;height:42px;border-radius:12px;
             background:${isExpired ? 'rgba(255,71,87,0.1)' : 'rgba(226,176,76,0.1)'};
-            display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+            display:flex;align-items:center;justify-content:center;color:${isExpired ? '#ff4757' : '#E2B04C'};flex-shrink:0">
             ${icon}
           </div>
 
@@ -79,7 +77,7 @@ function renderInventory() {
             </div>
             <div id="countdown-${key}" style="font-size:10px;margin-top:2px;
               color:${isExpired ? '#ff4757' : days !== null && days <= 3 ? '#E2B04C' : '#8B8B94'}">
-              ${isExpired ? '⚠️ منتهي' : item.expires ? formatTimeLeft(left) : '♾️ دائم'}
+              ${isExpired ? 'منتهي' : item.expires ? formatTimeLeft(left) : 'دائم'}
             </div>
           </div>
 
@@ -88,7 +86,7 @@ function renderInventory() {
               style="background:#E2B04C;color:#0B0B0D;border:none;
                 border-radius:8px;font-size:11px;padding:7px 12px;cursor:pointer;
                 font-weight:900;font-family:inherit;flex-shrink:0">
-              🔄 تجديد<br><span style="font-size:9px">${renewPrice} 🪙</span>
+              تجديد<br><span style="font-size:9px">${renewPrice} كوينز</span>
             </button>` : item.expires && days <= 3 ? `
             <div style="font-size:9px;color:#E2B04C;text-align:center;flex-shrink:0;font-weight:700">
               ينتهي<br>قريباً!
@@ -99,19 +97,19 @@ function renderInventory() {
     list.innerHTML = `
       ${active.length ? `
         <div style="font-size:11px;color:#8B8B94;margin-bottom:8px;padding:0 2px">
-          ✅ النشطة (${active.length})
+          النشطة (${active.length})
         </div>
         ${active.map(i => renderItem(i, false)).join('')}
       ` : ''}
 
       ${expired.length ? `
         <div style="font-size:11px;color:#ff4757;margin:12px 0 8px;padding:0 2px">
-          ⚠️ المنتهية (${expired.length}) — جدّدها لتفعيلها
+          المنتهية (${expired.length}) — جدّدها لتفعيلها
         </div>
         ${expired.map(i => renderItem(i, true)).join('')}
       ` : ''}
 
-      <div style="font-size:11px;color:#8B8B94;margin:18px 0 8px;padding:0 2px">📜 سجل المشتريات</div>
+      <div style="font-size:11px;color:#8B8B94;margin:18px 0 8px;padding:0 2px">سجل المشتريات</div>
       <div id="purchase-history-list"></div>`;
 
     loadPurchaseHistory();
@@ -163,7 +161,7 @@ function loadPurchaseHistory() {
             </div>
             <div style="font-size:10px;color:#8B8B94;margin-top:1px">${dateStr}</div>
           </div>
-          <div style="color:#E2B04C;font-weight:800;font-size:12px;flex-shrink:0">- ${e.price || 0} 🪙</div>
+          <div style="color:#E2B04C;font-weight:800;font-size:12px;flex-shrink:0">- ${e.price || 0}</div>
         </div>`;
     }).join('');
   });
@@ -171,7 +169,7 @@ function loadPurchaseHistory() {
 
 function renewItem(itemKey, category, price) {
   const user = auth.currentUser; if (!user) return;
-  if (currentCoins < price) { Toast.show('رصيدك غير كافٍ! تحتاج ' + price + ' 🪙', 'error'); Sounds.play('error'); Haptic.error(); return; }
+  if (currentCoins < price) { Toast.show('رصيدك غير كافٍ! تحتاج ' + price + ' كوينز', 'error'); Sounds.play('error'); Haptic.error(); return; }
 
   const durations = { titles: 30, frames: 30, effects: 7, memberships: 30 };
   const days      = durations[category] || 30;
@@ -189,7 +187,7 @@ function renewItem(itemKey, category, price) {
     return u;
   }, (err, committed) => {
     if (committed) {
-      Toast.show(`✅ تم تجديد المنتج لـ ${days} يوم`, 'success');
+      Toast.show(`تم تجديد المنتج لـ ${days} يوم`, 'success');
       renderInventory();
     } else {
       Toast.show('فشل التجديد، تحقق من رصيدك.', 'success');

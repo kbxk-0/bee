@@ -35,7 +35,7 @@ function bhCurrentIndex(favs) {
 function bhOpenComp(id) { window.compGame = id; showSection('competitions'); }
 function bhGame(id) { return GAMES_LIST.find(g => g.id === id); }
 
-function bhDockHTML() { return ''; } // لم يعد مستخدماً (الصف السفلي حلّ محله عنقود الخلايا)
+ // لم يعد مستخدماً (الصف السفلي حلّ محله عنقود الخلايا)
 
 // عنقود الخلايا: الخلية الكبيرة = اللعبة المختارة، والمحيطة = بقية المفضلات (4 بحد أقصى)
 function bhCellsHTML(favs, idx) {
@@ -216,68 +216,16 @@ function bhBindSwipe() {
   st.addEventListener('click', e => { if (st.dataset.swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
-function loadHomeDynamic() {
-  if (typeof db === 'undefined') return;
-  db.ref('settings/banner').once('value', snap => {
-    const b = snap.val();
-    if (!b) return;
-    const t = document.getElementById('banner-title');
-    const s = document.getElementById('banner-sub');
-    const i = document.getElementById('banner-icon');
-    if (t && b.title) t.textContent = b.title;
-    if (s && b.sub) s.textContent = b.sub;
-    if (i && b.icon) i.textContent = b.icon;
-  });
-
-  db.ref('settings/challenge').once('value', snap => {
-    const c = snap.val();
-    const ct = document.getElementById('challenge-title');
-    const cs = document.getElementById('challenge-sub');
-    if (c && ct) {
-      ct.textContent = c.title || '🏆 تحدي الأسبوع';
-      if (cs) cs.textContent = c.sub || '';
-    }
-  });
-}
-
-function loadTournamentCards() {
-  const container = document.getElementById('tourn-hex-container');
-  if (!container || typeof db === 'undefined') return;
-  const colors = ['#1e3a8a','#92400e','#7f1d1d','#4c1d95','#065f46','#7c2d12'];
-  
-  db.ref('tournaments').orderByChild('active').equalTo(true).limitToFirst(6).once('value', snap => {
-    const tournaments = [];
-    snap.forEach(child => tournaments.push({id: child.key, ...child.val()}));
-    
-    if (!tournaments.length) {
-      container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:12px;text-align:center;padding:20px">لا توجد مسابقات نشطة</div>';
-      return;
-    }
-    
-    container.innerHTML = tournaments.map((t, i) => `
-      <div onclick="typeof joinTournament === 'function' ? joinTournament('${t.id}') : null"
-        style="flex-shrink:0;width:108px;cursor:pointer;position:relative;height:124px">
-        <svg viewBox="0 0 108 124" style="position:absolute;top:0;left:0;width:100%;height:100%">
-          <path d="M54 3 L105 29 L105 95 L54 121 L3 95 L3 29Z"
-            fill="${colors[i % colors.length]}" stroke="rgba(226,176,76,0.4)" stroke-width="2"/>
-        </svg>
-        <div style="position:relative;z-index:1;padding:16px 8px 10px;text-align:center">
-          <div style="font-size:22px;margin-bottom:3px">🃏</div>
-          <div style="font-size:9px;font-weight:800;color:white;line-height:1.3">${(t.name||'مسابقة').substring(0,14)}</div>
-          <div style="font-size:9px;color:#E2B04C;margin-top:3px;font-weight:700">🪙 ${(t.prize||0).toLocaleString('ar')}</div>
-          <div style="width:16px;height:16px;border-radius:50%;background:rgba(226,176,76,0.2);
-            border:1px solid rgba(226,176,76,0.4);margin:4px auto 0;
-            display:flex;align-items:center;justify-content:center;font-size:9px">🪙</div>
-        </div>
-      </div>`).join('');
-  });
-}
 
 function showChallengeDetails() {
   if (typeof db === 'undefined') return;
   db.ref('settings/challenge').once('value', snap => {
-    const c = snap.val() || {title:'تحدي الأسبوع', desc:'العب 3 جولات وفوز بمكافأة خاصة', prize:'500'};
-    if (typeof showToast === 'function') showToast('🏆 ' + (c.title||'تحدي الأسبوع'));
-    Toast.show('🏆 ' + (c.title||'تحدي الأسبوع'), 'gold');
+    const c = snap.val();
+    const body = c && c.title
+      ? '<div class="bs-empty"><b>' + escapeHTML(c.title) + '</b>' +
+        (c.desc ? '<p>' + escapeHTML(c.desc) + '</p>' : '') +
+        (c.prize ? '<p class="bs-prize"><img src="assets/props3d/coin.webp" alt=""> ' + escapeHTML(String(c.prize)) + '</p>' : '') + '</div>'
+      : '<div class="bs-empty"><b>لا توجد مهام الآن</b><p>تظهر هنا مهام اليوم والأسبوع عند تفعيلها.</p></div>';
+    beeSheet.open('المهام', body);
   });
 }

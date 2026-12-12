@@ -20,12 +20,12 @@ function openChatAdminPanel() {
       display:flex;flex-direction:column;direction:rtl;font-family:inherit;color:white">
       <div style="padding:14px 16px;background:#100000;border-bottom:1px solid rgba(255,71,87,0.2);
         display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:14px;font-weight:900;color:#ff4757">👑 لوحة تحكم الشات</span>
+        <span style="font-size:14px;font-weight:900;color:#ff4757"> لوحة تحكم الشات</span>
         <button onclick="document.getElementById('chat-panel-overlay').remove()"
           style="background:none;border:none;color:#555;cursor:pointer;font-size:16px">✕</button>
       </div>
       <div id="chat-panel-tabs" style="display:flex;border-bottom:1px solid rgba(255,255,255,0.07)">
-        ${[['mods','👥 المشرفون'],['reports','🚩 البلاغات'],['banned','🚫 المحظورون'],['announce','📢 إعلان']].map(([id,label],i) => `
+        ${[['mods',' المشرفون'],['reports',' البلاغات'],['banned',' المحظورون'],['announce',' إعلان']].map(([id,label],i) => `
           <button id="tab-btn-${id}" onclick="switchChatTab('${id}')"
             style="flex:1;padding:10px 2px;background:${i===0?'rgba(255,71,87,0.1)':'transparent'};
               border:none;border-bottom:${i===0?'2px solid #ff4757':'2px solid transparent'};
@@ -55,12 +55,12 @@ function openChatModPanel() {
       display:flex;flex-direction:column;direction:rtl;font-family:inherit;color:white">
       <div style="padding:14px 16px;background:#050510;border-bottom:1px solid rgba(108,99,255,0.2);
         display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:14px;font-weight:900;color:#a78bfa">🛡️ لوحة الإشراف</span>
+        <span style="font-size:14px;font-weight:900;color:#a78bfa"> لوحة الإشراف</span>
         <button onclick="document.getElementById('chat-panel-overlay').remove()"
           style="background:none;border:none;color:#555;cursor:pointer;font-size:16px">✕</button>
       </div>
       <div id="chat-panel-tabs" style="display:flex;border-bottom:1px solid rgba(255,255,255,0.07)">
-        ${[['reports','🚩 البلاغات'],['ban','🚫 حظر لاعب']].map(([id,label],i) => `
+        ${[['reports',' البلاغات'],['ban',' حظر لاعب']].map(([id,label],i) => `
           <button id="tab-btn-${id}" onclick="switchChatTab('${id}')"
             style="flex:1;padding:10px;background:${i===0?'rgba(108,99,255,0.1)':'transparent'};
               border:none;border-bottom:${i===0?'2px solid #a78bfa':'2px solid transparent'};
@@ -144,7 +144,7 @@ function loadModsTab(container) {
 function loadReportsTab(container) {
   db.ref('reports').orderByChild('timestamp').limitToLast(30).once('value', snap => {
     if (!snap.exists()) {
-      container.innerHTML = '<div style="text-align:center;color:#444;padding:24px;font-size:13px">✅ لا توجد بلاغات</div>';
+      container.innerHTML = '<div style="text-align:center;color:#444;padding:24px;font-size:13px"> لا توجد بلاغات</div>';
       return;
     }
     const reports = [];
@@ -152,9 +152,9 @@ function loadReportsTab(container) {
 
     container.innerHTML = reports.map(r => {
       const date   = r.timestamp ? new Date(r.timestamp).toLocaleString('ar') : '—';
-      const type   = r.type === 'photo' ? '🖼️ صورة' : '💬 رسالة';
-      const status = r.status === 'dismissed' ? '<span style="color:#2ecc71;font-size:10px">✓ تجاهل</span>'
-                   : r.status === 'actioned'  ? '<span style="color:#e74c3c;font-size:10px">✓ تم الإجراء</span>' : '';
+      const type   = r.type === 'photo' ? ' صورة' : ' رسالة';
+      const status = r.status === 'dismissed' ? '<span style="color:#2ecc71;font-size:10px"> تجاهل</span>'
+                   : r.status === 'actioned'  ? '<span style="color:#e74c3c;font-size:10px"> تم الإجراء</span>' : '';
       return `
         <div style="background:#0d0d1c;border:1px solid rgba(255,71,87,0.1);border-radius:10px;padding:10px;margin-bottom:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
@@ -171,12 +171,12 @@ function loadReportsTab(container) {
               <button onclick="dismissReport('${r.key}')"
                 style="flex:1;padding:7px;background:rgba(46,204,113,0.1);color:#2ecc71;
                   border:1px solid rgba(46,204,113,0.2);border-radius:7px;
-                  font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">✓ تجاهل</button>
+                  font-size:11px;font-weight:800;cursor:pointer;font-family:inherit"> تجاهل</button>
               ${r.reportedUserUid ? `
                 <button onclick="banFromReport('${r.reportedUserUid}','${escapeHTML(r.reportedUser||'')}','${r.key}')"
                   style="flex:1;padding:7px;background:rgba(255,71,87,0.1);color:#ff4757;
                     border:1px solid rgba(255,71,87,0.2);border-radius:7px;
-                    font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">🚫 حظر</button>` : ''}
+                    font-size:11px;font-weight:800;cursor:pointer;font-family:inherit"> حظر</button>` : ''}
             </div>` : ''}
         </div>`;
     }).join('');
@@ -186,7 +186,7 @@ function loadReportsTab(container) {
 function loadBannedTab(container) {
   db.ref('bans').once('value', snap => {
     if (!snap.exists()) {
-      container.innerHTML = '<div style="text-align:center;color:#444;padding:24px;font-size:13px">✅ لا يوجد محظورون</div>';
+      container.innerHTML = '<div style="text-align:center;color:#444;padding:24px;font-size:13px"> لا يوجد محظورون</div>';
       return;
     }
     let html = '';
@@ -224,17 +224,17 @@ function loadAnnounceTab(container) {
         resize:none;box-sizing:border-box;margin-bottom:10px"></textarea>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer">
-        <input type="radio" name="announce-type" value="admin" checked> 🔴 رسمي (أحمر - يصل لكل الصفحات)
+        <input type="radio" name="announce-type" value="admin" checked>  رسمي (أحمر - يصل لكل الصفحات)
       </label>
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer">
-        <input type="radio" name="announce-type" value="normal"> 📢 عادي (في الشات فقط)
+        <input type="radio" name="announce-type" value="normal">  عادي (في الشات فقط)
       </label>
     </div>
     <button onclick="sendAdminAnnouncement()"
       style="width:100%;padding:12px;background:rgba(255,71,87,0.15);color:#ff4757;
         border:1px solid rgba(255,71,87,0.3);border-radius:10px;
         font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">
-      📢 بث الإعلان
+       بث الإعلان
     </button>`;
 }
 
@@ -256,7 +256,7 @@ function loadBanTab(container) {
     <button onclick="banByUsername()"
       style="width:100%;padding:12px;background:rgba(255,71,87,0.12);color:#ff4757;
         border:1px solid rgba(255,71,87,0.25);border-radius:10px;
-        font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">🚫 تنفيذ الحظر</button>`;
+        font-size:13px;font-weight:900;cursor:pointer;font-family:inherit"> تنفيذ الحظر</button>`;
 }
 
 // ── إجراءات اللوحة ──
@@ -268,7 +268,7 @@ function promoteToMod() {
     let uid = null;
     snap.forEach(c => { uid = c.key; });
     db.ref('users/' + uid + '/isChatMod').set(true, err => {
-      if (!err) { Toast.show(`✅ تم ترقية ${username}`, 'success'); document.getElementById('mod-promote-input').value = ''; switchChatTab('mods'); }
+      if (!err) { Toast.show(` تم ترقية ${username}`, 'success'); document.getElementById('mod-promote-input').value = ''; switchChatTab('mods'); }
     });
   });
 }
@@ -291,13 +291,13 @@ function banFromReport(uid, name, reportKey) {
   db.ref().update({
     ['/bans/' + uid]: { until: Date.now() + 86400000, bannedBy: currentUsername, username: name },
     ['/reports/' + reportKey + '/status']: 'actioned'
-  }, err => { if (!err) { Toast.show(`🚫 تم حظر ${name}`, 'warning'); switchChatTab('reports'); } });
+  }, err => { if (!err) { Toast.show(` تم حظر ${name}`, 'warning'); switchChatTab('reports'); } });
 }
 
 function unbanUser(uid) {
   if (!confirm('رفع الحظر؟')) return;
   db.ref('bans/' + uid).remove(err => {
-    if (!err) { Toast.show('✅ تم رفع الحظر', 'success'); switchChatTab('banned'); }
+    if (!err) { Toast.show(' تم رفع الحظر', 'success'); switchChatTab('banned'); }
   });
 }
 
@@ -310,7 +310,7 @@ function sendAdminAnnouncement() {
     text, type: 'marquee', isAdmin: isAdminType,
     timestamp: firebase.database.ServerValue.TIMESTAMP
   }).then(() => {
-    Toast.show('✅ تم بث الإعلان', 'success');
+    Toast.show(' تم بث الإعلان', 'success');
     document.getElementById('announce-text').value = '';
     document.getElementById('chat-panel-overlay')?.remove();
   });
@@ -326,6 +326,6 @@ function banByUsername() {
     snap.forEach(c => { uid = c.key; name = c.val().username || username; });
     db.ref('bans/' + uid).set({
       until: Date.now() + mins * 60000, bannedBy: currentUsername, username: name
-    }, err => { if (!err) { Toast.show(`🚫 تم حظر ${name}`, 'warning'); document.getElementById('chat-panel-overlay')?.remove(); } });
+    }, err => { if (!err) { Toast.show(` تم حظر ${name}`, 'warning'); document.getElementById('chat-panel-overlay')?.remove(); } });
   });
 }

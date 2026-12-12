@@ -19,16 +19,6 @@ function getAvatarColor(name) {
   return cols[Math.abs(h) % cols.length];
 }
 
-// ===== بناء HTML للأفاتار =====
-function avatarHTML(name, size = 36) {
-  const col    = getAvatarColor(name);
-  const letter = (name || '؟').charAt(0).toUpperCase();
-  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${col};
-    display:flex;align-items:center;justify-content:center;
-    font-size:${Math.round(size * 0.42)}px;font-weight:bold;color:white;flex-shrink:0">
-    ${letter}
-  </div>`;
-}
 
 // ===== نظام المستويات والـ XP =====
 // كل مستوى يحتاج خبرة أكثر من السابق بنسبة 60%
@@ -185,14 +175,14 @@ function showDailyLoginPopup(streak, reward) {
       <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
         border-radius:14px;padding:12px;margin-bottom:18px">
         <div style="font-size:11px;color:#8B8B94;margin-bottom:4px">مكافأة اليوم</div>
-        <div style="font-size:20px;font-weight:900;color:#E2B04C">🪙 +${reward} كوينز</div>
+        <div style="font-size:20px;font-weight:900;color:#E2B04C"> +${reward} كوينز</div>
       </div>
 
       <button onclick="document.getElementById('dailylogin-popup').remove()"
         style="width:100%;padding:13px;background:#E2B04C;
           color:#0B0B0D;border:none;border-radius:14px;font-weight:900;font-size:14px;
           cursor:pointer;font-family:inherit">
-        شكراً! 🎉
+        شكراً! 
       </button>
     </div>`;
 
@@ -261,14 +251,14 @@ function showLevelUpPopup(newLevel) {
       <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
         border-radius:14px;padding:12px;margin-bottom:20px">
         <div style="font-size:11px;color:#8B8B94;margin-bottom:4px">مكافأة الترقي</div>
-        <div style="font-size:20px;font-weight:900;color:#E2B04C">🪙 +${bonus} كوينز</div>
+        <div style="font-size:20px;font-weight:900;color:#E2B04C"> +${bonus} كوينز</div>
       </div>
 
       <button onclick="document.getElementById('levelup-popup').remove()"
         style="width:100%;padding:13px;background:#E2B04C;
           color:#0B0B0D;border:none;border-radius:14px;font-weight:900;font-size:14px;
           cursor:pointer;font-family:inherit">
-        رائع! 🎉
+        رائع! 
       </button>
     </div>`;
 

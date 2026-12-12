@@ -49,21 +49,21 @@ function viewProfile(uid) {
           <div>
             <div style="font-size:17px;font-weight:900;color:#F4F1EA">${escapeHTML(u.username || 'لاعب')}</div>
             <div style="font-size:11px;color:#E2B04C;margin-top:3px">${badges.join(' ') || 'لاعب جديد'}</div>
-            <div style="font-size:10px;color:#8B8B94;margin-top:2px">⭐ المستوى ${u.level || 1}</div>
+            <div style="font-size:10px;color:#8B8B94;margin-top:2px"> المستوى ${u.level || 1}</div>
           </div>
         </div>
         ${u.bio ? `<div style="margin-top:10px;font-size:12px;color:#b09060;padding:8px;background:rgba(0,0,0,0.3);border-radius:8px">"${escapeHTML(u.bio)}"</div>` : ''}
       </div>
 
       <div style="font-size:12px;line-height:2.2;color:#b09060;margin-bottom:12px">
-        <div>🪙 الكوينز: <strong style="color:#E2B04C">${(u.coins || 0).toLocaleString('ar')}</strong></div>
-        <div>🛡️ الكلان: <span style="color:#4a9d5c">${u.clan || 'لا يوجد'}</span></div>
-        <div>💎 ${u.isVIP ? '<span style="color:#E2B04C">VIP ★</span>' : 'عادي'}</div>
+        <div> الكوينز: <strong style="color:#E2B04C">${(u.coins || 0).toLocaleString('ar')}</strong></div>
+        <div> الكلان: <span style="color:#4a9d5c">${u.clan || 'لا يوجد'}</span></div>
+        <div> ${u.isVIP ? '<span style="color:#E2B04C">VIP </span>' : 'عادي'}</div>
       </div>
 
       ${isMe ? `
         <div style="margin-bottom:10px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:5px">✏️ حالتك</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:5px"> حالتك</div>
           <input type="text" id="bio-input" value="${escapeHTML(u.bio || '')}" maxlength="60"
             placeholder="اكتب حالتك..." class="input-field" style="font-size:12px;margin-bottom:8px">
           <button onclick="saveFullProfile()"
@@ -85,32 +85,32 @@ function viewProfile(uid) {
         style="width:100%;padding:9px;background:rgba(226,176,76,0.1);color:#E2B04C;
           border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-        📊 إحصائيات الألعاب
+         إحصائيات الألعاب
       </button>
       <button onclick="openReferral()"
         style="width:100%;padding:9px;background:rgba(46,213,115,.1);color:#2ed573;
           border:1px solid rgba(46,213,115,.25);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-        🎁 نظام الإحالة
+         نظام الإحالة
       </button>
       <button onclick="openLoadout()" 
         style="width:100%;padding:9px;background:rgba(226,176,76,.1);color:#E2B04C;
           border:1px solid rgba(226,176,76,.25);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-        🎒 تجهيز الشخصية
+         تجهيز الشخصية
       </button>
       <button onclick="showAchievements('${uid}')" 
         style="width:100%;padding:9px;background:rgba(226,176,76,0.08);color:#E2B04C;
           border:1px solid rgba(226,176,76,0.25);border-radius:8px;font-size:12px;
           cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-        🏅 الإنجازات
+         الإنجازات
       </button>
 
       ${isAdmin && !isMe ? `
         <button onclick="adminGiveCoinsToUser('${uid}','${escapeHTML(u.username || '')}')"
           style="width:100%;padding:9px;background:#c03030;color:white;border:none;
             border-radius:8px;font-size:12px;cursor:pointer;font-weight:900;font-family:inherit">
-          🪙 منح كوينز
+           منح كوينز
         </button>` : ''}`;
   });
 }
@@ -122,7 +122,7 @@ function saveFullProfile() {
 
   db.ref('users/' + user.uid).update({ bio }, err => {
     if (!err) {
-      Toast.show('✓ تم حفظ التغييرات!', 'success'); Sounds.play('success'); Haptic.success();
+      Toast.show(' تم حفظ التغييرات!', 'success'); Sounds.play('success'); Haptic.success();
       document.getElementById('profile-modal').style.display = 'none';
     }
   });
@@ -159,7 +159,7 @@ function showEditProfile() {
          </div>`;
 
     content.innerHTML = `
-      <h3 style="margin:0 0 14px;color:var(--accent);font-size:15px">✏️ تعديل الملف</h3>
+      <h3 style="margin:0 0 14px;color:var(--accent);font-size:15px"> تعديل الملف</h3>
 
       ${avatarHtml}
 
@@ -170,13 +170,13 @@ function showEditProfile() {
           style="background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.3);
             color:#E2B04C;padding:6px 16px;border-radius:10px;font-size:11px;
             cursor:pointer;font-family:inherit;font-weight:700">
-          📷 تغيير الصورة
+           تغيير الصورة
         </button>
         ${photoURL ? `<button onclick="removePhoto()"
           style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.3);
             color:#ff4757;padding:6px 12px;border-radius:10px;font-size:11px;
             cursor:pointer;font-family:inherit;font-weight:700;margin-right:6px">
-          🗑️ حذف
+           حذف
         </button>` : ''}
         <div id="upload-status" style="font-size:10px;color:#8B8B94;margin-top:5px"></div>
       </div>
@@ -236,7 +236,7 @@ function saveProfile() {
     const price        = nameChanging ? 50000 * Math.pow(2, Math.min(changeCount, 5)) : 0;
 
     if (nameChanging && (u.coins || 0) < price) {
-      Toast.show(`تحتاج ${price.toLocaleString('ar')} 🪙 لتغيير اسمك (السعر يتضاعف كل مرة)`, 'error');
+      Toast.show(`تحتاج ${price.toLocaleString('ar')}  لتغيير اسمك (السعر يتضاعف كل مرة)`, 'error');
       return;
     }
 
@@ -258,7 +258,7 @@ function saveProfile() {
       return uu;
     }, (err, committed) => {
       if (err || !committed) { Toast.show('حدث خطأ، حاول مرة أخرى', 'error'); return; }
-      Toast.show(nameChanging ? `✓ تم تغيير اسمك! (- ${price.toLocaleString('ar')} 🪙)` : '✓ تم حفظ التغييرات!', 'success');
+      Toast.show(nameChanging ? ` تم تغيير اسمك! (- ${price.toLocaleString('ar')} )` : ' تم حفظ التغييرات!', 'success');
       Sounds.play('success'); Haptic.success();
 
       if (nameChanging) {
@@ -275,173 +275,6 @@ function saveProfile() {
   });
 }
 
-// ===== popup الإحصائيات الكاملة =====
-function showProfilePopup() {
-  const existing = document.getElementById('profile-popup');
-  if (existing) { existing.remove(); return; }
-
-  const xpCurrent  = typeof currentXP !== 'undefined' ? currentXP : 0;
-  const xpNeeded   = currentLevel * 100;
-  const xpPct      = Math.min(100, Math.round(xpCurrent / xpNeeded * 100));
-  const rewards    = [50,75,100,125,150,175,200,250,300,500];
-  const streak     = typeof currentDailyStreak !== 'undefined' ? currentDailyStreak : 0;
-  const nextReward = rewards[Math.min(streak, rewards.length - 1)];
-
-  const popup = document.createElement('div');
-  popup.id = 'profile-popup';
-  popup.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px)';
-  popup.onclick = e => { if (e.target === popup) popup.remove(); };
-
-  popup.innerHTML = `
-    <div style="margin-top:auto;background:#141418;
-      border-radius:24px 24px 0 0;border-top:1px solid rgba(226,176,76,0.3);
-      max-height:85vh;overflow-y:auto;padding:20px 16px 30px">
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-        <div style="font-size:16px;font-weight:900">الملف الشخصي</div>
-        <button onclick="document.getElementById('profile-popup').remove()"
-          style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-            width:32px;height:32px;color:#8B8B94;cursor:pointer;font-size:16px">✕</button>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
-        <div id="profile-popup-avatar" onclick="showEditProfile()" style="cursor:pointer;position:relative">
-          <div style="width:62px;height:62px;border-radius:50%;background:${getAvatarColor(currentUsername)};
-            display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;
-            color:white;border:2px solid rgba(226,176,76,0.6)">
-            ${currentUsername.charAt(0).toUpperCase()}
-          </div>
-          <div style="position:absolute;bottom:0;right:0;background:#E2B04C;border-radius:50%;
-            width:20px;height:20px;display:flex;align-items:center;justify-content:center;
-            font-size:10px;border:2px solid #0B0B0D">✏️</div>
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
-            <span style="font-size:17px;font-weight:900">${escapeHTML(currentUsername)}</span>
-            ${isVIP ? '<span style="background:#E2B04C;color:#0B0B0D;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:900">★ VIP</span>' : ''}
-            ${isAdmin ? '<span style="background:linear-gradient(135deg,#dc2626,#ef4444);color:white;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:900">Admin</span>' : ''}
-          </div>
-          ${currentTitle ? `<div style="font-size:12px;color:${currentTitleColor || '#E2B04C'};font-weight:700">‹${escapeHTML(currentTitle)}›</div>` : ''}
-          <div style="font-size:11px;color:#9999cc">⭐ Lv.${currentLevel}</div>
-        </div>
-      </div>
-
-      <div style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;font-size:9px;color:#8B8B94;margin-bottom:5px">
-          <span>XP</span><span>${xpCurrent} / ${xpNeeded}</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:7px;overflow:hidden">
-          <div style="height:100%;width:${xpPct}%;background:#E2B04C;border-radius:10px"></div>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-        <button onclick="claimDaily();document.getElementById('profile-popup').remove()"
-          style="padding:11px;background:linear-gradient(135deg,#059669,#10b981);color:white;
-            border:none;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit">
-          🎁 مكافأة يومية
-        </button>
-        <button onclick="showSection('inventory');document.getElementById('profile-popup').remove()"
-          style="padding:11px;background:#2A2A31;color:white;
-            border:1px solid rgba(226,176,76,0.3);border-radius:12px;font-weight:800;
-            font-size:12px;cursor:pointer;font-family:inherit">
-          🎒 حقيبتي
-        </button>
-      </div>
-
-      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
-        border-radius:16px;padding:14px;margin-bottom:12px">
-        <div style="font-size:13px;font-weight:900;color:#E2B04C;margin-bottom:12px">🎯 المهام اليومية</div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div style="flex:1">
-            <div style="font-size:12px;font-weight:700;margin-bottom:5px">
-              💬 رسائل الشات <span style="color:#8B8B94;font-size:10px">${questChat}/5</span>
-            </div>
-            <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;overflow:hidden;width:85%">
-              <div style="height:100%;width:${Math.min(100, questChat/5*100)}%;background:#E2B04C;border-radius:10px"></div>
-            </div>
-          </div>
-          ${claimedChatQuest
-            ? '<span style="color:#10b981;font-size:13px">✓</span>'
-            : `<button onclick="claimQuest('chat')" ${questChat >= 5 ? '' : 'disabled'}
-                style="background:#E2B04C;color:#0B0B0D;border:none;
-                  border-radius:8px;font-size:11px;padding:5px 10px;cursor:pointer;
-                  font-weight:900;font-family:inherit;${questChat >= 5 ? '' : 'opacity:0.35'}">+20🪙</button>`}
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div style="flex:1">
-            <div style="font-size:12px;font-weight:700;margin-bottom:5px">
-              🎲 قلب العملة <span style="color:#8B8B94;font-size:10px">${questFlip}/3</span>
-            </div>
-            <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;overflow:hidden;width:85%">
-              <div style="height:100%;width:${Math.min(100, questFlip/3*100)}%;background:#E2B04C;border-radius:10px"></div>
-            </div>
-          </div>
-          ${claimedFlipQuest
-            ? '<span style="color:#10b981;font-size:13px">✓</span>'
-            : `<button onclick="claimQuest('flip')" ${questFlip >= 3 ? '' : 'disabled'}
-                style="background:#E2B04C;color:#0B0B0D;border:none;
-                  border-radius:8px;font-size:11px;padding:5px 10px;cursor:pointer;
-                  font-weight:900;font-family:inherit;${questFlip >= 3 ? '' : 'opacity:0.35'}">+30🪙</button>`}
-        </div>
-      </div>
-
-      <div style="background:#1A1A1F;border:1px solid rgba(226,176,76,0.2);
-        border-radius:16px;padding:14px;margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div style="font-size:13px;font-weight:900;color:#E2B04C;margin-bottom:3px">🔥 السلسلة اليومية</div>
-            <div style="font-size:11px;color:#9999cc">${streak > 0 ? streak + ' يوم متتالي 🔥' : 'ابدأ سلسلتك اليوم!'}</div>
-          </div>
-          <div style="text-align:left">
-            <div style="font-size:10px;color:#8B8B94;margin-bottom:2px">مكافأة الغد</div>
-            <div style="font-size:15px;font-weight:900;color:#E2B04C">🪙 ${nextReward}</div>
-          </div>
-        </div>
-      </div>
-
-      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);
-        border-radius:16px;padding:14px;margin-bottom:12px">
-        <div style="font-size:13px;font-weight:900;color:#E2B04C;margin-bottom:10px">💸 تحويل كوينز</div>
-        <input type="text"   id="tr-user"   placeholder="اسم المستخدم..." class="input-field" style="margin-bottom:8px">
-        <input type="number" id="tr-amount" placeholder="الكمية..."       class="input-field" style="margin-bottom:10px">
-        <button onclick="transferCoins()"
-          style="width:100%;padding:11px;background:#E2B04C;
-            color:#0B0B0D;border:none;border-radius:12px;font-weight:900;font-size:13px;
-            cursor:pointer;font-family:inherit">إرسال الآن</button>
-      </div>
-
-      ${isAdmin ? `
-        <button onclick="showSection('admin-panel');document.getElementById('profile-popup').remove()"
-          style="width:100%;padding:13px;background:linear-gradient(135deg,#dc2626,#ef4444);
-            color:white;border:none;border-radius:14px;font-weight:900;font-size:13px;
-            cursor:pointer;font-family:inherit;margin-bottom:4px">
-          ⚙️ لوحة الإدارة
-        </button>` : ''}
-    </div>`;
-
-  document.body.appendChild(popup);
-
-  // نحدّث الأفتار بالصورة الحقيقية لو موجودة (بدون ما نأخر فتح البوب أب نفسه)
-  const _u = auth.currentUser;
-  if (_u) {
-    db.ref('users/' + _u.uid + '/photoURL').once('value', snap => {
-      const photoURL = snap.val();
-      const avatarWrap = document.getElementById('profile-popup-avatar');
-      if (photoURL && avatarWrap) {
-        avatarWrap.innerHTML = `
-          <img src="${photoURL}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid rgba(226,176,76,0.6)">
-          <div style="position:absolute;bottom:0;right:0;background:#E2B04C;border-radius:50%;
-            width:20px;height:20px;display:flex;align-items:center;justify-content:center;
-            font-size:10px;border:2px solid #0B0B0D">✏️</div>`;
-      }
-    });
-  }
-
-  if (typeof listenToPrivateMessages === 'function') listenToPrivateMessages();
-}
 
 // ============================================================
 //  رفع الصورة الشخصية — ضغط ورفع لـ Firebase Storage
@@ -489,11 +322,11 @@ function handlePhotoUpload(input) {
           .then(url => {
             pendingPhotoURL = url;
             updateAvatarPreviewEl(url); // نبدّل المعاينة لرابط الصورة الحقيقي من Storage
-            if (status) status.textContent = '✅ الصورة جاهزة — اضغط حفظ';
+            if (status) status.textContent = ' الصورة جاهزة — اضغط حفظ';
           })
           .catch(err => {
             console.error(err);
-            if (status) status.textContent = '❌ فشل الرفع، حاول مرة ثانية';
+            if (status) status.textContent = ' فشل الرفع، حاول مرة ثانية';
             Toast.show('فشل رفع الصورة', 'error');
           });
       }, 'image/jpeg', 0.8);
@@ -567,7 +400,7 @@ function showPlayerStats(uid) {
 
       content.innerHTML = `
         <div style="text-align:right">
-          <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px">📊 إحصائيات الألعاب</h3>
+          <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px"> إحصائيات الألعاب</h3>
 
           <!-- ملخص عام -->
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
@@ -589,7 +422,7 @@ function showPlayerStats(uid) {
             <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
               border-radius:12px;padding:12px;text-align:center">
               <div style="font-size:22px;font-weight:900;color:#E2B04C">${totalProfit.toLocaleString('ar')}</div>
-              <div style="font-size:10px;color:#8B8B94">🪙 ربح كلي</div>
+              <div style="font-size:10px;color:#8B8B94"> ربح كلي</div>
             </div>
           </div>
 
@@ -624,7 +457,7 @@ function showPlayerStats(uid) {
                 padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px">
                 <span>${gameNames[h.game] || h.game}</span>
                 <span style="color:${h.isWin ? '#2ed573' : '#ff4757'};font-weight:700">
-                  ${h.isWin ? '+' : ''}${h.profit} 🪙
+                  ${h.isWin ? '+' : ''}${h.profit} 
                 </span>
               </div>`).join('')}
           ` : ''}

@@ -28,7 +28,7 @@ function openSettings() {
               width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">
             ←
           </button>
-          <h2 style="margin:0;font-size:17px;color:#F4F1EA">⚙️ الإعدادات</h2>
+          <h2 style="margin:0;font-size:17px;color:#F4F1EA"> الإعدادات</h2>
         </div>
 
         <!-- الملف الشخصي -->
@@ -41,7 +41,7 @@ function openSettings() {
             <div style="font-size:14px;font-weight:800;color:#F4F1EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
               ${escapeHTML(u.username || 'لاعب')}
             </div>
-            <div style="font-size:11px;color:#8B8B94;margin-top:2px">👤 تعديل الاسم والصورة الشخصية</div>
+            <div style="font-size:11px;color:#8B8B94;margin-top:2px"> تعديل الاسم والصورة الشخصية</div>
           </div>
           <div style="color:#8B8B94;font-size:20px;flex-shrink:0">‹</div>
         </div>
@@ -49,7 +49,7 @@ function openSettings() {
         <!-- بطاقة الحساب -->
         <div style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:10px;font-weight:700">👤 الحساب</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:10px;font-weight:700"> الحساب</div>
           <div style="font-size:13px;color:#8B8B94;margin-bottom:4px">البريد الإلكتروني</div>
           <div style="font-size:14px;color:#F4F1EA;margin-bottom:12px">${user.email}</div>
           <div style="font-size:13px;color:#8B8B94;margin-bottom:4px">عضو منذ</div>
@@ -62,14 +62,14 @@ function openSettings() {
             style="width:100%;padding:10px;background:rgba(226,176,76,0.15);color:#E2B04C;
               border:1px solid rgba(226,176,76,0.3);border-radius:10px;font-size:13px;
               cursor:pointer;font-weight:700;font-family:inherit">
-            🔑 تغيير كلمة المرور
+             تغيير كلمة المرور
           </button>
         </div>
 
         <!-- الخصوصية -->
         <div style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:12px;font-weight:700">🔒 الخصوصية</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:12px;font-weight:700"> الخصوصية</div>
 
           ${settingToggle('show-online', 'إظهار حالة الأونلاين', 'يرى أصدقاؤك أنك متصل', u.privacy?.showOnline !== false)}
           ${settingToggle('show-stats',  'إظهار إحصائيات الألعاب', 'يرى الآخرون نتائجك', u.privacy?.showStats !== false)}
@@ -80,7 +80,7 @@ function openSettings() {
         <!-- الإشعارات -->
         <div style="background:rgba(20,20,24,0.92);border:1px solid rgba(226,176,76,0.2);
           border-radius:16px;padding:16px;margin-bottom:16px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:12px;font-weight:700">🔔 الإشعارات</div>
+          <div style="font-size:11px;color:#8B8B94;margin-bottom:12px;font-weight:700"> الإشعارات</div>
 
           ${settingToggle('notif-friends', 'إشعارات الأصدقاء',    'عند إضافة صديق جديد',    u.notifSettings?.friends  !== false)}
           ${settingToggle('notif-gifts',   'إشعارات الهدايا',     'عند استلام هدية',         u.notifSettings?.gifts    !== false)}
@@ -93,30 +93,30 @@ function openSettings() {
           style="width:100%;padding:14px;background:#E2B04C;
             color:#0B0B0D;border:none;border-radius:14px;font-weight:900;font-size:15px;
             cursor:pointer;font-family:inherit;margin-bottom:16px">
-          حفظ الإعدادات ✓
+          حفظ الإعدادات 
         </button>
 
         <!-- خطر -->
         <div style="background:rgba(255,71,87,0.05);border:1px solid rgba(255,71,87,0.2);
           border-radius:16px;padding:16px">
-          <div style="font-size:11px;color:#ff4757;margin-bottom:12px;font-weight:700">⚠️ منطقة الخطر</div>
+          <div style="font-size:11px;color:#ff4757;margin-bottom:12px;font-weight:700"> منطقة الخطر</div>
           <button onclick="confirmDeleteAccount()"
             style="width:100%;padding:10px;background:rgba(255,71,87,0.1);color:#ff4757;
               border:1px solid rgba(255,71,87,0.3);border-radius:10px;font-size:13px;
               cursor:pointer;font-weight:700;font-family:inherit;margin-bottom:8px">
-            🗑️ حذف الحساب نهائياً
+             حذف الحساب نهائياً
           </button>
           <button onclick="doLogout()"
             style="width:100%;padding:10px;background:rgba(255,255,255,0.05);color:#8B8B94;
               border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:13px;
               cursor:pointer;font-weight:700;font-family:inherit">
-            🚪 تسجيل الخروج
+             تسجيل الخروج
           </button>
         </div>
 
         <!-- معلومات التطبيق -->
         <div style="text-align:center;margin-top:24px;color:#333;font-size:11px">
-          🐝 bee platform<br>
+           bee platform<br>
           الإصدار 1.0.0
         </div>
 
@@ -180,7 +180,7 @@ function saveSettings() {
 
   db.ref('users/' + user.uid).update(updates, err => {
     if (!err) {
-      Toast.show('✅ تم حفظ الإعدادات', 'success');
+      Toast.show(' تم حفظ الإعدادات', 'success');
       Sounds.play('success'); Haptic.light();
       document.getElementById('settings-panel').remove();
     } else {
@@ -193,7 +193,7 @@ function saveSettings() {
 function changePassword() {
   const user = auth.currentUser; if (!user) return;
   auth.sendPasswordResetEmail(user.email).then(() => {
-    Toast.show(`📧 تم إرسال رابط تغيير كلمة المرور إلى:\n${user.email}`, 'success');
+    Toast.show(` تم إرسال رابط تغيير كلمة المرور إلى:\n${user.email}`, 'success');
   }).catch(err => Toast.show('خطأ: ' + err.message));
 }
 
@@ -206,7 +206,7 @@ function doLogout() {
 
 // ===== حذف الحساب =====
 function confirmDeleteAccount() {
-  if (!confirm('⚠️ هذا الإجراء نهائي — سيُحذف حسابك وبياناتك كاملاً.\n\nهل أنت متأكد؟')) return;
+  if (!confirm(' هذا الإجراء نهائي — سيُحذف حسابك وبياناتك كاملاً.\n\nهل أنت متأكد؟')) return;
   if (!confirm('تأكيد نهائي — حذف الحساب؟')) return;
 
   const user = auth.currentUser; if (!user) return;

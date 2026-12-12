@@ -55,9 +55,6 @@ function clearBadge(section) {
   }
 }
 
-function incrementUnreadPM(receiverUid) {
-  db.ref('notifications/' + receiverUid + '/unreadPM').transaction(n => (n || 0) + 1);
-}
 
 // ============================================================
 //  مستمع الإعلانات الإدارية — يعمل حتى لو مو في صفحة الشات

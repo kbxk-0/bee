@@ -18,7 +18,7 @@ function checkForUpdate() {
     // أظهر الإشعار لو النسخة قديمة
     if (isOutdated || isForced) {
       showUpdateModal({
-        title:   data.title   || '🔄 تحديث جديد متاح',
+        title:   data.title   || ' تحديث جديد متاح',
         message: data.message || 'يتوفر تحديث جديد للتطبيق. يرجى التحديث للاستمرار.',
         version: data.minVersion || '',
         url:     data.url     || '',
@@ -88,7 +88,7 @@ function showUpdateModal({ title, message, version, url, forced }) {
           style="width:100%;padding:14px;background:linear-gradient(135deg,#a07810,#E2B04C);
             color:#0B0B0D;border:none;border-radius:14px;font-weight:900;
             font-size:.95rem;cursor:pointer;font-family:inherit;margin-bottom:8px">
-          📲 تحديث الآن
+           تحديث الآن
         </button>` : ''}
 
       <!-- زر لاحقاً (مخفي إذا إجباري) -->

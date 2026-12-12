@@ -155,13 +155,6 @@ function renderClubsBrowser(sec) {
     '</div>';
 }
 
-function toggleCreateForm() {
-  const f = document.getElementById('create-clan-form');
-  if (!f) return;
-  const isOpen = f.style.display !== 'none';
-  f.style.display = isOpen ? 'none' : 'block';
-  if (!isOpen) document.getElementById('new-clan-name')?.focus();
-}
 
 let _allClansCache = [];
 
@@ -205,10 +198,6 @@ function renderClansListItems(clans) {
   }).join('') + (clans.length > 100 ? '<div class="g-hint" style="text-align:center;padding:12px 0">يظهر أول 100 نادي. استخدم البحث للوصول لغيرها</div>' : '');
 }
 
-function clubJoinBtn(bg, color) {
-  return `background:${bg};color:${color};border:none;border-radius:8px;
-    padding:7px 12px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;font-family:inherit`;
-}
 
 // ============================================================
 //  إنشاء نادي — مع منع التكرار (حتى لو نفس الاسم بأحرف مختلفة/مسافات)
@@ -239,7 +228,7 @@ function createClan() {
     db.ref().update(updates, err => {
       if (err) { Toast.show('حدث خطأ، حاول مرة أخرى', 'error'); return; }
       currentClan = name; currentClanId = clanId;
-      Toast.show(`🎉 تم تأسيس نادي [ ${name} ]!`, 'gold');
+      Toast.show(` تم تأسيس نادي [ ${name} ]!`, 'gold');
       Sounds.play('success'); Haptic.success();
       renderClan();
     });
@@ -329,18 +318,18 @@ function showClanSettings() {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <div style="font-size:12px;color:#E2B04C;font-weight:800;margin-bottom:10px">⚙️ إعدادات النادي</div>
+        <div style="font-size:12px;color:#E2B04C;font-weight:800;margin-bottom:10px"> إعدادات النادي</div>
 
         <div style="margin-bottom:12px">
           <div style="font-size:11px;color:#8B8B94;margin-bottom:6px">
-            🖼️ صورة النادي ${!canChangePhoto ? '<span style="color:#ff4757">(يتطلب مستوى 2)</span>' : ''}
+             صورة النادي ${!canChangePhoto ? '<span style="color:#ff4757">(يتطلب مستوى 2)</span>' : ''}
           </div>
           ${canChangePhoto ? `
             <input type="file" id="clan-photo-input" accept="image/*" style="display:none" onchange="handleClanPhotoUpload(this)">
             <button onclick="document.getElementById('clan-photo-input').click()"
               style="padding:7px 14px;background:rgba(226,176,76,0.12);color:#E2B04C;
                 border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:11px;cursor:pointer;font-family:inherit">
-              📷 تغيير الصورة
+               تغيير الصورة
             </button>
             <span id="clan-photo-status" style="font-size:10px;color:#8B8B94;margin-right:6px"></span>
           ` : ''}
@@ -384,12 +373,12 @@ function showClanSettings() {
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:${isMod?'6px':'0'}">
                   <span style="flex:1;font-size:12px;color:#F4F1EA">${escapeHTML(m.username||'عضو')}</span>
                   ${!isMod
-                    ? `<button onclick="promoteToModerator('${currentClanId}','${uid}')" style="background:rgba(226,176,76,0.15);color:#E2B04C;border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">ترقية لمشرف 🛡️</button>`
+                    ? `<button onclick="promoteToModerator('${currentClanId}','${uid}')" style="background:rgba(226,176,76,0.15);color:#E2B04C;border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">ترقية لمشرف </button>`
                     : `<button onclick="demoteModerator('${currentClanId}','${uid}')" style="background:rgba(226,176,76,0.15);color:#E2B04C;border:1px solid rgba(226,176,76,0.3);border-radius:6px;font-size:9px;padding:4px 8px;cursor:pointer;font-family:inherit">تخفيض</button>`}
                 </div>
                 ${isMod ? `
                   <div style="display:flex;flex-wrap:wrap;gap:4px">
-                    ${[['notify','📢 إشعارات'],['createGames','🃏 جلسات'],['acceptMembers','✅ قبول أعضاء'],['kickMembers','🚫 طرد أعضاء']].map(([perm,label]) => `
+                    ${[['notify',' إشعارات'],['createGames','🃏 جلسات'],['acceptMembers',' قبول أعضاء'],['kickMembers',' طرد أعضاء']].map(([perm,label]) => `
                       <button onclick="toggleModPerm('${currentClanId}','${uid}','${perm}',${!p[perm]})"
                         style="font-size:9px;padding:4px 7px;border-radius:6px;cursor:pointer;font-family:inherit;
                           background:${p[perm]?'rgba(46,213,115,0.15)':'rgba(255,255,255,0.04)'};
@@ -407,7 +396,7 @@ function showClanSettings() {
             style="width:100%;padding:9px;background:rgba(255,71,87,0.1);color:#ff4757;
               border:1px solid rgba(255,71,87,0.3);border-radius:10px;font-size:11px;
               cursor:pointer;font-weight:700;font-family:inherit">
-            🗑️ حل النادي نهائياً
+             حل النادي نهائياً
           </button>
         </div>
       </div>`;
@@ -435,12 +424,12 @@ function handleClanPhotoUpload(input) {
           .then(s => s.ref.getDownloadURL())
           .then(url => {
             db.ref('clans/' + currentClanId + '/photoURL').set(url, () => {
-              if (status) status.textContent = '✅ تم';
+              if (status) status.textContent = ' تم';
               Toast.show('تم تحديث صورة النادي', 'success');
               renderClan();
             });
           })
-          .catch(() => { if (status) status.textContent = '❌ فشل الرفع'; });
+          .catch(() => { if (status) status.textContent = ' فشل الرفع'; });
       }, 'image/jpeg', 0.8);
     };
     img.src = e.target.result;
@@ -467,7 +456,7 @@ function acceptRequest(clanId, uid, username) {
     updates['users/' + uid + '/clanId'] = clanId;
     db.ref().update(updates, () => {
       db.ref('clans/' + clanId + '/memberCount').transaction(n => (n||1)+1);
-      if (typeof sendNotification === 'function') sendNotification(uid, 'system', '🛡️ تم قبولك بالنادي', `أنت الآن عضو في [ ${clan.name} ]`);
+      if (typeof sendNotification === 'function') sendNotification(uid, 'system', ' تم قبولك بالنادي', `أنت الآن عضو في [ ${clan.name} ]`);
       Toast.show(`تم قبول ${username}!`, 'success');
       showClanSettings(); showClanSettings();
     });
@@ -483,7 +472,7 @@ function rejectRequest(clanId, uid) {
 
 function promoteToModerator(clanId, uid) {
   db.ref('clans/' + clanId + '/members/' + uid + '/role').set('moderator', () => {
-    Toast.show('تمت الترقية لمشرف 🛡️', 'success');
+    Toast.show('تمت الترقية لمشرف ', 'success');
     showClanSettings(); showClanSettings();
   });
 }
@@ -519,7 +508,7 @@ function listenToClanChat() {
     const bubble = document.createElement('div');
     if (isAnnounce) {
       bubble.style.cssText = 'background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.35);border-radius:10px;padding:8px 10px;font-size:12px;color:#d8c8ff';
-      bubble.innerHTML = `<b>📢 ${escapeHTML(msg.sender||'')}:</b> ${escapeHTML(msg.text||'')}`;
+      bubble.innerHTML = `<b> ${escapeHTML(msg.sender||'')}:</b> ${escapeHTML(msg.text||'')}`;
     } else {
       bubble.style.cssText = 'background:rgba(255,255,255,0.05);border-radius:10px;padding:7px 10px;font-size:12px;color:#F4F1EA';
       bubble.innerHTML = `<b style="color:#E2B04C">${escapeHTML(msg.sender||'')}:</b> ${escapeHTML(msg.text||'')}`;
@@ -589,7 +578,7 @@ function showClanMembers() {
     content.innerHTML = `
       <div style="text-align:right">
         <h3 style="margin:0 0 12px;color:#E2B04C;font-size:15px">
-          🛡️ أعضاء [ ${escapeHTML(clan.name)} ]
+           أعضاء [ ${escapeHTML(clan.name)} ]
           <span style="font-size:11px;color:#8B8B94;font-weight:400">(${members.length})</span>
         </h3>
         <div style="display:flex;flex-direction:column;gap:6px" id="clan-members-list"></div>
@@ -672,7 +661,7 @@ function confirmDisbandClan(clanId) {
 // ============================================================
 function adminWipeAllClans() {
   if (!isAdmin) { Toast.show('للمشرفين فقط', 'error'); return; }
-  if (!confirm('⚠️ سيُحذف كل نادٍ موجود وتُزال عضوية كل لاعب منه نهائياً. متأكد؟')) return;
+  if (!confirm(' سيُحذف كل نادٍ موجود وتُزال عضوية كل لاعب منه نهائياً. متأكد؟')) return;
   if (prompt('اكتب "حذف" بالضبط للتأكيد النهائي:') !== 'حذف') { Toast.show('تم الإلغاء', 'info'); return; }
 
   // 1) نظّف حقل النادي من كل المستخدمين (شبكة أمان حتى لو فيه بيانات غير متّسقة)
@@ -687,7 +676,7 @@ function adminWipeAllClans() {
     updates['clanNamesLower'] = null;
     db.ref().update(updates, err => {
       if (err) { Toast.show('فشل التصفير: ' + err.message, 'error'); return; }
-      Toast.show('✅ تم تصفير كل النوادي بنجاح', 'success');
+      Toast.show(' تم تصفير كل النوادي بنجاح', 'success');
     });
   });
 }

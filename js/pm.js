@@ -23,7 +23,7 @@ function openInbox() {
       <button onclick="closeInbox()"
         style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
           width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">←</button>
-      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1">💬 الرسائل الخاصة</h2>
+      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1"> الرسائل الخاصة</h2>
       <button onclick="openNewMessage()"
         style="background:#E2B04C;color:#0B0B0D;
           border:none;border-radius:10px;padding:8px 14px;font-size:12px;
@@ -228,7 +228,7 @@ function openNewMessage() {
   div.innerHTML = `
     <div style="width:100%;background:#1a1a28;border-radius:20px 20px 0 0;
       padding:20px 16px 30px;font-family:inherit;direction:rtl">
-      <h3 style="margin:0 0 14px;color:#F4F1EA;font-size:15px">💬 محادثة جديدة</h3>
+      <h3 style="margin:0 0 14px;color:#F4F1EA;font-size:15px"> محادثة جديدة</h3>
       <input type="text" id="new-msg-search"
         placeholder="ابحث عن لاعب (3 حروف)..."
         oninput="searchForNewMessage(this.value)"

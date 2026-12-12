@@ -25,56 +25,7 @@
     configurable: true
   });
 })();
-function buyFrame(name, gradient, cost) {
-  const user = auth.currentUser; if (!user) return;
-  if (currentCoins < cost) { Sounds.play('error'); Haptic.error(); Toast.show('لا تملك كوينز كافية!', 'error'); return; }
-  db.ref('users/' + user.uid).transaction(u => {
-    if (u && u.coins >= cost) {
-      u.coins -= cost;
-      if (!u.inventory) u.inventory = {};
-      u.inventory['frame_' + name] = {
-        type: 'frame', name, gradient,
-        acquired: Date.now(),
-        expires: Date.now() + 30 * 24 * 60 * 60 * 1000
-      };
-    }
-    return u;
-  }, (e, ok) => { if (ok) { Sounds.play('purchase'); Haptic.success(); setTimeout(() => Sounds.play('coins'), 350); Toast.show(`🎉 حصلت على ${name}!`, 'gold'); if (typeof renderStore === 'function') renderStore(); } });
-}
 
-function buyEffect(name, icon, cost) {
-  const user = auth.currentUser; if (!user) return;
-  if (currentCoins < cost) { Sounds.play('error'); Haptic.error(); Toast.show('لا تملك كوينز كافية!', 'error'); return; }
-  db.ref('users/' + user.uid).transaction(u => {
-    if (u && u.coins >= cost) {
-      u.coins -= cost;
-      if (!u.inventory) u.inventory = {};
-      u.inventory['effect_' + name] = {
-        type: 'effect', name, icon,
-        acquired: Date.now(),
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000
-      };
-    }
-    return u;
-  }, (e, ok) => { if (ok) { Sounds.play('purchase'); Haptic.success(); setTimeout(() => Sounds.play('coins'), 350); Toast.show(`🎉 حصلت على تأثير ${name}!`, 'gold'); if (typeof renderStore === 'function') renderStore(); } });
-}
-
-function buyTitle(name, color, cost) {
-  const user = auth.currentUser; if (!user) return;
-  if (currentCoins < cost) { Sounds.play('error'); Haptic.error(); Toast.show('لا تملك كوينز كافية!', 'error'); return; }
-  db.ref('users/' + user.uid).transaction(u => {
-    if (u && u.coins >= cost) {
-      u.coins -= cost; u.title = name; u.titleColor = color;
-      if (!u.inventory) u.inventory = {};
-      u.inventory[name] = {
-        acquired: Date.now(),
-        expires: Date.now() + 30 * 24 * 60 * 60 * 1000,
-        color
-      };
-    }
-    return u;
-  }, (e, ok) => { if (ok) { Sounds.play('purchase'); Haptic.success(); setTimeout(() => Sounds.play('coins'), 350); Toast.show(`مبروك! حصلت على لقب ‹${name}› 🎉`, 'gold'); if (typeof renderStore === 'function') renderStore(); } });
-}
 
 // ===== إدارة بنر تثبيت التطبيق (PWA Install) =====
 let deferredPrompt;
@@ -84,16 +35,5 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredPrompt = e;
 });
 
-function triggerPWAInstall() {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then((choiceResult) => {
-      if (choiceResult.outcome === 'accepted') {
-        console.log('وافق المستخدم على التثبيت');
-      }
-      deferredPrompt = null;
-    });
-  }
-}
 // ربط مكتبة التأثيرات بالاسم المطلوب في المتجر
 window.Effects = window.BeeEffects || {};

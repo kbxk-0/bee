@@ -37,7 +37,7 @@ function openReferral() {
 
     content.innerHTML = `
       <div style="text-align:right">
-        <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px">🎁 نظام الإحالة</h3>
+        <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px"> نظام الإحالة</h3>
 
         <!-- كودك -->
         <div style="background:linear-gradient(135deg,rgba(226,176,76,.15),rgba(226,176,76,.08));
@@ -51,13 +51,13 @@ function openReferral() {
               style="padding:8px 20px;background:#E2B04C;
                 color:#0B0B0D;border:none;border-radius:10px;font-weight:900;
                 cursor:pointer;font-family:inherit;font-size:12px">
-              📋 نسخ الكود
+               نسخ الكود
             </button>
             <button onclick="shareReferral('${myCode}')"
               style="padding:8px 16px;background:rgba(226,176,76,.15);color:#E2B04C;
                 border:1px solid rgba(226,176,76,.3);border-radius:10px;font-weight:700;
                 cursor:pointer;font-family:inherit;font-size:12px">
-              📤 مشاركة
+               مشاركة
             </button>
           </div>
         </div>
@@ -71,7 +71,7 @@ function openReferral() {
           </div>
           <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
             border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:24px;font-weight:900;color:#E2B04C">🪙 ${earned}</div>
+            <div style="font-size:24px;font-weight:900;color:#E2B04C"> ${earned}</div>
             <div style="font-size:10px;color:#8B8B94;margin-top:3px">كوينز مكتسبة</div>
           </div>
         </div>
@@ -82,7 +82,7 @@ function openReferral() {
           ${[
             ['1', 'شارك كودك مع أصدقائك'],
             ['2', 'يدخلون الكود عند التسجيل'],
-            ['3', `أنت تحصل على 🪙 ${REFERRAL_BONUS_INVITER} وهم يحصلون على 🪙 ${REFERRAL_BONUS_INVITED}`],
+            ['3', `أنت تحصل على  ${REFERRAL_BONUS_INVITER} وهم يحصلون على  ${REFERRAL_BONUS_INVITED}`],
           ].map(([n, t]) => `
             <div style="display:flex;align-items:center;gap:10px;padding:5px 0;
               border-bottom:1px solid rgba(255,255,255,.04)">
@@ -104,7 +104,7 @@ function openReferral() {
                 <span style="color:#2ed573">✓</span>
                 <span style="color:#F4F1EA">${escapeHTML(inv.username || 'مستخدم')}</span>
                 <span style="color:#8B8B94;font-size:10px;margin-right:auto">
-                  +${REFERRAL_BONUS_INVITER} 🪙
+                  +${REFERRAL_BONUS_INVITER} 
                 </span>
               </div>`).join('')}
           </div>
@@ -125,7 +125,7 @@ function openReferral() {
             </div>
           </div>` : `
           <div style="margin-top:12px;font-size:11px;color:#2ed573;text-align:center">
-            ✅ استخدمت كود إحالة بالفعل
+             استخدمت كود إحالة بالفعل
           </div>`}
       </div>`;
   });
@@ -135,25 +135,25 @@ function openReferral() {
 function copyReferralCode(code) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(code).then(() => {
-      if (typeof showToast === 'function') showToast('✅ تم نسخ الكود: ' + code);
+      if (typeof showToast === 'function') showToast(' تم نسخ الكود: ' + code);
     });
   } else {
     const el = document.createElement('input');
     el.value = code; document.body.appendChild(el);
     el.select(); document.execCommand('copy');
     document.body.removeChild(el);
-    if (typeof showToast === 'function') showToast('✅ تم نسخ الكود: ' + code);
+    if (typeof showToast === 'function') showToast(' تم نسخ الكود: ' + code);
   }
 }
 
 // ===== مشاركة الكود =====
 function shareReferral(code) {
-  const text = `🐝 انضم إلى منصة bee للألعاب!\nاستخدم كود الإحالة: ${code}\nوحصلنا على مكافأة مجانية 🪙`;
+  const text = ` انضم إلى منصة bee للألعاب!\nاستخدم كود الإحالة: ${code}\nوحصلنا على مكافأة مجانية `;
   if (navigator.share) {
-    navigator.share({ title: 'bee 🐝', text });
+    navigator.share({ title: 'bee ', text });
   } else {
     copyReferralCode(code);
-    Toast.show('📋 تم نسخ رابط المشاركة', 'success');
+    Toast.show(' تم نسخ رابط المشاركة', 'success');
   }
 }
 
@@ -167,7 +167,7 @@ function useReferralCode() {
   if (!code.startsWith('BEE')) { Toast.show('كود غير صحيح — يجب أن يبدأ بـ BEE', 'error'); return; }
 
   const myCode = generateReferralCode(user.uid);
-  if (code === myCode) { Toast.show('لا يمكنك استخدام كودك الخاص! 😄', 'error'); return; }
+  if (code === myCode) { Toast.show('لا يمكنك استخدام كودك الخاص! ', 'error'); return; }
 
   // Check if already used
   db.ref('referrals/' + user.uid + '/usedCode').once('value', snap => {
@@ -198,11 +198,11 @@ function useReferralCode() {
 
       // Notify both
       if (typeof sendNotification === 'function') {
-        sendNotification(user.uid,    'system', '🎁 مكافأة إحالة!', `حصلت على ${REFERRAL_BONUS_INVITED} 🪙 مكافأة ترحيب!`);
-        sendNotification(ownerUid,    'system', '🎁 إحالة ناجحة!',  `${currentUsername} انضم بكودك! +${REFERRAL_BONUS_INVITER} 🪙`);
+        sendNotification(user.uid,    'system', ' مكافأة إحالة!', `حصلت على ${REFERRAL_BONUS_INVITED}  مكافأة ترحيب!`);
+        sendNotification(ownerUid,    'system', ' إحالة ناجحة!',  `${currentUsername} انضم بكودك! +${REFERRAL_BONUS_INVITER} `);
       }
 
-      Toast.show(`🎉 تم! حصلت على ${REFERRAL_BONUS_INVITED} 🪙 مكافأة ترحيب!`, 'gold'); Sounds.play('coins'); Haptic.success();
+      Toast.show(` تم! حصلت على ${REFERRAL_BONUS_INVITED}  مكافأة ترحيب!`, 'gold'); Sounds.play('coins'); Haptic.success();
       openReferral();
     });
   });
