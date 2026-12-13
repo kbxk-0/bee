@@ -70,7 +70,7 @@ body{background-image:var(--hive);background-size:56px 100px}
 #turnMsg{background:rgba(226,176,76,.12)!important;border:1px solid rgba(226,176,76,.32)!important;
   color:var(--gold2)!important;border-radius:999px;font-weight:700}
 .g-pot-mini{color:var(--slate)!important}
-#xb,.g-exit-btn{background:rgba(226,176,76,.10)!important;border:1px solid rgba(226,176,76,.28)!important;color:var(--gold2)!important}
+.g-exit-btn{background:rgba(226,176,76,.10)!important;border:1px solid rgba(226,176,76,.28)!important;color:var(--gold2)!important}
 
 /* ══════════════════════════════════════════════════════════════
    صفحة اللعبة المشتركة (ترويسة · طاولة · مقاعد · دوك · قائمة)
@@ -269,18 +269,12 @@ body{background-image:var(--hive);background-size:56px 100px}
 
 /* ── طنج (طاولة سداسية بدل الأخضر) ── */
 .pile-label{color:var(--slate)!important}
-.empty-slot.droppable,.menazel-slot .pcard.droppable{border-color:var(--gold2)!important;box-shadow:0 0 12px rgba(226,176,76,.5)!important;background:rgba(226,176,76,.08)!important}
+.empty-slot.droppable{border-color:var(--gold2)!important;box-shadow:0 0 12px rgba(226,176,76,.5)!important;background:rgba(226,176,76,.08)!important}
 #oppZone{background:rgba(8,8,10,.55)!important;border-bottom:1px solid rgba(226,176,76,.14)!important}
 #foundZone{background:radial-gradient(ellipse 80% 90% at 50% 50%,rgba(226,176,76,.10),transparent 75%)!important}
 #myZone{background:rgba(8,8,10,.6)!important;border-top:1px solid rgba(226,176,76,.14)!important}
 
 /* ── تحدّي الدقيقة ── */
-.pl{background:rgba(255,255,255,.035)!important;border:1px solid rgba(226,176,76,.16)!important;border-radius:16px!important}
-.pl.on{border-color:var(--gold2)!important}
-.tw>.hx{background:linear-gradient(145deg,var(--gold2),var(--gold-lo))!important}
-.tw>.hx>.hx{background:var(--s1)!important}
-#tb{border:1px solid rgba(226,176,76,.22)!important;border-radius:16px!important}
-#tb.me{background:var(--gold-grad)!important;color:#17110A!important}
 
 
 /* ── أزرار طنج/النهاية ── */

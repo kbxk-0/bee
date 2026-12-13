@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/kbxk-0/bee#readme",
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
     "@capacitor/android": "^8.3.4",
     "@capacitor/cli": "^8.3.4",
     "@capacitor/core": "^8.3.4",

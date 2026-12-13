@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>تحدّي الدقيقة 🎙️</title>
+<title>تحدّي الدقيقة</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#E2B04C;--gold2:#E2B04C;--bg:#08080A;--mu:rgba(255,255,255,.5);--bad:#ff7a66;--line:rgba(226,176,76,.3)}
@@ -24,51 +24,77 @@ input[type=checkbox]{width:auto;accent-color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chip{font:inherit;font-size:.85rem;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--gold2);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--gold2);color:#17110A}
-.me,.pl{display:flex;align-items:center;gap:10px}
-.me{justify-content:center;font-weight:700}
-.av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:1.3rem;overflow:hidden;flex-shrink:0}
-.av img{width:100%;height:100%;object-fit:cover}
 .code{font-size:3.4rem;font-weight:900;letter-spacing:.18em;color:var(--gold2);direction:ltr;text-align:center}
-.bar{display:flex;gap:10px}
-.pl{flex:1;min-width:0;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04)}
-.pl.on{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
-.in{min-width:0;flex:1}
-.n{font-size:.8rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t{font-size:1.9rem;font-weight:900;line-height:1.1;color:var(--gold2);direction:ltr;text-align:right}
-.t.low{color:var(--bad)}
-.d{color:var(--gold);font-size:.75rem}
-.tw{align-self:center;width:min(74vw,300px);aspect-ratio:1;transition:filter .3s}
-.tw.me{filter:drop-shadow(0 0 16px rgba(226,176,76,.55));animation:pu 1.6s ease-in-out infinite}
-.tw.opp{filter:saturate(.3) brightness(.65)}
-.hx{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);display:grid;place-items:center}
-.tw>.hx{width:100%;height:100%;background:linear-gradient(145deg,var(--gold2),#7A5A1C)}
-.tw>.hx>.hx{width:calc(100% - 12px);height:calc(100% - 12px);background:#141418}
-.tw.logo>.hx>.hx{background:#f6f0e0}
-.hx img{width:100%;height:100%;object-fit:cover}
-.tw.logo .hx img{width:62%;height:62%;object-fit:contain}
 @keyframes pu{50%{transform:scale(1.03)}}
-#hint{text-align:center;font-size:1.3rem;font-weight:900;color:var(--gold2)}
-#fl{min-height:28px;text-align:center;font-weight:700;color:var(--bad)}
-#fl.ok{color:var(--gold2)}
-#cap{min-height:26px;text-align:center;color:var(--mu);overflow-wrap:anywhere}
 .mic.live{border-color:var(--gold2);color:#17110A;background:linear-gradient(135deg,#9C7424,#E2B04C,#9C7424)}
-#xb{position:fixed;top:10px;left:12px;z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(8,8,15,.95);color:var(--gold2);font-size:1rem;cursor:pointer}
 .xc{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center}
 .xc.show{display:flex}
 .xbx{background:#141418;border:1px solid var(--line);border-radius:18px;padding:20px;width:min(320px,90vw);text-align:center;display:flex;flex-direction:column;gap:12px}
-#tb{padding:10px;border-radius:14px;text-align:center;font-weight:900;font-size:1.15rem;border:1px solid var(--line)}
-#tb.me{background:linear-gradient(135deg,#9C7424,#E2B04C);color:#17110A;animation:pu 1.2s ease-in-out infinite}
-#tb.opp{background:rgba(255,255,255,.05);color:var(--mu)}
-#tb.wait{background:rgba(255,255,255,.08);color:var(--gold2)}
-.pl:not(.on){opacity:.55}
-.pl.on{box-shadow:0 0 16px rgba(226,176,76,.5),inset 0 0 0 2px var(--gold2)}
-.cdn{font-size:7rem;font-weight:900;color:var(--gold2);line-height:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="../css/game-table.css">
+<style>
+/* ══ تحدّي الدقيقة على الطاولة المشتركة ══ */
+#xb{position:fixed;top:5px;right:12px;left:auto;z-index:60;border-radius:0!important;width:42px!important;height:46px!important}
+main{padding-top:64px}
+#g:not([hidden]){display:block;position:fixed;inset:0;z-index:30;padding:0;margin:0;max-width:none;
+  background:radial-gradient(ellipse 85% 46% at 50% 36%,var(--amb),transparent 70%),var(--hive),linear-gradient(180deg,#0e0e13,#050507 55%,#030304);background-size:auto,56px 100px,auto}
+#g .g-header{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;z-index:31}
+#g .g-info{align-items:center}
+#tb{font:700 11px/1.5 'Tajawal';padding:1px 14px;border-radius:99px;border:1px solid rgba(226,176,76,.25);background:rgba(226,176,76,.1);color:var(--gold-hi);min-height:0}
+#tb.me{background:var(--gold-grad);color:#17110A;border-color:transparent;animation:none}
+#tb.opp{color:var(--slate)}
+#g .table-area{position:absolute;top:56px;left:0;right:0;bottom:196px}
+#g .ornate-inner{gap:6px;padding:0 14px!important}
+.tw{width:min(62vw,calc(100vh - 480px),250px);aspect-ratio:1;flex:none;transition:filter .3s}
+.tw.me{filter:drop-shadow(0 0 16px rgba(226,176,76,.55))}
+.tw.opp{filter:saturate(.35) brightness(.7)}
+.hx{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);display:grid;place-items:center}
+.tw>.hx{width:100%;height:100%;background:linear-gradient(145deg,var(--gold-hi),var(--gold-lo))}
+.tw>.hx>.hx{width:calc(100% - 10px);height:calc(100% - 10px);background:#141418}
+.tw.logo>.hx>.hx{background:#f6f0e0}
+.hx img{width:100%;height:100%;object-fit:cover}
+.tw.logo .hx img{width:62%;height:62%;object-fit:contain}
+#hint{text-align:center;font:700 17px 'Tajawal';color:var(--ontab)}
+#fl{min-height:22px;text-align:center;font:700 14px 'Tajawal';color:var(--bad)}
+#fl.ok{color:var(--ontab)}
+#cap{min-height:20px;text-align:center;font:400 13px 'Tajawal';color:var(--mut);overflow-wrap:anywhere}
+.cdn{font:700 84px/1 'Tajawal';color:var(--ontab)}
+
+/* لوحات اللاعبين */
+.pl{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 8px;border-radius:16px;background:linear-gradient(180deg,#24242c,#14141a)!important;
+  border:1px solid var(--line)!important;min-width:0;opacity:.82;transition:opacity .2s,box-shadow .2s}
+.pl.on{opacity:1;border-color:var(--gold-hi)!important;box-shadow:0 0 16px rgba(226,176,76,.45)}
+#p1{position:absolute;z-index:20;transform:translate(-50%,-50%);left:50%;top:54px;min-width:176px}
+.av{position:relative;isolation:isolate;width:46px;height:50px;flex:none;display:grid;place-items:center;font-size:21px;overflow:visible;background:none;border-radius:0}
+.av::before{content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(50% 11%,89.5% 31%,89.5% 69%,50% 89%,10.5% 69%,10.5% 31%);background:linear-gradient(145deg,#33333c,#17171c)}
+.av::after{content:'';position:absolute;inset:0;z-index:2;background:var(--fimg) center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.65))}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:polygon(50% 11%,89.5% 31%,89.5% 69%,50% 89%,10.5% 69%,10.5% 31%)}
+.in{min-width:0;flex:1}
+.n{font:700 13px/1.3 'Tajawal';color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t{font:700 22px/1.1 'Tajawal';color:var(--gold-hi);direction:ltr;text-align:start}
+.t.low{color:var(--bad)}
+.d{font:400 11px 'Tajawal';color:var(--slate);letter-spacing:.08em}
+
+/* الدوك */
+.mn-dock{position:absolute;left:0;right:0;bottom:0;height:196px;z-index:25;padding:0 14px 10px;display:flex;flex-direction:column;gap:7px;justify-content:flex-end;
+  background:linear-gradient(0deg,#050506 72%,rgba(5,5,6,0))}
+.mn-notes{display:flex;justify-content:space-between;gap:8px}
+.mn-dock .note{min-height:16px;font:400 11px 'Tajawal';text-align:center;flex:1}
+.mn-dock .row{gap:10px;flex:none}
+.mn-acts .b{flex:1;height:44px;padding:0 6px}
+.mn-in input{height:42px;border-radius:14px}
+.mn-in .b{height:42px;padding:0 18px}
+#p2{align-self:stretch}
+#p2 .in{display:flex;flex-direction:column}
+@media (max-height:700px){#g .table-area{bottom:180px}.mn-dock{height:180px;gap:5px}.mn-acts .b{height:40px}}
+.me{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}
+html,body{min-height:100vh}
+</style>
+<script src="../js/table-layout.js"></script>
 </head>
 <body>
-<button id="xb" aria-label="خروج">✕</button>
+<button id="xb" class="hb" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M10 4H6a1 1 0 00-1 1v14a1 1 0 001 1h4M14 8l4 4-4 4M18 12H9"/></svg></button>
 <main>
 <section id="h">
 <h1>تحدّي الدقيقة</h1>
@@ -78,8 +104,8 @@ input[type=checkbox]{width:auto;accent-color:var(--gold)}
 <p class="note">الفئات يختارها اللي ينشئ الغرفة. بدون اختيار = عشوائي من الكل</p>
 <select id="lg" aria-label="لغة الصوت"><option value="ar-SA">لغة الصوت: عربي</option><option value="en-US">Voice language: English</option></select>
 <label class="chk"><input type="checkbox" id="vc" checked>مكالمة صوتية مع الخصم (تجريبية)</label>
-<button class="b" id="bq">لعب سريع ⚡</button>
-<button class="b g" id="bb">العب ضد البوت 🤖</button>
+<button class="b" id="bq">لعب سريع</button>
+<button class="b g" id="bb">العب ضد البوت</button>
 <button class="b g" id="bc">غرفة خاصة</button>
 <div class="row"><input id="cd" placeholder="رمز الغرفة" maxlength="8" autocomplete="off"><button class="b g" id="bj">انضمام</button></div>
 <button class="b g" id="bl">تجربة على جهاز واحد</button>
@@ -90,16 +116,29 @@ input[type=checkbox]{width:auto;accent-color:var(--gold)}
 <p class="lead" id="wt">جاري البحث عن خصم…</p>
 </section>
 <section id="g" hidden>
-<div id="tb" class="wait"></div>
-<div class="bar"><div class="pl" id="p1"></div><div class="pl" id="p2"></div></div>
-<div class="tw" id="tw"><div class="hx"><div class="hx" id="im"></div></div></div>
-<p id="hint"></p>
-<div id="fl" aria-live="polite"></div>
-<p id="cap"></p>
-<div class="row"><button class="b g mic" id="mc">🎙️ المايك</button><button class="b g" id="sk">تخطي</button><button class="b g" id="sn">🔊</button></div>
-<p class="note" id="ms"></p>
-<div class="row"><input id="ti" placeholder="أو اكتب الإجابة" autocomplete="off"><button class="b g" id="ts">إرسال</button></div>
+<div class="g-header">
+  <div class="g-info"><b>تحدّي الدقيقة</b><div class="g-sub"><div id="tb" class="wait"></div></div></div>
+</div>
+<div class="table-area">
+  <div class="bee-table" id="beeTable">
+    <svg class="bee-lat" aria-hidden="true"></svg>
+    <div class="ornate-inner">
+      <div class="tw" id="tw"><div class="hx"><div class="hx" id="im"></div></div></div>
+      <p id="hint"></p>
+      <div id="fl" aria-live="polite"></div>
+      <p id="cap"></p>
+    </div>
+  </div>
+  <div class="pl" id="p1"></div>
+</div>
+<div class="my-bar mn-dock">
+  <div class="mn-notes"><p class="note" id="ms"></p><p class="note" id="vs"></p></div>
+  <div class="row mn-acts"><button class="b g mic" id="mc">المايك</button><button class="b g" id="sk">تخطي</button><button class="b g" id="sn">الصوت</button></div>
+  <div class="row mn-in"><input id="ti" placeholder="أو اكتب الإجابة" autocomplete="off"><button class="b g" id="ts">إرسال</button></div>
+  <div class="pl" id="p2"></div>
+</div>
 </section>
+
 <section id="r" hidden>
 <h1 id="rt"></h1>
 <p class="lead" id="rs"></p>
@@ -107,8 +146,8 @@ input[type=checkbox]{width:auto;accent-color:var(--gold)}
 <button class="b g" id="rh">الرئيسية</button>
 </section>
 </main>
-<div class="xc" id="xc"><div class="xbx"><h3>⚠️ الخروج من اللعبة</h3><p class="lead">هل أنت متأكد من الخروج؟</p><div class="row"><button class="b g" id="xs" style="flex:1">البقاء ✊</button><button class="b" id="xl" style="flex:1">خروج 🚪</button></div></div></div>
-<audio id="au" autoplay></audio>
+<div class="xc" id="xc"><div class="xbx"><h3>الخروج من اللعبة</h3><p class="lead">هل أنت متأكد من الخروج؟</p><div class="row"><button class="b g" id="xs" style="flex:1">البقاء</button><button class="b" id="xl" style="flex:1">خروج</button></div></div></div>
+<audio id="au" autoplay playsinline></audio>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -126,5 +165,14 @@ var auth,db;try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=f
 </script>
 <script src="minute-data.js"></script>
 <script src="minute-game.js"></script>
+<script>
+// تحجيم الطاولة بالمحرّك المشترك + وضع مقعد الخصم على حافتها (لا يمس منطق اللعبة)
+(function(){
+  var a=document.querySelector('#g .table-area'),p1=document.getElementById('p1');
+  function fit(){ if(!a.clientWidth) return; var L=tlLayout(a,1); if(L.pos[0]){ p1.style.left=L.pos[0].x+'px'; p1.style.top=L.pos[0].y+'px'; } }
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(a);
+  addEventListener('resize',fit); fit();
+})();
+</script>
 </body>
 </html>

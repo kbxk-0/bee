@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>طنج 🃏</title>
+<title>طنج</title>
 <script src="../js/cards.js"></script>
+<script src="../js/table-layout.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#E2B04C;--gold2:#E2B04C;--bg:#08080A;--green:#0B0B0D}
@@ -13,307 +14,196 @@ html,body{height:100%;overflow:hidden;background:var(--bg);
 .sc{position:fixed;inset:0;display:none;flex-direction:column}
 .sc.on{display:flex}
 
-/* ══ LOBBY ══ */
-#lobby{background:radial-gradient(ellipse at 50% 30%,#0B0B0D 0%,var(--bg) 100%);
-  align-items:center;justify-content:center}
-.lobby-box{background:rgba(255,255,255,.04);border:1px solid rgba(226,176,76,.18);
-  border-radius:22px;padding:24px 20px;width:min(330px,92vw);
-  display:flex;flex-direction:column;align-items:center;gap:14px}
-.lobby-title{font-size:1.4rem;font-weight:900;color:var(--gold);text-align:center}
-.lobby-sub{font-size:.78rem;color:rgba(255,255,255,.35);text-align:center}
-.inp{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(226,176,76,.2);
-  border-radius:12px;padding:12px 14px;color:#fff;font-family:'Tajawal',sans-serif;
-  font-size:.95rem;outline:none;text-align:right}
-.inp::placeholder{color:rgba(255,255,255,.25)}
-.inp:focus{border-color:rgba(226,176,76,.5)}
-.divider{width:100%;display:flex;align-items:center;gap:8px}
-.divider span{flex:1;height:1px;background:rgba(255,255,255,.08)}
-.divider p{font-size:.7rem;color:rgba(255,255,255,.3);white-space:nowrap}
+/* ══ أزرار عامة ══ */
 .btn{border:none;border-radius:13px;cursor:pointer;font-family:'Tajawal',sans-serif;
   font-weight:900;font-size:.96rem;padding:13px 18px;transition:all .18s;
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.btn-g{background:linear-gradient(135deg,#9C7424,#E2B04C,#9C7424);color:#17110A;
-  box-shadow:0 4px 20px rgba(226,176,76,.4)}
-.btn-g:active{transform:scale(.97)}
-.btn-r{background:rgba(192,57,43,.12);color:#e74c3c;border:1.5px solid rgba(192,57,43,.3)}
+.btn-g{background:linear-gradient(135deg,#9C7424,#E2B04C,#9C7424);color:#17110A}
 .btn-ghost{background:rgba(226,176,76,.08);color:var(--gold);border:1px dashed rgba(226,176,76,.4)}
-.room-card{width:100%;background:rgba(226,176,76,.06);border:1px solid rgba(226,176,76,.2);
-  border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;
-  transition:background .2s}
-.room-card:active{background:rgba(226,176,76,.14)}
-.room-join{background:linear-gradient(135deg,#9C7424,#E2B04C);color:#17110A;
-  border:none;border-radius:8px;padding:5px 14px;font-family:'Tajawal',sans-serif;
-  font-weight:900;font-size:.8rem;cursor:pointer}
-#lobbyRooms{width:100%;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto}
 
-/* ══ WAITING ══ */
-#waiting{background:radial-gradient(ellipse at 50% 40%,#0B0B0D 0%,var(--bg) 100%);
-  align-items:center;justify-content:center}
-.wait-box{background:rgba(255,255,255,.04);border:1px solid rgba(226,176,76,.18);
-  border-radius:22px;padding:24px 20px;width:min(330px,92vw);
-  display:flex;flex-direction:column;align-items:center;gap:14px}
-.wait-title{font-size:1.1rem;font-weight:900;color:var(--gold)}
-.wait-code{font-size:1.8rem;font-weight:900;letter-spacing:6px;color:var(--gold2);
-  background:rgba(226,176,76,.08);border:1px solid rgba(226,176,76,.2);
-  border-radius:12px;padding:8px 20px;text-align:center}
-.wait-players{width:100%;display:flex;flex-direction:column;gap:6px}
-.wp{background:rgba(255,255,255,.05);border-radius:10px;padding:9px 12px;
-  display:flex;align-items:center;gap:10px;font-size:.88rem}
-.wp-av{font-size:1.2rem;width:28px;text-align:center}
-.wp-name{flex:1;font-weight:700}
-.wp-you{font-size:.65rem;color:var(--gold);background:rgba(226,176,76,.12);
-  padding:2px 8px;border-radius:10px}
-.wp-empty{border:1px dashed rgba(255,255,255,.1);color:rgba(255,255,255,.25);font-size:.82rem}
-.pulse{animation:pulse2 1.5s ease-in-out infinite}
-@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.4}}
-.wait-status{font-size:.8rem;color:rgba(255,255,255,.45);text-align:center}
-
-/* ══ GAME ══ */
-#game{background:var(--green);overflow:hidden;position:relative}
-#game::before{content:'';position:absolute;inset:0;z-index:0;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='69'%3E%3Cpath d='M30 1 L59 17 L59 52 L30 68 L1 52 L1 17Z' fill='none' stroke='rgba(226%2C176%2C76%2C0.05)' stroke-width='1'/%3E%3C/svg%3E");
-  background-size:60px 69px;pointer-events:none}
-
-.g-header{position:relative;z-index:30;background:rgba(0,0,0,.55);
-  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid rgba(226,176,76,.12);flex-shrink:0}
-.g-logo{font-size:1rem;font-weight:900;color:var(--gold)}
-#turnMsg{font-size:.78rem;font-weight:700;padding:3px 12px;border-radius:20px;
-  background:rgba(226,176,76,.1);border:1px solid rgba(226,176,76,.2);color:rgba(255,255,255,.7)}
-.g-exit-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
-  border-radius:8px;padding:4px 10px;font-size:.75rem;color:rgba(255,255,255,.5);
-  cursor:pointer;font-family:'Tajawal',sans-serif}
-
-/* ── مناطق اللعب ── */
-.game-body{flex:1;display:flex;flex-direction:column;position:relative;z-index:1;overflow:hidden}
-
-/* ── لوحة الانتظار المدمجة (بدل شاشة لوبي منفصلة) ── */
-.tonj-wait-panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  z-index:50;background:rgba(8,8,16,.95);border:1px solid rgba(226,176,76,.4);
-  border-radius:16px;padding:18px 20px;width:min(260px,80vw);
-  display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
-  box-shadow:0 10px 34px rgba(0,0,0,.65)}
-.tonj-wait-panel.hidden{display:none}
-.tonj-wait-title{font-size:1.1rem;font-weight:900;color:var(--gold)}
-.tonj-wait-status{font-size:.78rem;color:rgba(255,255,255,.65)}
-.tonj-wait-players{display:flex;flex-direction:column;gap:6px;width:100%}
-.tonj-wait-players .wp{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);
-  border-radius:10px;padding:7px 10px;font-size:.8rem}
-.tonj-wait-players .wp-av{font-size:1.1rem}
-.tonj-wait-players .wp-you{margin-right:auto;font-size:.65rem;color:var(--gold)}
-.tonj-wait-players .wp-empty{opacity:.5}
-.tonj-wait-btns{display:flex;gap:6px;width:100%}
-.tonj-wait-btns .btn{flex:1;padding:9px 4px;font-size:.75rem}
-
-/* ─ الخصم ─ */
-#oppZone{background:rgba(0,0,0,.3);padding:6px 8px 5px;border-bottom:1px solid rgba(255,255,255,.06)}
-.player-bar{display:flex;align-items:center;gap:8px;margin-bottom:5px}
-.pav{font-size:1.2rem;width:30px;height:30px;border-radius:50%;
-  background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
-.pav.active{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(226,176,76,.4)}
-.pname{font-size:.85rem;font-weight:700;flex:1}
-.cards-left{font-size:.7rem;color:rgba(226,176,76,.7);background:rgba(226,176,76,.08);
-  padding:2px 8px;border-radius:20px;border:1px solid rgba(226,176,76,.15)}
-
-/* ─ صف كومات (يد + مكشوف + نار) ─ */
-.hand-row{display:flex;align-items:center;justify-content:center;gap:10px}
-.pile-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;cursor:pointer}
-.pile-label{font-size:.6rem;color:rgba(255,255,255,.35);text-align:center}
-.count-badge{font-size:.62rem;font-weight:700;color:var(--gold);
-  background:rgba(226,176,76,.12);border:1px solid rgba(226,176,76,.2);
-  border-radius:10px;padding:1px 6px;min-width:20px;text-align:center}
-.empty-slot{width:44px;height:62px;border-radius:8px;
-  border:1px dashed rgba(255,255,255,.18);
-  display:flex;align-items:center;justify-content:center;
-  color:rgba(255,255,255,.2);font-size:.8rem;background:rgba(255,255,255,.03)}
-.empty-slot.droppable{border-color:rgba(0,255,136,.6);
-  background:rgba(0,255,136,.06);box-shadow:0 0 8px rgba(0,255,136,.25)}
-
-/* ─ المنازل (4 أعمدة) ─ */
-.menazel-row{display:flex;gap:8px;justify-content:center;padding:5px 4px}
-.menazel-slot{display:flex;flex-direction:column;align-items:center;gap:2px}
-.menazel-slot .pcard{cursor:pointer}
-.menazel-slot .pcard.droppable{box-shadow:0 0 10px rgba(0,255,136,.5) !important;
-  border:2px solid rgba(0,255,136,.7) !important}
-
-/* ─ القواعد (foundations) ─ */
-#foundZone{padding:5px 8px;background:rgba(0,0,0,.2);
-  border-top:1px solid rgba(226,176,76,.1);border-bottom:1px solid rgba(226,176,76,.1)}
-.found-label{font-size:.62rem;color:rgba(226,176,76,.5);text-align:center;margin-bottom:3px}
-.found-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.found-slot{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-.found-slot .pcard.droppable{box-shadow:0 0 10px rgba(0,255,136,.5) !important;
-  border:2px solid rgba(0,255,136,.7) !important}
-.found-slot .empty-slot{width:40px;height:56px;font-size:.75rem}
-.found-suit{font-size:.65rem;color:rgba(255,255,255,.3);text-align:center}
-
-/* ─ أنا ─ */
-#myZone{background:rgba(0,0,0,.3);padding:5px 8px 6px;
-  border-top:1px solid rgba(255,255,255,.06)}
-.spacer{flex:1}
-
-/* ─ ورقة مسحوبة (handDrawn) ─ */
-#drawnWrap{position:relative}
-#drawnWrap .pcard{animation:drawnPulse 1s ease-in-out infinite}
-@keyframes drawnPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,176,76,.4)}
-  50%{box-shadow:0 0 0 6px rgba(226,176,76,0)}}
-
-/* ─ أزرار ─ */
-.btn-row{display:flex;gap:8px;padding:5px 10px}
-.btn-draw{background:linear-gradient(135deg,#1a5c1a,#2d8a2d);color:#fff;
-  border:none;border-radius:12px;padding:10px 0;font-family:'Tajawal',sans-serif;
-  font-weight:900;font-size:.9rem;cursor:pointer;flex:1;
-  box-shadow:0 3px 12px rgba(0,100,0,.4);transition:all .15s}
-.btn-draw:active{transform:scale(.97)}
-.btn-draw:disabled{opacity:.35;cursor:not-allowed}
-.btn-tonj{background:linear-gradient(135deg,#8b0000,#d00000);color:#fff;
-  border:2px solid rgba(255,100,100,.4);border-radius:12px;padding:10px 18px;
-  font-family:'Tajawal',sans-serif;font-weight:900;font-size:.9rem;cursor:pointer;
-  box-shadow:0 3px 14px rgba(180,0,0,.5);animation:tonjPulse 1s ease-in-out infinite;
-  transition:all .15s}
-@keyframes tonjPulse{0%,100%{box-shadow:0 3px 14px rgba(180,0,0,.5)}
-  50%{box-shadow:0 3px 20px rgba(255,0,0,.8)}}
-.btn-tonj:active{transform:scale(.97)}
-
-/* ── TOAST ── */
-.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
-  background:rgba(10,10,20,.92);border:1px solid rgba(226,176,76,.35);
-  border-radius:14px;padding:9px 20px;font-size:.85rem;font-weight:700;
-  color:#fff;z-index:200;opacity:0;transition:all .3s;pointer-events:none;
-  text-align:center;white-space:nowrap}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* ── OVER ── */
-#over{background:radial-gradient(ellipse at 50% 40%,#0B0B0D 0%,var(--bg) 100%);
-  align-items:center;justify-content:center;gap:16px}
-.over-icon{font-size:4rem;animation:bob 1s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.over-title{font-size:2rem;font-weight:900;color:var(--gold);text-align:center}
-.over-msg{font-size:1rem;color:rgba(255,255,255,.6);text-align:center}
-.btn-over{background:linear-gradient(135deg,#9C7424,#E2B04C,#9C7424);color:#17110A;
-  border:none;border-radius:13px;padding:14px 40px;font-family:'Tajawal',sans-serif;
-  font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 20px rgba(226,176,76,.4)}
 </style>
 <link rel="stylesheet" href="../css/game-table.css">
+<style>
+/* ══ طنج على الطاولة المشتركة ══ */
+#game{--cw:52px;--ch:73px;--dock:208px;--tjt:58px;--tjb:24px;--tjx:26px;--fc:4;--fg:8px;--g:8px}
+#game .table-area{bottom:var(--dock)}
+.tj-board{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:var(--tjt) var(--tjx) var(--tjb);direction:ltr;transition:opacity .25s}
+.tj-board.off{opacity:0;pointer-events:none}
+.tj-row{display:flex;justify-content:center;align-items:flex-start;gap:var(--g);width:100%}
+.menazel-row{display:flex;gap:var(--g);justify-content:center}
+.found-row{display:grid;grid-template-columns:repeat(var(--fc),var(--cw));gap:var(--fg);justify-content:center}
+.menazel-slot,.found-slot,.pile-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+
+/* الورق: المقاس يتبع المتغيّرين --cw و --ch (يحسبهما tjFit حسب الشاشة) */
+#game .pcard{width:var(--cw)!important;height:var(--ch)!important;border-radius:calc(var(--cw)*.13)}
+#game .pcard.selected{transform:translateY(-8px) scale(1.05);z-index:5}
+.empty-slot{width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.13);display:grid;place-items:center;
+  border:1.5px dashed rgba(226,176,76,.36);background:rgba(0,0,0,.2);color:rgba(246,221,154,.55);font:700 11px 'Tajawal';
+  transition:box-shadow .2s,background .2s}
+.empty-slot.droppable{border-style:solid;border-color:var(--gold2);background:rgba(226,176,76,.16);box-shadow:0 0 14px rgba(226,176,76,.5)}
+.pcard.droppable{box-shadow:0 0 14px rgba(226,176,76,.6)!important;border:2px solid var(--gold2)!important}
+
+.count-badge{position:absolute;z-index:4;bottom:-7px;left:50%;transform:translateX(-50%);min-width:19px;height:17px;padding:0 5px;
+  border-radius:6px;background:#0d0d11;border:1px solid rgba(226,176,76,.65);color:var(--gold2);font:700 10px/15px 'Tajawal';text-align:center;
+  box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.tj-board .pile-label{display:block;position:absolute;z-index:4;top:-7px;left:50%;transform:translateX(-50%);padding:0 6px;border-radius:6px;
+  background:#0d0d11;border:1px solid rgba(226,176,76,.3);font:700 9px/14px 'Tajawal';color:var(--ontab);white-space:nowrap;pointer-events:none}
+
+/* الدوك */
+.my-bar{height:var(--dock);gap:6px;padding-bottom:8px}
+.my-bar.pre .tj-piles,.my-bar.pre .my-acts{display:none!important}
+.tj-piles{display:flex;justify-content:center;align-items:flex-start;gap:14px;height:calc(var(--ch) + 14px);flex:none;direction:ltr}
+.tj-piles .pile-label{display:block;margin-top:5px;font:400 10px/1 'Tajawal';color:var(--slate)}
+.tj-piles .count-badge{bottom:15px}
+#drawnWrap .pcard{animation:drawnPulse 1.1s ease-in-out infinite}
+@keyframes drawnPulse{50%{box-shadow:0 0 0 5px rgba(226,176,76,.28)}}
+.my-acts .btn-draw,.my-acts .btn-tonj{flex:1;height:44px;font:700 15px 'Tajawal';cursor:pointer}
+.btn-draw:disabled{opacity:.38;cursor:default}
+.my-av.active{filter:drop-shadow(0 0 9px rgba(246,221,154,.6))}
+.tj-left{font:400 11px 'Tajawal';color:var(--slate)}
+
+/* الترويسة */
+.g-round-badge.mine{background:var(--gold-grad)!important;color:#17110A!important;border-color:transparent!important}
+.hb-sp{width:42px;flex:none}
+
+/* لوحة الانتظار */
+.tj-board.off~.ornate-inner{z-index:4}
+
+/* تأكيد الخروج */
+.exit-confirm{position:absolute;inset:0;z-index:150;background:rgba(2,2,3,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center}
+.exit-confirm.show{display:flex}
+.exit-box{width:min(290px,86vw);text-align:center;padding:24px 20px!important}
+.exit-box h3{font:700 18px 'Tajawal';color:var(--bone);margin-bottom:6px}
+.exit-box p{font:400 13px/1.6 'Tajawal';color:var(--slate);margin-bottom:18px}
+.exit-btns{display:flex;gap:10px}
+.exit-btn-stay,.exit-btn-leave{flex:1;padding:12px;font:700 14px 'Tajawal';cursor:pointer}
+
+/* نهاية اللعبة */
+#over{align-items:center;justify-content:center;gap:10px}
+.over-icon{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.65));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.over-title{font:700 34px 'Tajawal'}
+.over-msg{font:400 14px/1.6 'Tajawal';max-width:280px;text-align:center}
+.btn-over{margin-top:14px;padding:0 44px;height:48px;font:700 16px 'Tajawal';border:0;cursor:pointer}
+
+/* الإشعار فوق الدوك */
+.toast{bottom:calc(var(--dock) + 8px);white-space:normal;max-width:86vw;font:700 13px 'Tajawal'}
+</style>
 </head>
 <body>
 
-<!-- ══ لوبي ══ -->
-<!-- ══ لعبة (فيها لوحة الانتظار المدمجة) ══ -->
+<!-- ══ لعبة (فيها لوحة الانتظار على الطاولة) ══ -->
 <div class="sc on" id="game">
 
-  <!-- هيدر -->
   <div class="g-header">
-    <button class="g-exit-btn" onclick="leaveRoom()">خروج ✕</button>
-    <span id="turnMsg">انتظر...</span>
-    <span class="g-logo">طنج</span>
+    <button class="hb" onclick="confirmExit()" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M10 4H6a1 1 0 00-1 1v14a1 1 0 001 1h4M14 8l4 4-4 4M18 12H9"/></svg></button>
+    <div class="g-info">
+      <b>طنج</b>
+      <div class="g-sub"><span class="g-round-badge" id="turnMsg">بانتظار الخصم</span></div>
+    </div>
+    <span class="hb-sp"></span>
   </div>
 
-  <div class="game-body">
+  <input type="hidden" id="inpName">
 
-    <input type="hidden" id="inpName">
+  <div class="table-area">
+    <div class="bee-table" id="beeTable">
+      <svg class="bee-lat" aria-hidden="true"></svg>
 
-    <div class="tonj-wait-panel" id="waitPanel">
-      <div class="tonj-wait-title">🃏 طنج</div>
-      <div class="tonj-wait-status" id="waitStatus">بانتظار الخصم...</div>
-      <div class="tonj-wait-players" id="waitPlayers"></div>
-      <div class="tonj-wait-btns">
-        <button class="btn btn-ghost" onclick="copyTonjInviteLink()">🔗 نسخ رابط الدعوة</button>
-        <button class="btn btn-g" onclick="startTonjNow()">▶ ابدأ الآن</button>
+      <div class="ornate-inner">
+        <div class="wait-panel" id="waitPanel">
+          <div class="wait-panel-status" id="waitStatus">بانتظار الخصم</div>
+          <div class="wait-panel-btns">
+            <button class="wp-start" onclick="startTonjNow()">ابدأ الآن</button>
+          </div>
+          <button class="wp-invite" onclick="copyTonjInviteLink()">نسخ رابط الدعوة</button>
+        </div>
+      </div>
+
+      <div class="tj-board off" id="tjBoard">
+        <!-- كومات الخصم -->
+        <div class="tj-row">
+          <div class="pile-wrap">
+            <div id="oppFire" class="empty-slot">نار</div>
+            <span class="count-badge" id="oppFireCnt">0</span>
+          </div>
+          <div class="pile-wrap">
+            <div id="oppHandCard" class="pcard pcard-sm pcard-back"></div>
+            <span class="count-badge" id="oppHandCnt">0</span>
+          </div>
+          <div class="pile-wrap">
+            <div id="oppReserve" class="empty-slot">13</div>
+            <span class="count-badge" id="oppResCnt">0</span>
+          </div>
+        </div>
+        <!-- منازل الخصم -->
+        <div class="menazel-row" id="oppMenazel"></div>
+        <!-- القواعد المشتركة -->
+        <div class="found-row" id="foundRow"></div>
+        <!-- منازلي -->
+        <div class="menazel-row" id="myMenazel"></div>
       </div>
     </div>
 
-    <!-- منطقة الخصم -->
-    <div id="oppZone">
-      <div class="player-bar">
-        <div class="pav" id="oppAv">😊</div>
-        <span class="pname" id="oppName">خصم</span>
-        <span class="cards-left" id="oppLeft">0 ورقة</span>
-      </div>
-      <div class="hand-row">
-        <!-- نار الخصم -->
-        <div class="pile-wrap">
-          <div id="oppFire" class="empty-slot" style="width:40px;height:56px">🔥</div>
-          <span class="count-badge" id="oppFireCnt">0</span>
-          <span class="pile-label">نار</span>
-        </div>
-        <!-- يد الخصم (مغلقة) -->
-        <div class="pile-wrap">
-          <div id="oppHandCard" class="pcard pcard-sm pcard-back" style="width:40px;height:56px"></div>
-          <span class="count-badge" id="oppHandCnt">0</span>
-          <span class="pile-label">يد</span>
-        </div>
-        <!-- مكشوف الخصم (13) -->
-        <div class="pile-wrap">
-          <div id="oppReserve" class="empty-slot" style="width:40px;height:56px">13</div>
-          <span class="count-badge" id="oppResCnt">0</span>
-          <span class="pile-label">مكشوف</span>
-        </div>
-      </div>
-      <!-- منازل الخصم -->
-      <div class="menazel-row" id="oppMenazel"></div>
-    </div>
+    <div id="oppSeats"></div>
+  </div>
 
-    <!-- القواعد (Foundations) -->
-    <div id="foundZone">
-      <div class="found-label">القواعد المشتركة</div>
-      <div class="found-row" id="foundRow"></div>
-    </div>
-
-    <div class="spacer"></div>
-
-    <!-- منطقة اللاعب -->
-    <div id="myZone">
-      <!-- منازل اللاعب -->
-      <div class="menazel-row" id="myMenazel"></div>
-      <!-- صف الكومات -->
-      <div class="hand-row" style="margin-bottom:4px">
-        <!-- مكشوفي (13) -->
-        <div class="pile-wrap" id="myResWrap">
-          <div id="myReserve" class="empty-slot" style="width:40px;height:56px">13</div>
-          <span class="count-badge" id="myResCnt">0</span>
-          <span class="pile-label">مكشوف</span>
-        </div>
-        <!-- الورقة المسحوبة -->
-        <div class="pile-wrap" id="drawnWrap" style="display:none">
-          <div id="drawnCard"></div>
-          <span class="pile-label" style="color:var(--gold)">ضعها!</span>
-        </div>
-        <!-- يدي (مغلقة) -->
-        <div class="pile-wrap">
-          <div class="pcard pcard-sm pcard-back" style="width:40px;height:56px"></div>
-          <span class="count-badge" id="myHandCnt">0</span>
-          <span class="pile-label">يد</span>
-        </div>
-        <!-- ناري -->
-        <div class="pile-wrap">
-          <div id="myFire" class="empty-slot" style="width:40px;height:56px">🔥</div>
-          <span class="count-badge" id="myFireCnt">0</span>
-          <span class="pile-label">نار</span>
-        </div>
+  <!-- الدوك: كوماتي + الأزرار + أنا -->
+  <div class="my-bar pre" id="myBar">
+    <div class="tj-piles">
+      <div class="pile-wrap" id="myResWrap">
+        <div id="myReserve" class="empty-slot">13</div>
+        <span class="count-badge" id="myResCnt">0</span>
+        <span class="pile-label">مكشوف</span>
       </div>
-      <!-- أزرار -->
-      <div class="btn-row">
-        <button class="btn-draw" id="btnDraw" onclick="doDraw()">سحب ↓</button>
-        <button class="btn-tonj" id="btnTonj" style="display:none" onclick="doTonj()">📢 طنج!</button>
+      <div class="pile-wrap" id="drawnWrap" style="display:none">
+        <div id="drawnCard"></div>
+        <span class="pile-label" style="color:var(--gold2)">ضعها</span>
       </div>
-      <!-- بار اللاعب -->
-      <div class="player-bar" style="margin-top:4px">
-        <div class="pav" id="myAv">😊</div>
-        <span class="pname" id="myNameLabel">أنا</span>
-        <span class="cards-left" id="myLeft">0 ورقة</span>
+      <div class="pile-wrap">
+        <div class="pcard pcard-sm pcard-back"></div>
+        <span class="count-badge" id="myHandCnt">0</span>
+        <span class="pile-label">اليد</span>
+      </div>
+      <div class="pile-wrap">
+        <div id="myFire" class="empty-slot">نار</div>
+        <span class="count-badge" id="myFireCnt">0</span>
+        <span class="pile-label">نار</span>
       </div>
     </div>
+    <div class="my-acts">
+      <button class="btn-draw" id="btnDraw" onclick="doDraw()">سحب ورقة</button>
+      <button class="btn-tonj" id="btnTonj" style="display:none" onclick="doTonj()">طنج</button>
+    </div>
+    <div class="me-row">
+      <div class="my-av" id="myAv">😊</div>
+      <div class="my-info">
+        <div class="my-nm" id="myNameLabel">أنا</div>
+        <div class="tj-left" id="myLeft">0 ورقة</div>
+      </div>
+    </div>
+  </div>
 
+  <div class="exit-confirm" id="exitConfirm">
+    <div class="exit-box">
+      <h3>الخروج من اللعبة</h3>
+      <p>سيتم إنهاء المباراة الحالية. هل تريد الخروج؟</p>
+      <div class="exit-btns">
+        <button class="exit-btn-stay" onclick="cancelExit()">البقاء</button>
+        <button class="exit-btn-leave" onclick="leaveRoom()">خروج</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- ══ نهاية اللعبة ══ -->
 <div class="sc" id="over">
-  <div class="over-icon" id="overIcon">🏆</div>
-  <div class="over-title" id="overTitle">فاز!</div>
+  <img class="over-icon" id="overIcon" src="../assets/props3d/trophy.webp" alt="">
+  <div class="over-title" id="overTitle">فزت</div>
   <div class="over-msg" id="overMsg"></div>
-  <button class="btn-over" onclick="goLobby()">العودة للرئيسية 🏠</button>
+  <button class="btn-over" onclick="goLobby()">العودة للرئيسية</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -362,7 +252,9 @@ let oppInviteName = null, oppInviteAvatar = null;
   document.getElementById('inpName').value = myName;
   document.getElementById('myAv').textContent = myAv;
   document.getElementById('myNameLabel').textContent = myName;
+  tjFit();
   updateWaitPanel();
+  window.addEventListener('resize', ()=>{ tjFit(); if(state) renderBoard(); else updateWaitPanel(); });
   connectWS(room);
 })();
 
@@ -390,29 +282,25 @@ function connectWS(joinRid){
 
 function updateWaitPanel(){
   const statusEl = document.getElementById('waitStatus');
-  const playersEl = document.getElementById('waitPlayers');
-  if(!statusEl || !playersEl) return;
+  if(!statusEl) return;
   statusEl.textContent = desiredOpponentJoined
-    ? 'انضم خصم! تقدر تبدأ الآن'
-    : 'تقدر تبدأ الآن مع بوت 🤖 أو تنتظر خصم حقيقي';
-  playersEl.innerHTML = `
-    <div class="wp"><span class="wp-av">${myAv}</span><span>${myName}</span><span class="wp-you">أنت</span></div>
-    ${desiredOpponentJoined
-      ? `<div class="wp"><span class="wp-av">${oppInviteAvatar||'😊'}</span><span>${oppInviteName||'لاعب'}</span></div>`
-      : `<div class="wp wp-empty"><span class="wp-av">⌛</span><span>بانتظار خصم...</span></div>`}
-  `;
+    ? 'انضم خصمك، تقدر تبدأ الآن'
+    : 'العب ضد البوت الآن، أو انتظر خصمًا حقيقيًا';
+  const joined = desiredOpponentJoined ? [{id:'opp_wait', name:oppInviteName||'لاعب', avatar:oppInviteAvatar||'😊'}] : [];
+  tjFit();
+  renderTablePlaceholders(document.getElementById('oppSeats'), 2, joined, myId);
 }
 
 function copyTonjInviteLink(){
-  if(!currentRid){ toast('⏳ لسه ما اتصلنا، حاول بعد ثانية'); return; }
+  if(!currentRid){ toast('لم يتم الاتصال بعد، حاول بعد ثانية'); return; }
   const link = location.origin + location.pathname + '?room=' + currentRid;
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(link).then(()=>toast('🔗 تم نسخ رابط الدعوة!')).catch(()=>toast('الرابط: '+link));
+    navigator.clipboard.writeText(link).then(()=>toast('تم نسخ رابط الدعوة')).catch(()=>toast('الرابط: '+link));
   } else toast('الرابط: '+link);
 }
 
 function startTonjNow(){
-  if(desiredOpponentJoined){ toast('🎮 اللعبة تبدأ تلقائياً مع خصمك...'); return; }
+  if(desiredOpponentJoined){ toast('اللعبة تبدأ تلقائيًا مع خصمك'); return; }
   document.getElementById('waitPanel').classList.add('hidden');
   startBotGame();
 }
@@ -485,7 +373,7 @@ function startBotGame(){
   document.getElementById('myAv').textContent = myAv;
   document.getElementById('myNameLabel').textContent = myName;
   go('game');
-  toast('🤖 بدأت اللعبة مع ' + bot.name + '!');
+  toast('بدأت اللعبة مع ' + bot.name);
   syncLocalState();
   maybeRunBotTurn();
 }
@@ -625,7 +513,7 @@ function localCallTonj(pid){
   botTonjFlag = null;
   botTurn = caller.id;
   localCheckImprovement();
-  toast(`📢 ${caller.name} نادى طنج على ${offender.name}!`, 2500);
+  toast(`${caller.name} نادى طنج على ${offender.name}`, 2500);
   if(localCheckWin(offender)) return;
   if(localCheckStalemate()) return;
   syncLocalState();
@@ -728,7 +616,7 @@ function handle(msg){
     case 'starting':
       if(!botMode){
         const statusEl = document.getElementById('waitStatus');
-        if(statusEl) statusEl.textContent = `اللعبة تبدأ خلال ${msg.cd}...`;
+        if(statusEl) statusEl.textContent = `اللعبة تبدأ خلال ${msg.cd}`;
       }
       break;
 
@@ -746,7 +634,7 @@ function handle(msg){
       break;
 
     case 'tonj_called':
-      toast(`📢 ${msg.byName} نادى طنج على ${msg.againstName}!`, 2500);
+      toast(`${msg.byName} نادى طنج على ${msg.againstName}`, 2500);
       break;
 
     case 'tonj_game_over':
@@ -755,12 +643,12 @@ function handle(msg){
       break;
 
     case 'err':
-      toast('⚠️ ' + msg.msg);
+      toast(msg.msg);
       break;
 
     case 'player_left':
       if(!botMode && document.getElementById('game').classList.contains('on') && state)
-        toast(`⚠️ ${msg.name} خرج من اللعبة`);
+        toast(`${msg.name} خرج من اللعبة`);
       break;
   }
 }
@@ -779,6 +667,66 @@ function leaveRoom(){
 }
 
 // ─────────────────────────────────────────────────
+//  مقاسات الورق والدوك: تُحسب حسب الشاشة ثم تُكتب كمتغيّرات CSS
+//  الوضع A: القواعد في صفّين (الشاشات الطويلة) · الوضع B: صف واحد من 8
+// ─────────────────────────────────────────────────
+function tjFit(){
+  const VW = innerWidth, VH = innerHeight;
+  const tight = VH < 700, g = tight ? 6 : 8, side = tight ? 14 : 26;
+  const z = tlSizes(2, 500);
+  const tjt = Math.round(z.sh/2) + 6, tjb = tight ? 16 : 24;
+  const mtT = Math.round(z.sh/2) + 2, mbT = Math.round(z.sh*.22);
+  const best = {A:28, B:28};
+  for(const mode of ['A','B']){
+    for(let cw=58; cw>=28; cw--){
+      const ch = Math.round(cw*1.4), dock = ch + 134;
+      const Hc = VH - 56 - dock - mtT - mbT - tjt - tjb;
+      const Wc = VW - 12 - 2*side;
+      const rows = mode==='A' ? 5 : 4;
+      const hNeed = rows*ch + (rows-1)*g;
+      const wNeed = mode==='A' ? 4*cw + 3*g : 8*cw + 7*4;
+      if(hNeed <= Hc && wNeed <= Wc){ best[mode] = cw; break; }
+    }
+  }
+  const mode = best.A >= 44 ? 'A' : (best.B > best.A ? 'B' : 'A');
+  const cw = best[mode], ch = Math.round(cw*1.4);
+  const st = document.getElementById('game').style;
+  st.setProperty('--cw', cw+'px');   st.setProperty('--ch', ch+'px');
+  st.setProperty('--dock', (ch+134)+'px');
+  st.setProperty('--tjt', tjt+'px'); st.setProperty('--tjb', tjb+'px'); st.setProperty('--tjx', side+'px');
+  st.setProperty('--fc', mode==='A' ? 4 : 8);
+  st.setProperty('--fg', mode==='A' ? g+'px' : '4px');
+  st.setProperty('--g', g+'px');
+}
+
+// مقعد الخصم على حافة الطاولة (المحرّك المشترك) + عدّاد أوراقه ودوره
+function tjSeats(me, opp){
+  const box = document.getElementById('oppSeats');
+  const deco = ()=>{
+    const cur = state && state.seats.find(s=>s.id===opp.id);
+    const turn = !!(state && state.turn===opp.id);
+    const av = document.getElementById('av_'+opp.id), np = document.getElementById('np_'+opp.id);
+    if(av){
+      av.classList.toggle('active', turn);
+      let c = av.querySelector('.cnt');
+      if(!c){ c = document.createElement('span'); c.className = 'cnt'; av.appendChild(c); }
+      c.textContent = cur ? cur.cardsLeft : '';
+    }
+    if(np) np.classList.toggle('act', turn);
+  };
+  renderTableSeats(box, [
+    {id:opp.id, name:opp.name, avatar:opp.avatar},
+    {id:me.id,  name:me.name,  avatar:me.avatar}
+  ], myId, {showBalance:false});
+  const orig = TL_STATE.redraw;
+  TL_STATE.redraw = ()=>{ orig(); deco(); };
+  deco();
+}
+
+function confirmExit(){ document.getElementById('exitConfirm').classList.add('show'); }
+function cancelExit(){ document.getElementById('exitConfirm').classList.remove('show'); }
+
+// ─────────────────────────────────────────────────
 //  عرض اللوحة
 // ─────────────────────────────────────────────────
 function renderBoard(){
@@ -791,14 +739,14 @@ function renderBoard(){
 
   // هيدر الدور
   const tm = document.getElementById('turnMsg');
-  tm.textContent = isMyTurn ? '↩ دورك' : `دور ${opp.name}`;
-  tm.style.color = isMyTurn ? 'var(--gold)' : 'rgba(255,255,255,.5)';
+  tm.textContent = isMyTurn ? 'دورك' : `دور ${opp.name}`;
+  tm.classList.toggle('mine', isMyTurn);
+  document.getElementById('tjBoard').classList.remove('off');
+  document.getElementById('myBar').classList.remove('pre');
 
-  // ── الخصم ──
-  document.getElementById('oppAv').textContent = opp.avatar||'😊';
-  document.getElementById('oppAv').className = 'pav' + (state.turn===opp.id?' active':'');
-  document.getElementById('oppName').textContent = opp.name;
-  document.getElementById('oppLeft').textContent = opp.cardsLeft + ' ورقة';
+  // ── الخصم (مقعده على حافة الطاولة) ──
+  tjFit();
+  tjSeats(me, opp, isMyTurn);
 
   // كف الخصم — الحين وجهة تفاعلية أقدر أبني عليها (نفس النوع ورقم أقل بواحد)
   renderPileTop('oppFire', opp.waste, opp.waste.length);
@@ -820,7 +768,7 @@ function renderBoard(){
   renderFoundations(state.foundations);
 
   // ── أنا ──
-  document.getElementById('myAv').className = 'pav' + (isMyTurn?' active':'');
+  document.getElementById('myAv').classList.toggle('active', isMyTurn);
   document.getElementById('myLeft').textContent = me.cardsLeft + ' ورقة';
 
   // منازلي
@@ -836,7 +784,7 @@ function renderBoard(){
     drawnWrap.style.display = '';
     const dc = document.getElementById('drawnCard');
     dc.innerHTML = '';
-    const cardEl = createCard(me.handDrawn.rank, me.handDrawn.suit, {size:'sm'});
+    const cardEl = createCard(me.handDrawn.rank, me.handDrawn.suit, {size:'sm', selectable:false});
     cardEl.onclick = ()=> selectSrc('handDrawn', -1, me.handDrawn, cardEl);
     if(selectedSrc && selectedSrc.srcType==='handDrawn') cardEl.classList.add('selected');
     dc.appendChild(cardEl);
@@ -883,8 +831,7 @@ function renderPileTop(elId, cards, count, clickable, srcType, srcIdx){
     el.appendChild(cardEl);
   } else {
     el.className = 'empty-slot';
-    el.style.width = '40px'; el.style.height = '56px';
-    el.textContent = elId.includes('Fire') ? '🔥' : (elId.includes('Reserve')||elId.includes('reserve') ? '13' : '');
+    el.textContent = elId.includes('Fire') ? 'نار' : (elId.includes('Reserve')||elId.includes('reserve') ? '13' : '');
   }
 }
 
@@ -938,7 +885,6 @@ function renderMenazel(containerId, menazel, isMe, ownerId){
       // خانة فاضية
       const empty = document.createElement('div');
       empty.className = 'empty-slot';
-      empty.style.width='44px'; empty.style.height='62px';
       empty.textContent = (i+1);
       if(isMe){
         empty.dataset.destType = 'ownMenazel';
@@ -1071,7 +1017,7 @@ function updateHighlights(){
 function tryDrop(destType, destIdx, el){
   if(!selectedSrc || !state || state.turn!==myId) return;
   if(!el.classList.contains('droppable')){
-    toast('هذي الحركة غير شرعية ❌');
+    toast('هذي الحركة غير مسموحة');
     return;
   }
   const move = { srcType: selectedSrc.srcType, srcIdx: selectedSrc.srcIdx, destType, destIdx };
@@ -1102,22 +1048,22 @@ function doTonj(){
 // ─────────────────────────────────────────────────
 //  نهاية اللعبة
 // ─────────────────────────────────────────────────
+function setOver(img, title, msg){
+  document.getElementById('overIcon').src = '../assets/props3d/' + img;
+  document.getElementById('overTitle').textContent = title;
+  document.getElementById('overMsg').textContent = msg;
+  go('over');
+}
 function showOver(wid, wname, reason){
   if(reason==='stalemate_draw'){
-    document.getElementById('overIcon').textContent = '🤝';
-    document.getElementById('overTitle').textContent = 'تعادل!';
-    document.getElementById('overMsg').textContent = 'وصلت اللعبة لطريق مسدود بدون أي حركة ممكنة للطرفين';
-    go('over');
+    setOver('cards.webp','تعادل','وصلت اللعبة إلى طريق مسدود بلا حركات ممكنة للطرفين');
     return;
   }
   const isWinner = wid === myId;
-  document.getElementById('overIcon').textContent = isWinner ? '🏆' : '💀';
-  document.getElementById('overTitle').textContent = isWinner ? 'فزت! 🎉' : 'خسرت 😞';
-  let msg = isWinner ? `أحسنت يا ${myName}!` : `فاز ${wname}`;
-  if(reason==='opponent_left') msg = `${wname} خرج من اللعبة — أنت الفائز!`;
-  if(reason==='stalemate') msg += ' (بسبب توقف اللعبة — أقل أوراق متبقية)';
-  document.getElementById('overMsg').textContent = msg;
-  go('over');
+  let msg = isWinner ? `أحسنت يا ${myName}` : `فاز ${wname}`;
+  if(reason==='opponent_left') msg = `${wname} خرج من اللعبة، أنت الفائز`;
+  if(reason==='stalemate') msg += ' (توقفت اللعبة، فاز صاحب أقل أوراق متبقية)';
+  setOver(isWinner ? 'trophy.webp' : 'shield.webp', isWinner ? 'فزت' : 'خسرت', msg);
 }
 
 function goLobby(){

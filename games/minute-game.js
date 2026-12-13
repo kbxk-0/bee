@@ -1,6 +1,9 @@
 // ===== إعدادات تقدر تعدلها =====
 const Q=new URLSearchParams(location.search);
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]; // لو المكالمة ما اتصلت أضف TURN هنا
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+// شبكات الجوال (CGNAT) تحتاج سيرفر TURN وإلا ما يوصل الصوت. سجّل مجانًا في metered.ca وانسخ رابط credentials هنا:
+// 'https://اسم-تطبيقك.metered.live/api/v1/turn/credentials?apiKey=المفتاح'  — فاضي = بدون TURN
+const TURN_API=''; // فاضي = نستعمل Open Relay العام المجاني (حدّه 20GB شهريًا). لو كبر استخدامك ضع رابطك هنا
 const TIME=60000,SKIPS=3,DECK=40,STALE=45000,HAND=500,CDMS=3000; // HAND: توقف نص ثانية بعد كل إجابة صحيحة، CDMS: عدّ 3-2-1 في البداية
 const $=id=>document.getElementById(id);
 const dec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
@@ -58,7 +61,7 @@ function draw(){const c=cur(),im=$('im');im.textContent='';
  $('hint').textContent=inCD()?'استعد…':(mine()?'دورك! قُل الإجابة':'دور '+names[turn]);$('cap').textContent='';
  const n=deck[(idx+1)%deck.length];if(n)new Image().src=n.u;drawTB();drawT();if(bot)botMove()}
 function drawTB(){const e=$('tb');let t,c;
- if(inCD()){t='استعد… 🎬';c='wait'}else if(local&&!bot){t='🎙️ دور '+names[turn];c='me'}else if(mine()){t='🎙️ دورك — قُل الإجابة!';c='me'}else{t='⏳ دور '+names[turn];c='opp'}
+ if(inCD()){t='استعد…';c='wait'}else if(local&&!bot){t='دور '+names[turn];c='me'}else if(mine()){t='دورك — قُل الإجابة!';c='me'}else{t='دور '+names[turn];c='opp'}
  e.textContent=t;e.className=c}
 function mkPanel(id,a,n){const e=$(id);e.innerHTML='<span class="av"></span><div class="in"><div class="n"></div><div class="t"></div><div class="d"></div></div>';setAv(e.firstChild,a,n)}
 function drawT(){[['p1',O()],['p2',M()]].forEach(([id,x])=>{const e=$(id),c=e.children[1].children,s=Math.max(0,Math.min(SKIPS,S[x]|0));e.className='pl'+(playing&&turn==x?' on':'');c[0].textContent=names[x]+(x==me&&!local?' (أنت)':'');c[1].textContent=(Math.max(0,T[x])/1000).toFixed(1);c[1].className='t'+(T[x]<1e4?' low':'');c[2].textContent='تخطي '+'●'.repeat(s)+'○'.repeat(SKIPS-s)})}
@@ -80,7 +83,7 @@ function right(){if(!canAct())return;matched=1;if(local)return lr();act(1)}
 function skip(){if(!canAct())return;matched=1;if(local)return ls();if(S[turn]<1){flash('انتهت تخطياتك');Snd.bad();return}act(0)}
 function judge(n){const r=n.startsWith(cons)?n.slice(cons.length).trim():n;if(!r)return;const w=r.split(' '),has=(a,z)=>a.includes(' ')?r.includes(a):w.some(x=>x==a||(z&&a.length>3&&lev(x,a)<=(a.length>6?2:1)));if(SK.some(a=>has(a,0))){cons=n;skip()}else if(cur().a.some(a=>has(a,1))){cons=n;right()}}
 function endUtt(){if(heard&&!matched&&Date.now()-badAt>800){Snd.bad();badAt=Date.now()}heard='';matched=0}
-function hear(t,fin2){if(!playing||!mine()||!canAct())return;const n=norm(t||'');if(!n){endUtt();cons='';return}$('cap').textContent='🎙️ '+t;if(!heard)matched=0;heard=n;judge(n);if(fin2){endUtt();cons=''}}
+function hear(t,fin2){if(!playing||!mine()||!canAct())return;const n=norm(t||'');if(!n){endUtt();cons='';return}$('cap').textContent=''+t;if(!heard)matched=0;heard=n;judge(n);if(fin2){endUtt();cons=''}}
 function typed(){const v=norm($('ti').value);$('ti').value='';cons='';if(v&&playing&&mine())judge(v);matched=0}
 function applyG(g){const pt=turn,oc=C?(C[pt]|0):0,os=S?(S.a+S.b):0;
  turn=g.turn=='b'?'b':'a';idx=+g.idx||0;S=g.S||S;C=g.C||C;cons='';pending=0;G=g;
@@ -95,20 +98,63 @@ async function go(){
  if(local)return begin({deck:dk,turn:first,names,avs});
  await rr().update({deck:dk,g:{turn:first,idx:0,T:{a:TIME,b:TIME},S:{a:SKIPS,b:SKIPS},C:{a:0,b:0},ts:now()+CDMS,seq:1,f:''},end:null,status:'playing'});
 }
-function end(l,reason){if(!playing)return;playing=0;clearTimeout(bt);const w=l=='a'?'b':'a';$('rt').textContent=reason=='left'?'الخصم خرج، فزت 🏆':bot?(w=='a'?'فزت 🏆':'البوت فاز 🤖'):local?names[w]+' يفوز 🏆':(w==me?'فزت 🏆':'انتهى وقتك');$('rs').textContent=names.a+': '+C.a+' صحيحة  |  '+names.b+': '+C.b+' صحيحة';$('ra').hidden=!(local||me=='a')||oppLeft;(reason=='left'||(bot?w=='a':local?true:w==me))?Snd.win():Snd.lose();show('r')}
+function end(l,reason){if(!playing)return;playing=0;clearTimeout(bt);const w=l=='a'?'b':'a';$('rt').textContent=reason=='left'?'الخصم خرج، فزت':bot?(w=='a'?'فزت':'البوت فاز'):local?names[w]+' يفوز':(w==me?'فزت':'انتهى وقتك');$('rs').textContent=names.a+': '+C.a+' صحيحة  |  '+names.b+': '+C.b+' صحيحة';$('ra').hidden=!(local||me=='a')||oppLeft;(reason=='left'||(bot?w=='a':local?true:w==me))?Snd.win():Snd.lose();show('r')}
 function finish(l,reason){if(fin)return;fin=1;const r=rr();r.child('status').transaction(s=>s==='playing'?'over':undefined).then(x=>{if(x.committed)r.child('end').set({l,reason})})}
 // ===== المكالمة الصوتية (WebRTC) — Firebase بس يمرر الإشارات =====
-function initCall(init){
- if(pc||!stream)return;
- pc=new RTCPeerConnection({iceServers:ICE});
- stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+function vstat(m,err){const e=$('vs');if(!e)return;e.textContent=m||'';e.style.color=err?'var(--bad)':''}
+let pcP=null,lvlAt=0,meterT=0,micWarn=0;
+async function iceList(){
+ if(!TURN_API){try{return ICE.concat(await openRelay())}catch(e){return ICE}}
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),3500);const r=await fetch(TURN_API,{signal:c.signal});clearTimeout(t);const j=await r.json();if(Array.isArray(j)&&j.length)return ICE.concat(j)}catch(e){}
+ return ICE;
+}
+// مقياس مستوى صوتي: يكشف لو الجوال يمنع المكالمة أثناء التعرف على الصوت
+function meter(){
+ try{const AC=window.AudioContext||window.webkitAudioContext,tk=track();if(!AC||!tk)return;
+  const c=new AC(),a=c.createAnalyser();a.fftSize=512;c.createMediaStreamSource(new MediaStream([tk])).connect(a);
+  const b=new Uint8Array(a.fftSize);clearInterval(meterT);
+  meterT=setInterval(()=>{a.getByteTimeDomainData(b);let m=0;for(let i=0;i<b.length;i++)m=Math.max(m,Math.abs(b[i]-128));if(m>5)lvlAt=Date.now()},300);
+ }catch(e){}
+}
+function chkMic(){ // في المتصفح فقط: لو المكالمة صامتة أثناء التعرف يعني الجهاز يمنع المايك لشيئين
+ if(NSR||!stream||!pc||micWarn)return;
+ if(Date.now()-lvlAt>3500){micWarn=1;vstat('جوالك يمنع المكالمة أثناء التعرف على الصوت: الخصم ما يسمع صوتك',1)}
+}
+// Open Relay (metered.ca): coturn بنظام الأسرار العامة. اسم المستخدم = وقت الانتهاء، والكلمة = HMAC-SHA1 بالسر
+async function openRelay(){
+ const enc=new TextEncoder(),user=String(Math.floor(now()/1000)+86400);
+ const k=await crypto.subtle.importKey('raw',enc.encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+ const sig=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(user)));
+ let b='';sig.forEach(x=>b+=String.fromCharCode(x));
+ const h='staticauth.openrelay.metered.ca';
+ return [{urls:['turn:'+h+':80','turn:'+h+':80?transport=tcp','turn:'+h+':443','turns:'+h+':443?transport=tcp'],username:user,credential:btoa(b)}];
+}
+function initCall(init){return pcP||(pcP=_initCall(init))}
+async function _initCall(init){
+ if(!$('vc').checked)return;
+ try{if(streamP)await streamP}catch(e){}
+ vstat('الصوت: يتصل…');
+ pc=new RTCPeerConnection({iceServers:await iceList()});
+ const tk=track();
+ if(tk&&tk.readyState=='live')pc.addTrack(tk,stream);
+ else pc.addTransceiver('audio',{direction:'sendrecv'}); // بدون مايك الحين: تسمع الخصم، ونرجّع صوتك لما يتحرر المايك
  pc.onicecandidate=e=>{if(e.candidate)sigSend({c:e.candidate})};
  pc.ontrack=e=>{$('au').srcObject=e.streams[0];$('au').play().catch(()=>{})};
- if(init)pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>sigSend({d:pc.localDescription})).catch(()=>{});
+ pc.oniceconnectionstatechange=()=>{
+  const s=pc.iceConnectionState;
+  if(s=='connected'||s=='completed'){vstat('الصوت: متصل');clearTimeout(icT)}
+  else if(s=='disconnected'){vstat('الصوت: انقطع، نحاول نرجّعه…',1);clearTimeout(icT);icT=setTimeout(()=>restartIce(init),2500)}
+  else if(s=='failed'){vstat('الصوت: تعذّر الاتصال. جرّب شبكة ثانية أو أضف سيرفر TURN',1);restartIce(init)}
+ };
+ meter();
+ if(init)await offer(false);
 }
+let icT=0,rIce=0;
+function restartIce(init){if(!pc||!init||rIce>=3||pc.iceConnectionState=='connected')return;rIce++;offer(true)}
+async function offer(re){try{const o=await pc.createOffer(re?{iceRestart:true}:undefined);await pc.setLocalDescription(o);sigSend({d:pc.localDescription})}catch(e){}}
 async function onSig(s){
  if(!s)return;
- if(!pc)initCall(0);
+ await initCall(0);
  if(!pc)return;
  try{
   if(s.d){await pc.setRemoteDescription(s.d);for(const c of qIce.splice(0))await pc.addIceCandidate(c);if(s.d.type=='offer'){const a=await pc.createAnswer();await pc.setLocalDescription(a);sigSend({d:pc.localDescription})}}
@@ -122,31 +168,84 @@ function sigSend(d){if(!rid)return;const r=rr();if(d.d)r.child('sig/'+d.d.type).
 function mstat(m,err){const e=$('ms');if(!e)return;e.textContent=m||'';e.style.color=err?'var(--bad)':''}
 const track=()=>stream&&stream.getAudioTracks()[0];
 function runRec(){try{rec.start(track())}catch(e){try{rec.start()}catch(e2){}}}
-function nrun(){NSR.start({language:$('lg').value,maxResults:3,partialResults:true,popup:false,allowForSilence:6000}).catch(e=>{fails++;mstat('⚠️ '+(e&&(e.message||e.code)||'خطأ في المايك'),1);if(want)setTimeout(nrun,Math.min(4000,400*fails))})}
+let nOn=0,nLast=0,nAct=0,nTm=0,nWd=0,nready=0,wantNow=-1,mBusy=0;
+function nsched(ms){clearTimeout(nTm);nTm=setTimeout(nrun,ms)}
+function nrun(){
+ if(!want||!NSR||nOn)return;
+ const t=performance.now();if(t-nLast<250){nsched(250);return}nLast=t;
+ NSR.start({language:$('lg').value,maxResults:3,partialResults:true,popup:false,allowForSilence:6000}).catch(e=>{
+  fails++;mstat((e&&(e.message||e.code)||'خطأ في المايك')+(stream&&fails>2?' — جرّب إيقاف المكالمة الصوتية':''),1);
+  if(want)nsched(Math.min(4000,400*fails))})
+}
+// حارس: لو الجلسة وقفت بدون إشعار، أو علقت، نعيد تشغيلها
+// ===== تبادل المايك (أندرويد/APK): التعرف على الصوت يأخذ المايك وقت دورك، والمكالمة تاخذه بقية الوقت =====
+// السبب: أندرويد ما يسمح لتطبيق يسجّل من المايك مرتين، فكنا نفقد الصوت أو يتقطع التعرف.
+const needRec=()=>playing&&mine();
+async function releaseCallMic(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ try{if(pc){const t=pc.getTransceivers().find(x=>x.receiver&&x.receiver.track&&x.receiver.track.kind=='audio');if(t)await t.sender.replaceTrack(null)}}catch(e){}
+ vstat('الصوت: دورك، المايك للتعرف على إجابتك');
+}
+async function takeCallMic(){
+ if(!$('vc').checked||local)return;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(pc){const t=pc.getTransceivers().find(x=>x.receiver&&x.receiver.track&&x.receiver.track.kind=='audio');if(t)await t.sender.replaceTrack(track())}
+  meter();if(pc&&/connected|completed/.test(pc.iceConnectionState))vstat('الصوت: متصل');
+ }catch(e){}
+}
+async function syncMic(){
+ if(!NSR||!nready||mBusy)return;
+ const need=needRec()?1:0;if(need===wantNow)return;
+ mBusy=1;
+ try{
+  if(need){await releaseCallMic();want=1;nOn=0;nrun()}
+  else{want=0;clearTimeout(nTm);try{await NSR.stop()}catch(e){}nOn=0;$('mc').classList.remove('live');endUtt();cons='';await takeCallMic()}
+  wantNow=need;
+ }finally{mBusy=0}
+}
+setInterval(syncMic,250);
+{const _draw=draw;draw=function(){_draw.apply(this,arguments);syncMic()}}
+function nwatch(){
+ if(nWd)return;
+ nWd=setInterval(()=>{
+  if(!want||!NSR)return;
+  const t=performance.now();
+  if(!nOn&&t-nLast>2500)nrun();
+  else if(nOn&&t-nAct>25000){nOn=0;try{NSR.stop()}catch(e){}nsched(300)}
+ },1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&NSR){nOn=0;nsched(300)}});
+}
 async function startRec(){
- want=1;mstat('جاري تجهيز المايك…');
+ want=NSR?0:1;mstat('جاري تجهيز المايك…');
  if(NSR){
   try{
-   try{const a=await NSR.available();if(a&&a.available===false){want=0;return mstat('⚠️ التعرف على الصوت غير متوفر في جوالك (تأكد من تطبيق Google)',1)}}catch(e){}
-   try{const p=await NSR.requestPermissions();if(p&&p.speechRecognition==='denied'){want=0;return mstat('⚠️ المايك مرفوض. فعّله من إعدادات التطبيق',1)}}catch(e){}
+   try{const a=await NSR.available();if(a&&a.available===false){want=0;return mstat('التعرف على الصوت غير متوفر في جوالك (تأكد من تطبيق Google)',1)}}catch(e){}
+   try{const p=await NSR.requestPermissions();if(p&&p.speechRecognition==='denied'){want=0;return mstat('المايك مرفوض. فعّله من إعدادات التطبيق',1)}}catch(e){}
    await NSR.removeAllListeners();
-   await NSR.addListener('partialResults',e=>{fails=0;mstat('🎙️ يسمعك…');hear((e.matches||[]).join(' '),0)});
-   await NSR.addListener('listeningState',e=>{const on=e.status=='started';$('mc').classList.toggle('live',on);if(on)mstat('🎙️ يسمعك…');else{endUtt();cons='';if(want){fails++;setTimeout(nrun,Math.min(3000,250*fails))}}});
-   nrun();
-  }catch(e){mstat('⚠️ تعذّر تشغيل التعرف على الصوت: '+(e&&(e.message||e.code)||e),1)}
+   await NSR.addListener('partialResults',e=>{fails=0;nAct=performance.now();mstat('يسمعك…');chkMic();hear((e.matches||[]).join(' '),0)});
+   await NSR.addListener('listeningState',e=>{const on=e.status=='started';nOn=on?1:0;nAct=performance.now();$('mc').classList.toggle('live',on);if(on){fails=0;mstat('يسمعك…')}else{endUtt();cons='';if(want)nsched(150)}});
+   nwatch();nOn=0;nready=1;wantNow=-1;mstat('');syncMic();
+  }catch(e){mstat('تعذّر تشغيل التعرف على الصوت: '+(e&&(e.message||e.code)||e),1)}
   return;
  }
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){want=0;return mstat(NATIVE?'⚠️ إضافة الصوت غير مثبتة في التطبيق. اكتب الإجابة.':'⚠️ التعرف على الصوت يحتاج متصفح Chrome. اكتب الإجابة.',1)}
+ if(!SR){want=0;return mstat(NATIVE?'إضافة الصوت غير مثبتة في التطبيق. اكتب الإجابة.':'التعرف على الصوت يحتاج متصفح Chrome. اكتب الإجابة.',1)}
  if(rec){try{rec.abort()}catch(e){}}
  rec=new SR();rec.lang=$('lg').value;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;
  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];hear(Array.from(r).map(a=>a.transcript).join(' '),r.isFinal)}};
- rec.onstart=()=>{$('mc').classList.add('live');mstat('🎙️ يسمعك…')};
+ rec.onstart=()=>{$('mc').classList.add('live');mstat('يسمعك…')};
  rec.onend=()=>{$('mc').classList.remove('live');if(want)setTimeout(runRec,200)};
- rec.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){want=0;mstat('⚠️ المايك مرفوض. فعّله من إعدادات المتصفح',1)}else if(!/no-speech|aborted/.test(e.error))mstat('⚠️ '+e.error,1)};
+ rec.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){want=0;mstat('المايك مرفوض. فعّله من إعدادات المتصفح',1)}else if(!/no-speech|aborted/.test(e.error))mstat(''+e.error,1)};
  runRec();
 }
-async function prep(){stream=null;if(!local&&$('vc').checked){try{stream=await Promise.race([navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),new Promise((_,j)=>setTimeout(()=>j(new Error('انتهت المهلة')),5000))])}catch(e){mstat('⚠️ تعذّر تشغيل المكالمة: '+(e&&(e.name||e.message)||''),1)}}startRec()}
+let streamP=null;
+async function getCallStream(){
+ stream=null;if(local||!$('vc').checked)return;
+ try{stream=await Promise.race([navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}),new Promise((_,j)=>setTimeout(()=>j(new Error('انتهت المهلة')),5000))])}
+ catch(e){mstat('تعذّر تشغيل المكالمة: '+(e&&(e.name||e.message)||''),1)}
+}
+async function prep(){streamP=getCallStream();await streamP;startRec()}
 
 // ===== الاتصال: Firebase Realtime Database (شغّال دايمًا وما ينام، وما نحتاج سيرفر) =====
 if(FB)db.ref('.info/serverTimeOffset').on('value',s=>{offset=s.val()||0});
@@ -206,7 +305,7 @@ async function online(kind,code){
  try{
   if(!FB){note('تعذّر تحميل Firebase. تأكد من الإنترنت.');return}
   if(!await authP){note('سجّل دخولك من التطبيق أول، وبعدين افتح اللعبة.');return}
-  local=0;bot=0;prep();note('جاري الاتصال…');
+  local=0;bot=0;try{pc&&pc.close()}catch(e){}pc=null;pcP=null;rIce=0;micWarn=0;vstat('');prep();note('جاري الاتصال…');
   if(kind=='quick')await quick();
   else if(kind=='create'){const id=rnd();await createRoom(id,true);hostWait(id,true,false)}
   else if(!await joinRoom(code))note('الغرفة غير موجودة أو ممتلئة.');
@@ -215,15 +314,15 @@ async function online(kind,code){
 }
 
 // ===== الواجهة =====
-if(NATIVE||/Android|iPhone|iPad/i.test(navigator.userAgent))$('vc').checked=false; // المكالمة والتعرف على الصوت يتنافسون على المايك في أغلب الجوالات، فنوقف المكالمة افتراضيًا
-$('sn').textContent=Snd.on?'🔊':'🔇';$('sn').onclick=()=>{$('sn').textContent=Snd.toggle()?'🔊':'🔇'};
+document.addEventListener('click',()=>{const a=$('au');if(a&&a.srcObject&&a.paused)a.play().catch(()=>{})});
+$('sn').textContent=Snd.on?'الصوت':'مكتوم';$('sn').onclick=()=>{$('sn').textContent=Snd.toggle()?'الصوت':'مكتوم'};
 setAv($('myAv'),myAv,myName);$('myNm').textContent=myName;
 if(Q.get('room'))$('cd').value=Q.get('room').toUpperCase().slice(0,8);
 CATS.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=c.e+' '+c.n;b.setAttribute('aria-pressed','false');b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i))};$('ct').append(b)});
 $('bq').onclick=()=>online('quick');
 $('bc').onclick=()=>online('create');
 $('bj').onclick=()=>{const c=$('cd').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c)online('join',c)};
-$('bb').onclick=async()=>{local=1;bot=1;me='a';names={a:myName,b:'البوت 🤖'};avs={a:myAv,b:'🤖'};await prep();go()};
+$('bb').onclick=async()=>{local=1;bot=1;me='a';names={a:myName,b:'البوت'};avs={a:myAv,b:'🤖'};await prep();go()};
 $('bl').onclick=async()=>{local=1;bot=0;me='a';names={a:myName,b:'لاعب ٢'};avs={a:myAv,b:'😎'};await prep();go()};
 $('ra').onclick=go;
 $('sk').onclick=()=>{if(playing&&mine())skip()};
@@ -234,6 +333,7 @@ function doLeave(){
  want=0;clearInterval(qt);clearTimeout(bt);
  try{if(rid){const r=rr();r.child('left/'+me).set(true);if(me=='a'&&!called){r.onDisconnect().cancel();r.remove();db.ref('minute/queue').transaction(c=>c&&c.rid===rid?null:c)}}}catch(e){}
  try{NSR&&NSR.stop()}catch(e){}try{rec&&rec.abort()}catch(e){}
+ clearInterval(meterT);try{pc&&pc.close()}catch(e){}
  if(stream)stream.getTracks().forEach(t=>t.stop());
  setTimeout(()=>{if(document.referrer&&document.referrer.indexOf(location.origin)===0)location.href=document.referrer;else location.href='../index.html'},200);
 }
@@ -243,7 +343,7 @@ $('xb').onclick=()=>$('xc').classList.add('show');$('xs').onclick=()=>$('xc').cl
 // الساعة: اللعب المحلي ينقص من الجهاز، والأونلاين يحسب من وقت السيرفر (Firebase) فالاثنين يشوفون نفس الوقت
 setInterval(()=>{
  const n=performance.now(),dt=n-last;last=n;if(!playing)return;
- if(startPhase){const l=cdLeft();if(l>0){const k=Math.ceil(l/1000);if(k!==cdn){cdn=k;Snd.tick();draw()}}else{startPhase=0;cdn=0;Snd.go();draw();if(mine())flash('انطلق! 🎙️',1)}}
+ if(startPhase){const l=cdLeft();if(l>0){const k=Math.ceil(l/1000);if(k!==cdn){cdn=k;Snd.tick();draw()}}else{startPhase=0;cdn=0;Snd.go();draw();if(mine())flash('انطلق!',1)}}
  if(local){if(n>=pauseUntil){T[turn]-=dt;if(T[turn]<=0){T[turn]=0;end(turn)}}}
  else if(G){const el=Math.max(0,now()-G.ts),x=G.turn;T={a:G.T.a-(x=='a'?el:0),b:G.T.b-(x=='b'?el:0)};if(T[x]<=0&&(x==me||T[x]<-2500))finish(x,'time');
   if(x==me&&!inCD()&&T[x]>0&&T[x]<=5000){const k=Math.ceil(T[x]/1000);if(k!==lastLow){lastLow=k;Snd.low()}}}

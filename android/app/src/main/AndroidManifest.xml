@@ -40,6 +40,13 @@
         </provider>
     </application>
 
+    <!-- التعرف على الصوت: أندرويد 11+ يحتاج إعلان خدمة التعرف حتى يلقاها التطبيق -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
