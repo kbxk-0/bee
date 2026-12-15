@@ -227,7 +227,7 @@ function sendGift(targetUid, targetName, giftId) {
 
       // إشعار فوري (نفس النظام الجاهز بـauth.js — amount:0 لأنها هدية رمزية مو تحويل كوينز)
       db.ref('transfers/' + targetUid).push({
-        from: currentUsername, amount: 0, type: 'gift',
+        from: currentUsername, fromUid: user.uid, amount: 0, type: 'gift',
         giftEmoji: gift.emoji, giftName: gift.name,
         timestamp: firebase.database.ServerValue.TIMESTAMP
       });

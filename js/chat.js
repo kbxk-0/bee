@@ -235,7 +235,7 @@ function buildMessageElement(msgKey, msg) {
       _chatAvatarCache[msg.uid] = url;
       if (url) {
         const el = document.getElementById('msgav-' + msgKey);
-        if (el) el.innerHTML = `<img src="${url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+        if (el) el.innerHTML = `<img src="${escapeHTML(url)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
       }
     });
   }

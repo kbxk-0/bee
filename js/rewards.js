@@ -120,6 +120,7 @@ function transferCoins() {
 
   if (!user || !target || isNaN(amount) || amount <= 0) { Toast.show('بيانات غير صحيحة', 'error'); return; }
   if (amount > currentCoins) { Toast.show('لا تملك هذا القدر من الكوينز!', 'error'); return; }
+  if (amount > 10000) { Toast.show('الحد الأقصى للتحويل الواحد 10,000', 'error'); return; }
   if (target === currentUsername) { Toast.show('لا يمكنك التحويل لنفسك!', 'info'); return; }
 
   if (transferBtn) transferBtn.disabled = true;
@@ -138,15 +139,21 @@ function transferCoins() {
       return;
     }, (error, committed) => {
       if (committed) {
-        db.ref('users/' + tid + '/coins')
-          .set(firebase.database.ServerValue.increment(amount))
+        // الإيداع عند المستلم يتم عبر مسار التحويلات (مستمع الاستلام في auth.js) — القواعد لا تسمح بالكتابة على رصيد غيرك مباشرة
+        db.ref('transfers/' + tid).push({
+          amount, from: currentUsername, fromUid: user.uid, timestamp: Date.now()
+        })
           .then(() => {
             Toast.show(`تم تحويل  ${amount} إلى ${target} بنجاح!`, 'gold');
             Sounds.play('coins'); Haptic.success();
             targetInput.value = '';
             amountInput.value = '';
           })
-          .catch(() => Toast.show('تم خصم الكوينز لكن فشل إيداعها للمستلم، يرجى مراسلة الإدارة.', 'success'))
+          .catch(() => {
+            // فشل الإرسال: نرجّع المبلغ لصاحبه
+            db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) + amount);
+            Toast.show('تعذّر التحويل، أُعيد المبلغ لرصيدك.', 'error');
+          })
           .finally(() => { if (transferBtn) transferBtn.disabled = false; });
       } else {
         Toast.show('فشل التحويل. تأكد من رصيدك الحالي.', 'error');
@@ -177,7 +184,7 @@ function sendGift(targetUid, targetName, giftId) {
     if (!committed) { Toast.show('فشل إرسال الهدية. تحقق من رصيدك.', 'error'); return; }
 
     db.ref('transfers/' + targetUid).push({
-      amount: 0, from: currentUsername, type: 'gift',
+      amount: 0, from: currentUsername, fromUid: user.uid, type: 'gift',
       giftName: gift.name, giftEmoji: gift.emoji, timestamp: Date.now()
     });
 

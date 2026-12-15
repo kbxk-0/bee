@@ -188,7 +188,7 @@ function useReferralCode() {
       db.ref('referrals/' + user.uid).update({ usedCode: code, usedFrom: ownerUid });
 
       // Give inviter their bonus + record
-      db.ref('users/' + ownerUid + '/coins').transaction(c => (c || 0) + REFERRAL_BONUS_INVITER);
+      db.ref('transfers/' + ownerUid).push({ amount: REFERRAL_BONUS_INVITER, from: 'مكافأة إحالة', fromUid: user.uid, type: 'referral', timestamp: Date.now() });
       db.ref('referrals/' + ownerUid + '/totalEarned').transaction(n => (n || 0) + REFERRAL_BONUS_INVITER);
       db.ref('referrals/' + ownerUid + '/invited').once('value', iSnap => {
         const list = iSnap.val() || [];
@@ -222,7 +222,7 @@ function applyReferralOnRegister(newUid, newUsername, referralCode) {
 
     db.ref('users/' + newUid + '/coins').transaction(c => (c || 0) + REFERRAL_BONUS_INVITED);
     db.ref('referrals/' + newUid).update({ usedCode: code });
-    db.ref('users/' + ownerUid + '/coins').transaction(c => (c || 0) + REFERRAL_BONUS_INVITER);
+    db.ref('transfers/' + ownerUid).push({ amount: REFERRAL_BONUS_INVITER, from: 'مكافأة إحالة', fromUid: newUid, type: 'referral', timestamp: Date.now() });
     db.ref('referrals/' + ownerUid + '/totalEarned').transaction(n => (n || 0) + REFERRAL_BONUS_INVITER);
     db.ref('referrals/' + ownerUid + '/invited').once('value', iSnap => {
       const list = iSnap.val() || [];

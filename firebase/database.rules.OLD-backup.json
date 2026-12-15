@@ -1,0 +1,169 @@
+{
+  "rules": {
+    "users": {
+      ".indexOn": [
+        "coins"
+      ],
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "isAdmin": {
+          ".validate": "newData.val() === data.val() || root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "isChatMod": {
+          ".validate": "newData.val() === data.val() || root.child('users').child(auth.uid).child('isAdmin').val() === true"
+        },
+        "isMuted": {
+          ".validate": "newData.val() === data.val() || root.child('users').child(auth.uid).child('isAdmin').val() === true || root.child('users').child(auth.uid).child('isChatMod').val() === true"
+        },
+        "isBanned": {
+          ".validate": "newData.val() === data.val() || root.child('users').child(auth.uid).child('isAdmin').val() === true || root.child('users').child(auth.uid).child('isChatMod').val() === true"
+        },
+        "coins": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500000"
+        },
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500"
+        },
+        "xp": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "username": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+        }
+      }
+    },
+    "global_chat": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "timestamp"
+      ],
+      "$messageId": {
+        ".write": "auth != null",
+        ".validate": "newData.exists() ? (newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 500 && root.child('users').child(auth.uid).child('isMuted').val() !== true && root.child('users').child(auth.uid).child('isBanned').val() !== true) : (root.child('users').child(auth.uid).child('isAdmin').val() === true || root.child('users').child(auth.uid).child('isChatMod').val() === true || data.child('uid').val() === auth.uid)"
+      }
+    },
+    "private_messages": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null",
+        ".indexOn": [
+          "timestamp"
+        ]
+      }
+    },
+    "user_pms": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "clans": {
+      ".read": "auth != null",
+      "$clanId": {
+        ".write": "auth != null && (!data.exists() || root.child('clans').child($clanId).child('leader').val() === auth.uid || root.child('users').child(auth.uid).child('isAdmin').val() === true)",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 30"
+        },
+        "type": {
+          ".validate": "newData.val() === 'public' || newData.val() === 'private'"
+        }
+      }
+    },
+    "clan_chats": {
+      "$clanName": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('clan').val() === $clanName",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('clan').val() === $clanName && root.child('users').child(auth.uid).child('isMuted').val() !== true"
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "online": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "transfers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid !== $uid",
+        "$transferId": {
+          ".validate": "newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 10000 && newData.child('from').isString()"
+        }
+      }
+    },
+    "bans": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('isAdmin').val() === true || root.child('users').child(auth.uid).child('isChatMod').val() === true)"
+      }
+    },
+    "mutes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('isAdmin').val() === true || root.child('users').child(auth.uid).child('isChatMod').val() === true)"
+      }
+    },
+    "settings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('isAdmin').val() === true"
+    },
+    "tournaments": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('isAdmin').val() === true",
+      ".indexOn": [
+        "active",
+        "status"
+      ]
+    },
+    "game_history": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "reports": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('isAdmin').val() === true",
+      ".write": "auth != null"
+    },
+    "conversations": {
+      "$convId": {
+        ".read": "auth != null && (data.child('participants').child(auth.uid).val() === true || !data.exists())",
+        ".write": "auth != null && (data.child('participants').child(auth.uid).val() === true || !data.exists())"
+      }
+    },
+    "rooms": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "referrals": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "minute": {
+      "queue": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "rooms": {
+        "$rid": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!data.exists() || !data.child('b').exists() || data.child('a/uid').val() === auth.uid || data.child('b/uid').val() === auth.uid)"
+        }
+      }
+    }
+  }
+}
