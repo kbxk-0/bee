@@ -23,6 +23,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);
 
 </style>
 <link rel="stylesheet" href="../css/game-table.css">
+<link rel="stylesheet" href="../css/game-flow.css">
+<script src="../js/game-flow.js"></script>
 <style>
 /* ══ طنج على الطاولة المشتركة ══ */
 #game{--cw:52px;--ch:73px;--dock:208px;--tjt:58px;--tjb:24px;--tjx:26px;--fc:4;--fg:8px;--g:8px}
@@ -80,13 +82,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);
 .exit-btns{display:flex;gap:10px}
 .exit-btn-stay,.exit-btn-leave{flex:1;padding:12px;font:700 14px 'Tajawal';cursor:pointer}
 
-/* نهاية اللعبة */
-#over{align-items:center;justify-content:center;gap:10px}
-.over-icon{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.65));animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.over-title{font:700 34px 'Tajawal'}
-.over-msg{font:400 14px/1.6 'Tajawal';max-width:280px;text-align:center}
-.btn-over{margin-top:14px;padding:0 44px;height:48px;font:700 16px 'Tajawal';border:0;cursor:pointer}
 
 /* الإشعار فوق الدوك */
 .toast{bottom:calc(var(--dock) + 8px);white-space:normal;max-width:86vw;font:700 13px 'Tajawal'}
@@ -196,14 +192,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);
       </div>
     </div>
   </div>
-</div>
-
-<!-- ══ نهاية اللعبة ══ -->
-<div class="sc" id="over">
-  <img class="over-icon" id="overIcon" src="../assets/props3d/trophy.webp" alt="">
-  <div class="over-title" id="overTitle">فزت</div>
-  <div class="over-msg" id="overMsg"></div>
-  <button class="btn-over" onclick="goLobby()">العودة للرئيسية</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1048,22 +1036,33 @@ function doTonj(){
 // ─────────────────────────────────────────────────
 //  نهاية اللعبة
 // ─────────────────────────────────────────────────
-function setOver(img, title, msg){
-  document.getElementById('overIcon').src = '../assets/props3d/' + img;
-  document.getElementById('overTitle').textContent = title;
-  document.getElementById('overMsg').textContent = msg;
-  go('over');
+function oppSeatInfo(){
+  const list = (typeof state !== 'undefined' && state && state.seats) ? state.seats
+             : (typeof botSeats !== 'undefined' ? botSeats : []);
+  return list.find(x => x.id !== myId) || null;
 }
 function showOver(wid, wname, reason){
+  const o = oppSeatInfo();
+  const isWinner = wid === myId;
+  const mine = {name: myName, avatar: myAv};
+  const theirs = {name: (o && o.name) || (isWinner ? 'الخصم' : wname) || 'الخصم', avatar: o && o.avatar};
+  const row = (p, win, tag) => ({name: p.name, avatar: p.avatar, win, tag});
+  const exit = {label: 'العودة للرئيسية', fn: goLobby};
   if(reason==='stalemate_draw'){
-    setOver('cards.webp','تعادل','وصلت اللعبة إلى طريق مسدود بلا حركات ممكنة للطرفين');
+    BeeFlow.result({kicker:'تعادل', title:'لا فائز', sub:'وصلت اللعبة إلى طريق مسدود بلا حركات ممكنة للطرفين',
+      tone:'draw', rows:[row(mine,false,'تعادل'), row(theirs,false,'تعادل')], primary: exit});
     return;
   }
-  const isWinner = wid === myId;
-  let msg = isWinner ? `أحسنت يا ${myName}` : `فاز ${wname}`;
-  if(reason==='opponent_left') msg = `${wname} خرج من اللعبة، أنت الفائز`;
-  if(reason==='stalemate') msg += ' (توقفت اللعبة، فاز صاحب أقل أوراق متبقية)';
-  setOver(isWinner ? 'trophy.webp' : 'shield.webp', isWinner ? 'فزت' : 'خسرت', msg);
+  let sub = isWinner ? `أحسنت يا ${myName}` : `فاز ${wname}`;
+  if(reason==='opponent_left') sub = `${wname} خرج من اللعبة، أنت الفائز`;
+  if(reason==='stalemate') sub += ' (توقفت اللعبة، فاز صاحب أقل أوراق متبقية)';
+  BeeFlow.result({
+    kicker: isWinner ? 'فزت بالمباراة' : 'انتهت المباراة',
+    title: isWinner ? myName : wname,
+    sub, tone: isWinner ? 'win' : 'lose',
+    rows: isWinner ? [row(mine,true,'الفائز'), row(theirs,false,'')] : [row(theirs,true,'الفائز'), row(mine,false,'')],
+    primary: exit
+  });
 }
 
 function goLobby(){

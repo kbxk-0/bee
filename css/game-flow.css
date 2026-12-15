@@ -1,0 +1,45 @@
+/* ============================================================
+   css/game-flow.css — شاشة النتيجة المشتركة لكل الألعاب (BEE)
+   تُحمَّل في <head> كل لعبة بعد game-table.css. الواجهة: BeeFlow.result()
+   ============================================================ */
+.bf-layer{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;justify-content:flex-end;font-family:'Tajawal',system-ui,sans-serif;color:#F4F1EA;
+  --bf-bee:#E2B04C;--bf-hi:#F6DD9A;--bf-lo:#9C7424;--bf-s1:#141418;--bf-line:rgba(244,241,234,.1);--bf-slate:#8B8B94;--bf-ok:#46C28A;--bf-bad:#FF5A4D;
+  visibility:hidden;pointer-events:none}
+.bf-layer.on{visibility:visible;pointer-events:auto}
+.bf-scrim{position:absolute;inset:0;background:linear-gradient(rgba(11,11,13,.25),rgba(11,11,13,.82));opacity:0;transition:opacity .25s}
+.bf-layer.on .bf-scrim{opacity:1}
+.bf-sheet{position:relative;background:var(--bf-s1);border:1px solid rgba(226,176,76,.28);border-bottom:0;border-radius:26px 26px 0 0;
+  padding:0 16px max(20px,env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  width:100%;max-width:520px;margin:0 auto;box-shadow:0 -20px 60px rgba(0,0,0,.55)}
+.bf-layer.on .bf-sheet{transform:none}
+.bf-grab{width:42px;height:4px;border-radius:2px;background:var(--bf-line);margin:10px auto 0}
+.bf-win{display:flex;align-items:center;gap:14px;padding:16px 4px 12px}
+.bf-win img{width:78px;height:78px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+.bf-kick{font-size:12px;color:var(--bf-bee);font-weight:700}
+.bf-name{font-size:24px;font-weight:700;margin:1px 0;line-height:1.25}
+.bf-sub{font-size:13px;color:var(--bf-slate)}
+.bf-tone-lose .bf-kick{color:var(--bf-slate)}
+.bf-rows{margin-top:2px}
+.bf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 4px;border-top:1px solid var(--bf-line)}
+.bf-pos{width:22px;text-align:center;font-weight:700;color:var(--bf-slate);font-size:14px;flex:none}
+.bf-row.win .bf-pos{color:var(--bf-bee)}
+.bf-av{width:36px;height:40px;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--bf-hi);background:linear-gradient(160deg,#2c2a22,#17161a);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);overflow:hidden}
+.bf-av img{width:100%;height:100%;object-fit:cover}
+.bf-who{flex:1;min-width:0}
+.bf-who b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-who small{display:block;font-size:11px;color:var(--bf-slate);margin-top:1px}
+.bf-cards{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;padding-inline-start:70px;direction:ltr;justify-content:flex-end}.bf-cards:empty{display:none}
+.bf-val{font-weight:700;font-size:15px;direction:ltr;display:flex;gap:5px;align-items:center;flex:none}
+.bf-val.pos{color:var(--bf-ok)}.bf-val.neg{color:var(--bf-bad)}
+.bf-chip{width:13px;height:14px;background:linear-gradient(180deg,var(--bf-hi),var(--bf-bee) 50%,var(--bf-lo));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.bf-coin{width:16px;height:16px;object-fit:contain}
+.bf-tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(226,176,76,.14);color:var(--bf-hi);border:1px solid rgba(226,176,76,.35);flex:none}
+.bf-acts{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:0;background:var(--bf-s1);padding:10px 0 2px}
+.bf-btn{flex:1;height:52px;border:0;font:700 16px 'Tajawal',system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);-webkit-tap-highlight-color:transparent}
+.bf-btn.pri{background:linear-gradient(180deg,var(--bf-hi),var(--bf-bee) 45%,var(--bf-lo));color:#17110A}
+.bf-btn.sec{background:rgba(244,241,234,.08);color:#F4F1EA}
+.bf-btn:active{transform:scale(.98)}
+.bf-btn:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.bf-sheet,.bf-scrim{transition:none}}

@@ -183,6 +183,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Tajawal'
 
 </style>
 <link rel="stylesheet" href="../css/game-table.css">
+<link rel="stylesheet" href="../css/game-flow.css">
+<script src="../js/game-flow.js"></script>
 </head>
 <body>
 
@@ -296,30 +298,6 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Tajawal'
   <div class="overlay" id="cdOverlay">
     <div style="color:rgba(255,255,255,.5);font-size:.9rem">اللعبة تبدأ في</div>
     <div class="cd-num" id="cdNum">3</div>
-  </div>
-
-  <div class="overlay" id="resOverlay">
-    <div class="res-box">
-      <div class="res-crown">👑</div>
-      <div style="font-size:1.4rem;font-weight:900;color:var(--gold)" id="resTitle">فائز!</div>
-      <div style="font-size:.95rem;font-weight:700" id="resWinner"></div>
-      <div style="font-size:.78rem;color:rgba(226,176,76,.7)" id="resHand"></div>
-      <div id="resCards" style="display:flex;gap:5px;justify-content:center;margin:4px 0"></div>
-      <div style="font-size:.82rem;color:rgba(255,255,255,.45)" id="resPot"></div>
-      <div style="width:100%;margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px">
-        <div style="font-size:.65rem;color:rgba(255,255,255,.35);letter-spacing:3px;margin-bottom:8px">أوراق اللاعبين</div>
-        <div id="resAllHands" style="display:flex;flex-direction:column;gap:6px"></div>
-      </div>
-   <button class="btn" style="background:rgba(226,176,76,.12);color:var(--gold2);border:1px solid rgba(226,176,76,.3);margin-top:12px;padding:10px" onclick="dismissResultAndContinue()">تمام، فهمت</button>
-    </div>
-  </div>
-
-  <div class="overlay" id="goOverlay">
-    <div style="font-size:3.5rem;animation:bob 1s ease-in-out infinite">👑</div>
-    <div style="font-size:clamp(1.8rem,8vw,2.6rem);font-weight:900;color:var(--gold);text-shadow:0 0 50px rgba(226,176,76,.8)">الفائز بالمليون!</div>
-    <div style="font-size:1.1rem;font-weight:700" id="goName"></div>
-    <div style="font-size:.9rem;color:rgba(226,176,76,.7)" id="goPrize"></div>
-  <button class="btn btn-g" style="width:min(260px,80vw);padding:14px;margin-top:10px" onclick="doLeave()">العودة للرئيسية</button>
   </div>
 
   <div id="gameChat">
@@ -947,9 +925,7 @@ function showBotResult() {
   // فحص إذا أحد وصل المليون بعد هذي الجولة
   const millionWinner = seats.find(s => s.bal >= 1000000);
   if (millionWinner) {
-  document.getElementById('goName').textContent = millionWinner.isBot ? millionWinner.name : 'أنت';
-  document.getElementById('goPrize').textContent = 'وصل المليون!';
-    showOverlay('goOverlay');
+    showFinalResult(millionWinner.name, !millionWinner.isBot, 'وصل المليون');
     playSound('win');
     botGame = null;
     return;
@@ -968,6 +944,24 @@ function showBotResult() {
 // "تمام، فهمت" — لو ضغطها اللاعب (بوضع البوتات)، نبدأ الجولة الجاية فوراً
 // بدل ما ننتظر المؤقت الكامل (8 ثواني) لأنه خلص من المراجعة أصلاً
 // ═══════════════════════════════════════
+
+// ── شاشة نهاية اللعبة (الفائز بالمليون) عبر BeeFlow ──
+function showFinalResult(winnerName, winnerIsMe, sub) {
+  const sorted = seats.slice().sort((a,b) => b.bal - a.bal);
+  BeeFlow.result({
+    kicker: winnerIsMe ? 'فزت بالمباراة' : 'انتهت المباراة',
+    title: winnerIsMe ? 'أنت' : winnerName,
+    sub: sub || '',
+    tone: winnerIsMe ? 'win' : 'lose',
+    prop: winnerIsMe ? 'trophy' : 'cards',
+    rows: sorted.map((p,i) => ({
+      pos: i+1, name: p.id===myId ? 'أنت' : p.name, avatar: p.avatar,
+      value: fmt(p.bal), unit: 'chip', win: p.name===winnerName || (winnerIsMe && p.id===myId)
+    })),
+    primary: { label: 'العودة للرئيسية', fn: doLeave }
+  });
+}
+
 function dismissResultAndContinue() {
   hideOverlay('resOverlay');
   if (botGame && botGame.nextRoundTimer) {
@@ -980,11 +974,7 @@ function dismissResultAndContinue() {
 function endBotGame() {
   if(!botGame) return;
   const winner = seats.sort((a,b)=>b.bal-a.bal)[0];
- document.getElementById('goName').textContent = winner.isBot ? winner.name : 'أنت';
-  document.getElementById('goPrize').textContent = winner.bal >= 1000000
-  ? 'وصل المليون!'
-  : 'آخر لاعب متبقي بالطاولة!(' + fmt(winner.bal) + ')';
-  showOverlay('goOverlay');
+  showFinalResult(winner.name, !winner.isBot, winner.bal >= 1000000 ? 'وصل المليون' : 'آخر لاعب متبقي بالطاولة');
   playSound('win');
   botGame = null;
 }
@@ -1099,10 +1089,7 @@ function handle(msg) {
    showToast('' + msg.name + ' خرج');
       break;
     case 'game_over':
-      hideOverlay('resOverlay');
-   document.getElementById('goName').textContent = msg.wname + (msg.wid===myId?'(أنت!)':'');
-   document.getElementById('goPrize').textContent = msg.isTournament ? 'جائزة: '+fmt(msg.prize)+' كوينز' : 'وصل المليون!';
-      showOverlay('goOverlay');
+      showFinalResult(msg.wname, msg.wid===myId, msg.isTournament ? 'الجائزة ' + fmt(msg.prize) + ' كوينز' : 'وصل المليون');
       playSound(msg.winners && msg.winners[0]?.id !== myId ? 'lose' : 'win');
       break;
     case 'chat_msg':
@@ -1538,45 +1525,24 @@ function showRoundResult(msg) {
     }
   }
 
- document.getElementById('resTitle').textContent = isMe ? 'فزت!' : 'نتيجة الجولة';
-  document.getElementById('resWinner').textContent = isMe ? 'أنت الفائز' : w.name+' فاز';
-  document.getElementById('resHand').textContent = w.hand;
-  document.getElementById('resPot').textContent = 'الجائزة: '+fmt(msg.share)+' نقطة';
-
-  const rc = document.getElementById('resCards');
-  rc.innerHTML = '';
-  (w.cards||[]).forEach((c,i) => {
-    const el = createCard(VAL_MAP[c.val]||c.val, c.suit, {size:'sm',selectable:false,dealDelay:i*.1});
-    rc.appendChild(el);
+  const rows = (msg.allHands || []).map(p => {
+    const win = msg.winners.some(w2 => w2.id === p.id);
+    return {
+      name: p.id === myId ? 'أنت' : p.name, sub: p.hand, win,
+      value: win ? '+' + fmt(msg.share) : '', valueTone: win ? 'pos' : '', unit: 'chip',
+      cards: (p.cards || []).map(c => createCard(VAL_MAP[c.val] || c.val, c.suit, {size:'sm', selectable:false, dealDelay:0}))
+    };
   });
-
-  const allEl = document.getElementById('resAllHands');
-  if (allEl && msg.allHands) {
-    allEl.innerHTML = '';
-    msg.allHands.forEach(p => {
-      const win = msg.winners.some(w2 => w2.id===p.id);
-      const me2 = p.id===myId;
-      const row = document.createElement('div');
-      row.style.cssText = `display:flex;align-items:center;gap:8px;padding:7px 10px;
-        background:${win?'rgba(226,176,76,.08)':'rgba(255,255,255,.03)'};border-radius:10px;
-        border:1px solid ${win?'rgba(226,176,76,.25)':'rgba(226,176,76,.06)'}`;
-      row.innerHTML = `
-        <div style="font-size:.78rem;font-weight:700;flex:1;color:${win?'var(--gold2)':'#ccc'}">
-     ${me2?'أنت':esc(p.name)}${win?'':''}
-        </div>
-        <div style="font-size:.68rem;color:rgba(255,255,255,.4)">${esc(p.hand)}</div>`;
-      const cardsWrap = document.createElement('div');
-      cardsWrap.style.cssText = 'display:flex;gap:2px';
-      (p.cards||[]).forEach(c => {
-        const cardEl = createCard(VAL_MAP[c.val]||c.val, c.suit, {size:'sm', selectable:false, dealDelay:0});
-        cardsWrap.appendChild(cardEl);
-      });
-      row.appendChild(cardsWrap);
-      allEl.appendChild(row);
-    });
-  }
-  showOverlay('resOverlay');
-  setTimeout(() => hideOverlay('resOverlay'), 7800);
+  BeeFlow.result({
+    kicker: isMe ? 'فزت بالجولة' : 'فاز بالجولة',
+    title: isMe ? 'أنت' : w.name,
+    sub: w.hand + ' · الجائزة ' + fmt(msg.share),
+    tone: isMe ? 'win' : 'lose',
+    prop: isMe ? 'trophy' : 'cards',
+    rows,
+    primary: { label: 'تمام', fn: dismissResultAndContinue },
+    autoClose: 7800
+  });
 }
 
 function openMenu() {
@@ -1737,8 +1703,11 @@ function closeRules() {
   document.body.style.overflow = '';
 }
 
-function showOverlay(id) { document.getElementById(id).classList.add('show'); }
-function hideOverlay(id) { document.getElementById(id).classList.remove('show'); }
+function showOverlay(id) { const e = document.getElementById(id); if (e) e.classList.add('show'); }
+function hideOverlay(id) {
+  if (id === 'resOverlay' || id === 'goOverlay') { BeeFlow.hide(); return; }  // شاشات النتيجة صارت من BeeFlow
+  const e = document.getElementById(id); if (e) e.classList.remove('show');
+}
 let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');

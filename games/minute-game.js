@@ -89,7 +89,7 @@ function applyG(g){const pt=turn,oc=C?(C[pt]|0):0,os=S?(S.a+S.b):0;
  turn=g.turn=='b'?'b':'a';idx=+g.idx||0;S=g.S||S;C=g.C||C;cons='';pending=0;G=g;
  if(g.seq>1){if((C[pt]|0)>oc){Snd.ok();if(turn==me)setTimeout(Snd.turn,260)}else if(S.a+S.b<os)Snd.skip();if(g.f)flash(String(g.f).slice(0,40),String(g.f)[0]=='✓')}
  draw()}
-function begin(d){const nn=d.names||{},av=d.avs||{};names={a:String(nn.a||'').slice(0,16)||'لاعب ١',b:String(nn.b||'').slice(0,16)||'لاعب ٢'};avs={a:String(av.a||'😊').slice(0,300),b:String(av.b||'😊').slice(0,300)};deck=(Array.isArray(d.deck)?d.deck:[]).filter(x=>x&&/^https:\/\//.test(x.u)&&Array.isArray(x.a)&&x.a.length).map(x=>({u:x.u,a:x.a.slice(0,40).map(String),d:String(x.d||'').slice(0,40)}));if(!deck.length)return;turn=d.turn=='b'?'b':'a';idx=0;T={a:TIME,b:TIME};S={a:SKIPS,b:SKIPS};C={a:0,b:0};cons='';pending=0;fin=0;heard='';matched=0;startPhase=1;cdn=0;if(local)pauseUntil=performance.now()+CDMS;playing=1;last=performance.now();show('g');mkPanel('p1',avs[O()],names[O()]);mkPanel('p2',avs[M()],names[M()]);draw();if(!want)startRec()}
+function begin(d){BeeFlow.hide();const nn=d.names||{},av=d.avs||{};names={a:String(nn.a||'').slice(0,16)||'لاعب ١',b:String(nn.b||'').slice(0,16)||'لاعب ٢'};avs={a:String(av.a||'😊').slice(0,300),b:String(av.b||'😊').slice(0,300)};deck=(Array.isArray(d.deck)?d.deck:[]).filter(x=>x&&/^https:\/\//.test(x.u)&&Array.isArray(x.a)&&x.a.length).map(x=>({u:x.u,a:x.a.slice(0,40).map(String),d:String(x.d||'').slice(0,40)}));if(!deck.length)return;turn=d.turn=='b'?'b':'a';idx=0;T={a:TIME,b:TIME};S={a:SKIPS,b:SKIPS};C={a:0,b:0};cons='';pending=0;fin=0;heard='';matched=0;startPhase=1;cdn=0;if(local)pauseUntil=performance.now()+CDMS;playing=1;last=performance.now();show('g');mkPanel('p1',avs[O()],names[O()]);mkPanel('p2',avs[M()],names[M()]);draw();if(!want)startRec()}
 async function go(){
  note('جاري تجهيز الأسئلة والصور…');let dk;
  try{dk=await makeDeck()}catch(e){note('تعذّر تحميل الأسئلة. تأكد من الإنترنت.');return}
@@ -98,7 +98,9 @@ async function go(){
  if(local)return begin({deck:dk,turn:first,names,avs});
  await rr().update({deck:dk,g:{turn:first,idx:0,T:{a:TIME,b:TIME},S:{a:SKIPS,b:SKIPS},C:{a:0,b:0},ts:now()+CDMS,seq:1,f:''},end:null,status:'playing'});
 }
-function end(l,reason){if(!playing)return;playing=0;clearTimeout(bt);const w=l=='a'?'b':'a';$('rt').textContent=reason=='left'?'الخصم خرج، فزت':bot?(w=='a'?'فزت':'البوت فاز'):local?names[w]+' يفوز':(w==me?'فزت':'انتهى وقتك');$('rs').textContent=names.a+': '+C.a+' صحيحة  |  '+names.b+': '+C.b+' صحيحة';$('ra').hidden=!(local||me=='a')||oppLeft;(reason=='left'||(bot?w=='a':local?true:w==me))?Snd.win():Snd.lose();show('r')}
+function end(l,reason){if(!playing)return;playing=0;clearTimeout(bt);const w=l=='a'?'b':'a';$('rt').textContent=reason=='left'?'الخصم خرج، فزت':bot?(w=='a'?'فزت':'البوت فاز'):local?names[w]+' يفوز':(w==me?'فزت':'انتهى وقتك');$('rs').textContent=names.a+': '+C.a+' صحيحة  |  '+names.b+': '+C.b+' صحيحة';$('ra').hidden=!(local||me=='a')||oppLeft;lastRes={w,reason};(reason=='left'||(bot?w=='a':local?true:w==me))?Snd.win():Snd.lose();resSheet()}
+let lastRes=null;
+function resSheet(){const L=lastRes;if(!L)return;const w=L.w,won=L.reason=='left'||(bot?w=='a':local?true:w==me),l=w=='a'?'b':'a';const row=x=>({name:names[x],avatar:avs[x],sub:C[x]+' صحيحة',win:x==w,tag:x==w?'الفائز':''});const again=!$('ra').hidden;BeeFlow.result({kicker:'انتهت المباراة',title:$('rt').textContent,tone:won?'win':'lose',rows:[row(w),row(l)],primary:again?{label:'جولة جديدة',fn:()=>$('ra').click()}:{label:'الرئيسية',fn:doLeave},secondary:again?{label:'الرئيسية',fn:doLeave}:null})}
 function finish(l,reason){if(fin)return;fin=1;const r=rr();r.child('status').transaction(s=>s==='playing'?'over':undefined).then(x=>{if(x.committed)r.child('end').set({l,reason})})}
 // ===== المكالمة الصوتية (WebRTC) — Firebase بس يمرر الإشارات =====
 function vstat(m,err){const e=$('vs');if(!e)return;e.textContent=m||'';e.style.color=err?'var(--bad)':''}
@@ -296,7 +298,7 @@ function watchRoom(){
  on(r.child('status'),'value',s=>{if(s.val()==='playing'&&!playing)startFromRoom()});
  on(r.child('g'),'value',s=>{const g=s.val();if(!g)return;G=g;if(playing)applyG(g)});
  on(r.child('end'),'value',s=>{const e=s.val();if(e&&playing)end(e.l=='b'?'b':'a',e.reason)});
- on(r.child('left/'+o),'value',s=>{if(s.val()!==true)return;oppLeft=1;if(playing)finish(o,'left');else if(!$('r').hidden)$('ra').hidden=1;else note('الخصم خرج من الغرفة')});
+ on(r.child('left/'+o),'value',s=>{if(s.val()!==true)return;oppLeft=1;if(playing)finish(o,'left');else if(BeeFlow.isOpen()){$('ra').hidden=1;resSheet()}else note('الخصم خرج من الغرفة')});
  on(r.child('sig/'+(me=='a'?'answer':'offer')),'value',s=>{if(s.exists())onSig({d:s.val()})});
  on(r.child('sig/i'+o),'child_added',s=>onSig({c:s.val()}));
 }

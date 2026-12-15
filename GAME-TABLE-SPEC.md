@@ -57,3 +57,13 @@
 - طنج (2): على المحرّك (مقعد الخصم على الحافة، القواعد والمنازل فوق الطاولة، كوماتي والأزرار في الدوك، المقاسات تُحسب في `tjFit()`).
 - تحدّي الدقيقة (2): الطاولة والدوك من المحرّك، ومنطق اللعبة (`minute-game.js`) لم يتغيّر إلا نصوصًا.
 - `silent-showdown` و`warzone`: موجودتان في `games/` وغير مرتبطتين بالتطبيق.
+
+## شاشة النتيجة المشتركة (BeeFlow) — v1.4
+كل لعبة تعرض نهاية الجولة/المباراة عبر `BeeFlow.result()` فقط (ممنوع بناء شاشة نتيجة خاصة باللعبة).
+
+- الملفات: `css/game-flow.css` و `js/game-flow.js` — تُضاف في `<head>` بعد `game-table.css`.
+- الاستدعاء: `BeeFlow.result({ kicker, title, sub, tone:'win'|'lose'|'draw', prop, rows, primary, secondary, autoClose })` و`BeeFlow.hide()` و`BeeFlow.isOpen()`.
+- الصفوف: `{ pos, name, sub, avatar, value, valueTone:'pos'|'neg', unit:'chip'|'coin', tag, win, cards:[عناصر] }`.
+- `unit:'chip'` = رقاقات اللعبة (سداسي ذهبي)، `unit:'coin'` = كوينز الحساب (صورة العملة). لا تخلط بينهما.
+- الأزرار: `primary` (ذهبي، الإجراء الموصى به) و`secondary` (رمادي). تُثبَّت أسفل الورقة ولا تختفي مع التمرير.
+- لا إيموجي ولا بيانات وهمية: الصفوف من بيانات اللعبة الفعلية فقط.
