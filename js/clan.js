@@ -403,34 +403,25 @@ function showClanSettings() {
   });
 }
 
-// صورة النادي — نفس نمط رفع صورة البروفايل (ضغط + رفع لـ Storage)، مالك فقط + مستوى 2+
+// صورة النادي — تُضغط محليًا (128×128) وتُخزَّن داخل قاعدة البيانات، مالك فقط + مستوى 2+
 function handleClanPhotoUpload(input) {
   const file = input.files[0];
   if (!file || !file.type.startsWith('image/')) { Toast.show('يرجى اختيار صورة', 'error'); return; }
   const status = document.getElementById('clan-photo-status');
-  if (status) status.textContent = '⏳ جاري الرفع...';
+  if (status) status.textContent = '⏳ جاري المعالجة...';
 
   const reader = new FileReader();
   reader.onload = e => {
     const img = new Image();
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 240; canvas.height = 240;
-      const ctx = canvas.getContext('2d');
-      const size = Math.min(img.width, img.height);
-      ctx.drawImage(img, (img.width-size)/2, (img.height-size)/2, size, size, 0, 0, 240, 240);
-      canvas.toBlob(blob => {
-        firebase.storage().ref('clubs/' + currentClanId + '.jpg').put(blob, { contentType: 'image/jpeg' })
-          .then(s => s.ref.getDownloadURL())
-          .then(url => {
-            db.ref('clans/' + currentClanId + '/photoURL').set(url, () => {
-              if (status) status.textContent = ' تم';
-              Toast.show('تم تحديث صورة النادي', 'success');
-              renderClan();
-            });
-          })
-          .catch(() => { if (status) status.textContent = ' فشل الرفع'; });
-      }, 'image/jpeg', 0.8);
+      const url = compressSquareImage(img, 128);
+      if (url.length > 20000) { if (status) status.textContent = ' الصورة معقّدة، جرّب غيرها'; return; }
+      db.ref('clans/' + currentClanId + '/photoURL').set(url, err => {
+        if (err) { if (status) status.textContent = ' فشل الحفظ'; return; }
+        if (status) status.textContent = ' تم';
+        Toast.show('تم تحديث صورة النادي', 'success');
+        renderClan();
+      });
     };
     img.src = e.target.result;
   };

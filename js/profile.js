@@ -277,10 +277,23 @@ function saveProfile() {
 
 
 // ============================================================
-//  رفع الصورة الشخصية — ضغط ورفع لـ Firebase Storage
+//  رفع الصورة الشخصية — ضغط محلي وتخزينها كنص صغير داخل قاعدة البيانات
+//  (Firebase Storage يحتاج خطة مدفوعة، فالصورة تُصغَّر إلى 128×128 ≈ 5KB)
 // ============================================================
 
-let pendingPhotoURL = null; // رابط الصورة من Storage بعد ما يخلص الرفع — يُحفظ بقاعدة البيانات عند الضغط على "حفظ"
+let pendingPhotoURL = null; // الصورة المضغوطة (data URL) — تُحفظ بقاعدة البيانات عند الضغط على "حفظ"
+
+// يصغّر الصورة لمربع ويضغطها بحيث لا يتجاوز النص الناتج ~20KB
+function compressSquareImage(img, side) {
+  const canvas = document.createElement('canvas');
+  canvas.width = side; canvas.height = side;
+  const ctx = canvas.getContext('2d');
+  const size = Math.min(img.width, img.height);
+  ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, side, side);
+  let q = 0.78, url = canvas.toDataURL('image/jpeg', q);
+  while (url.length > 20000 && q > 0.3) { q -= 0.1; url = canvas.toDataURL('image/jpeg', q); }
+  return url;
+}
 
 function handlePhotoUpload(input) {
   const file = input.files[0];
@@ -298,39 +311,16 @@ function handlePhotoUpload(input) {
   reader.onload = e => {
     const img = new Image();
     img.onload = () => {
-      // ضغط الصورة عبر Canvas إلى 200×200 بكسل
-      const canvas  = document.createElement('canvas');
-      canvas.width  = 200;
-      canvas.height = 200;
-      const ctx = canvas.getContext('2d');
-
-      // اقتصاص مربع من المنتصف
-      const size = Math.min(img.width, img.height);
-      const sx   = (img.width  - size) / 2;
-      const sy   = (img.height - size) / 2;
-      ctx.drawImage(img, sx, sy, size, size, 0, 0, 200, 200);
-
-      // معاينة فورية محلية (قبل ما يخلص الرفع الفعلي)
-      updateAvatarPreviewEl(canvas.toDataURL('image/jpeg', 0.85));
-      if (status) status.textContent = '⏳ جاري الرفع...';
-
-      // تحويل الكانفاس لملف ورفعه لـ Firebase Storage
-      canvas.toBlob(blob => {
-        const fileRef = firebase.storage().ref('avatars/' + user.uid + '.jpg');
-        fileRef.put(blob, { contentType: 'image/jpeg' })
-          .then(snapshot => snapshot.ref.getDownloadURL())
-          .then(url => {
-            pendingPhotoURL = url;
-            updateAvatarPreviewEl(url); // نبدّل المعاينة لرابط الصورة الحقيقي من Storage
-            if (status) status.textContent = ' الصورة جاهزة — اضغط حفظ';
-          })
-          .catch(err => {
-            console.error(err);
-            if (status) status.textContent = ' فشل الرفع، حاول مرة ثانية';
-            Toast.show('فشل رفع الصورة', 'error');
-          });
-      }, 'image/jpeg', 0.8);
+      const url = compressSquareImage(img, 128);
+      if (url.length > 20000) {
+        if (status) status.textContent = ' الصورة معقّدة، جرّب صورة ثانية';
+        Toast.show('تعذّر تصغير الصورة، جرّب صورة ثانية', 'error'); return;
+      }
+      pendingPhotoURL = url;
+      updateAvatarPreviewEl(url);
+      if (status) status.textContent = ' الصورة جاهزة — اضغط حفظ';
     };
+    img.onerror = () => { if (status) status.textContent = ' تعذّر قراءة الصورة'; };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
@@ -357,8 +347,6 @@ function removePhoto() {
   db.ref('users/' + user.uid + '/photoURL').remove(err => {
     if (!err) {
       pendingPhotoURL = null;
-      // نحذف الملف من Storage كمان للتنظيف (لو فشل الحذف ما يهم، الملف يصير orphan بس مالها أثر)
-      firebase.storage().ref('avatars/' + user.uid + '.jpg').delete().catch(()=>{});
       Toast.show('تم حذف الصورة', 'success');
       showEditProfile();
     }
