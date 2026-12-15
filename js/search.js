@@ -178,7 +178,6 @@ function renderSearchResults(results, q) {
             <div style="font-size:11px;color:#8B8B94;margin-top:2px">
                Lv.${p.level||1}
               ${p.clan ? ` ·  ${escapeHTML(p.clan)}` : ''}
-              ·  ${(p.coins||0).toLocaleString('ar')}
             </div>
           </div>
           <span style="color:#444;font-size:14px">←</span>

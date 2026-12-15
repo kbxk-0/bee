@@ -56,7 +56,7 @@ function viewProfile(uid) {
       </div>
 
       <div style="font-size:12px;line-height:2.2;color:#b09060;margin-bottom:12px">
-        <div> الكوينز: <strong style="color:#E2B04C">${(u.coins || 0).toLocaleString('ar')}</strong></div>
+        ${isMe ? `<div> الكوينز: <strong style="color:#E2B04C">${(u.coins || 0).toLocaleString('en-US')}</strong></div>` : ''}
         <div> الكلان: <span style="color:#4a9d5c">${u.clan || 'لا يوجد'}</span></div>
         <div> ${u.isVIP ? '<span style="color:#E2B04C">VIP </span>' : 'عادي'}</div>
       </div>

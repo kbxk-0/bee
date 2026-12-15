@@ -1,15 +1,15 @@
 // ============================================================
 //  js/leaderboard.js — bee platform
-//  المتصدرون: لوحة لكل لعبة (الأكثر فوزاً) + «الأغنى» (كوينز)
-//  بيانات حقيقية فقط: users/*/gameStats/<game>/wins و users/*/coins
+//  المتصدرون: لوحة لكل لعبة (الأكثر فوزاً)
+//  بيانات حقيقية فقط: users/*/gameStats/<game>/wins — أرصدة الكوينز خاصة ولا تُعرض لأحد
 //  تُفتح من صفحة «المنافسات» (زر المتصدرين)
 // ============================================================
-let _lbTab = null; // معرّف لعبة أو 'coins'
+let _lbTab = null; // معرّف لعبة
 
 function lbDefaultTab() {
   if (_lbTab) return _lbTab;
   const g = typeof cGameObj === 'function' ? cGameObj() : (GAMES_LIST[0] || {});
-  return g.id || 'coins';
+  return g.id || (GAMES_LIST[0] && GAMES_LIST[0].id) || '';
 }
 
 function renderLeaderboard() {
@@ -17,8 +17,7 @@ function renderLeaderboard() {
   if (!sec) return;
   const tab = _lbTab = lbDefaultTab();
   const chips = GAMES_LIST.map(g =>
-    '<button class="g-chip' + (g.id === tab ? ' on' : '') + '" onclick="switchLeaderboardTab(\'' + g.id + '\')">' + escapeHTML(g.name) + '</button>').join('') +
-    '<button class="g-chip' + (tab === 'coins' ? ' on' : '') + '" onclick="switchLeaderboardTab(\'coins\')">الأغنى</button>';
+    '<button class="g-chip' + (g.id === tab ? ' on' : '') + '" onclick="switchLeaderboardTab(\'' + g.id + '\')">' + escapeHTML(g.name) + '</button>').join('');
   sec.innerHTML =
     '<div class="g-wrap">' +
       '<div class="g-head"><span class="g-h1">المتصدرون</span>' +
@@ -27,22 +26,12 @@ function renderLeaderboard() {
       '<div class="g-scroll" id="lb-body"><div class="g-hint" style="padding:28px 0;text-align:center">جاري التحميل...</div></div>' +
     '</div>';
   const body = document.getElementById('lb-body');
-  if (tab === 'coins') loadCoinsLeaderboard(body);
-  else loadGameLeaderboard(body, tab);
+  loadGameLeaderboard(body, tab);
 }
 
 function switchLeaderboardTab(tab) { _lbTab = tab; renderLeaderboard(); }
 
 function lbStat(p, gid) { return (p.gameStats && p.gameStats[gid]) || {}; }
-
-function loadCoinsLeaderboard(body) {
-  db.ref('users').orderByChild('coins').limitToLast(30).once('value', snap => {
-    const players = [];
-    snap.forEach(c => { const u = c.val(); u.uid = c.key; if (!u.isAdmin) players.push(u); });
-    players.reverse();
-    renderLeaderboardRows(body, players, p => '<img src="assets/props3d/coin.webp" alt="">' + (p.coins || 0).toLocaleString('en-US'));
-  });
-}
 
 function loadGameLeaderboard(body, gid) {
   db.ref('users').orderByChild('gameStats/' + gid + '/wins').limitToLast(30).once('value', snap => {

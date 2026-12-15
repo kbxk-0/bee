@@ -79,14 +79,41 @@ function storeOpen(k) {
 // ══ دالات عمليات الشراء والربط بالفايربيس ══
 // ملاحظة: وحّدت شكل بيانات inventory هنا ليطابق الشكل اللي تتوقعه صفحة الحقيبة
 // (inventory.js) — كانت قبل تُخزَّن بشكل مختلف تماماً فما تظهر صحيح بالحقيبة.
+// يخصم السعر من الرصيد بمعاملة ذرّية على حقل الرصيد فقط، ثم يعيد النتيجة: ok | poor | error
+function _spendCoins(uid, price, cb) {
+  let paid = false;
+  db.ref('users/' + uid + '/coins').transaction(c => {
+    paid = false;
+    // أول تشغيل قد يأتي بدون نسخة محلية (null) — نرجّع تخمين، فيعيد Firebase التشغيل بالقيمة الحقيقية
+    if (typeof c !== 'number') return 0;
+    if (c < price) return;           // رصيد غير كافٍ: إلغاء
+    paid = true;
+    return c - price;
+  }, (err, committed) => {
+    if (err) return cb('error', err);
+    cb(committed && paid ? 'ok' : 'poor');
+  }, false);
+}
+
+function _refundCoins(uid, price) {
+  db.ref('users/' + uid + '/coins').transaction(c => (typeof c === 'number' ? c : 0) + price);
+}
+
+function _purchaseError(err) {
+  console.error('purchase failed', err);
+  const code = err && (err.code || err.message) || '';
+  if (/permission/i.test(code)) return 'فشل الشراء: القواعد رفضت العملية. أبلغ المطوّر';
+  if (/network|disconnect|unavailable/i.test(code)) return 'فشل الشراء: تحقق من الاتصال بالإنترنت';
+  return 'فشل الشراء' + (code ? ' (' + code + ')' : '') + '. حاول مرة أخرى';
+}
+
 function buyStoreItem(category, itemName, price, meta) {
   if (typeof auth === 'undefined' || !auth.currentUser) {
-    Toast.show("يجب تسجيل الدخول أولاً لإتمام الشراء! 🔐", 'error');
+    Toast.show('سجّل دخولك أولاً لإتمام الشراء', 'error');
     return;
   }
-
   if (typeof currentCoins !== 'undefined' && currentCoins < price) {
-    Toast.show("رصيدك من الكوينز غير كافٍ! 🪙", 'error');
+    Toast.show('رصيدك من الكوينز غير كافٍ', 'error');
     return;
   }
 
@@ -102,29 +129,28 @@ function buyStoreItem(category, itemName, price, meta) {
   const now       = Date.now();
   const expires   = now + days * 24 * 60 * 60 * 1000;
 
-  // سحب آمن ورسمي للعملات داخل الفايربيس عبر Transaction
-  db.ref(`users/${uid}`).transaction(userData => {
-    if (userData) {
-      if ((userData.coins || 0) >= price) {
-        userData.coins -= price;
-        if (!userData.inventory) userData.inventory = {};
+  const entry = { type: itemType, name: itemName, acquired: now, expires };
+  if (category === 'frames')  entry.gradient = meta;
+  if (category === 'effects') entry.icon     = meta;
 
-        const entry = { type: itemType, name: itemName, acquired: now, expires };
-        if (category === 'frames')  entry.gradient = meta;
-        if (category === 'effects') entry.icon     = meta;
-        userData.inventory[key] = entry;
+  const grant = {};
+  grant['users/' + uid + '/inventory/' + key] = entry;
+  if (category === 'titles') {
+    grant['users/' + uid + '/title']      = itemName;
+    grant['users/' + uid + '/titleColor'] = meta;
+  }
 
-        if (category === 'titles') {
-          userData.title      = itemName;
-          userData.titleColor = meta;
-        }
-        return userData;
+  _spendCoins(uid, price, (res, err) => {
+    if (res === 'poor')  { Toast.show('رصيدك من الكوينز غير كافٍ', 'error'); return; }
+    if (res === 'error') { Toast.show(_purchaseError(err), 'error'); return; }
+
+    db.ref().update(grant, gErr => {
+      if (gErr) {
+        _refundCoins(uid, price); // ما انمنح المنتج: نرجّع الكوينز
+        Toast.show(_purchaseError(gErr), 'error');
+        return;
       }
-    }
-    return; // إلغاء العملية لو الرصيد بالسيرفر ناقص
-  }, (error, committed) => {
-    if (committed) {
-      Toast.show(`🎉 مبروك! تم شراء [ ${itemName} ] وتفعيله في حسابك.`, 'gold');
+      Toast.show('تم شراء [ ' + itemName + ' ] وتفعيله في حسابك', 'gold');
       Sounds.play('purchase'); Haptic.success();
       setTimeout(() => Sounds.play('coins'), 350);
 
@@ -135,35 +161,36 @@ function buyStoreItem(category, itemName, price, meta) {
       });
 
       if (typeof renderStore === 'function') renderStore();
-    } else {
-      Toast.show("❌ فشلت عملية الشراء، يرجى التحقق من استقرار الاتصال.", 'error');
-    }
+    });
   });
 }
 
 // دالة شراء الـ VIP الخاصة
 function buyVIP() {
-  const user = auth.currentUser; if(!user) return;
-  if(currentCoins < 50){Toast.show('رصيدك غير كافٍ! تحتاج 50 🪙', 'error');return;}
-  db.ref('users/'+user.uid).transaction(u=>{
-    if(u&&u.coins>=50){
-      u.coins-=50;
-      u.isVIP=true;
-      u.vipExpiry=Date.now()+30*24*60*60*1000;
-      if(!u.inventory)u.inventory={};
-      u.inventory['VIP_Gold']={type:'membership',acquired:Date.now(),expires:Date.now()+30*24*60*60*1000};
-    }
-    return u;
-  },(err,ok)=>{
-    if(ok){
-      if(typeof activateVIP==='function')activateVIP(user.uid);
-      else{if(typeof showToast==='function')showToast('⭐ تم تفعيل VIP!');}
-      db.ref('purchase_history/' + user.uid).push({
-        item: 'VIP ذهبي', category: 'memberships', price: 50,
+  const user = auth.currentUser; if (!user) return;
+  const price = 50, uid = user.uid;
+  if (typeof currentCoins !== 'undefined' && currentCoins < price) { Toast.show('رصيدك غير كافٍ، تحتاج ' + price, 'error'); return; }
+
+  const exp = Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const grant = {};
+  grant['users/' + uid + '/isVIP'] = true;
+  grant['users/' + uid + '/vipExpiry'] = exp;
+  grant['users/' + uid + '/inventory/VIP_Gold'] = { type: 'membership', acquired: Date.now(), expires: exp };
+
+  _spendCoins(uid, price, (res, err) => {
+    if (res === 'poor')  { Toast.show('رصيدك غير كافٍ، تحتاج ' + price, 'error'); return; }
+    if (res === 'error') { Toast.show(_purchaseError(err), 'error'); return; }
+    db.ref().update(grant, gErr => {
+      if (gErr) { _refundCoins(uid, price); Toast.show(_purchaseError(gErr), 'error'); return; }
+      if (typeof activateVIP === 'function') activateVIP(uid);
+      else if (typeof showToast === 'function') showToast('تم تفعيل VIP');
+      Sounds.play('purchase'); Haptic.success();
+      db.ref('purchase_history/' + uid).push({
+        item: 'VIP ذهبي', category: 'memberships', price,
         timestamp: firebase.database.ServerValue.TIMESTAMP
       });
-      if(typeof renderStore==='function')renderStore();
-    }
+      if (typeof renderStore === 'function') renderStore();
+    });
   });
 }
 window.renderStore = renderStore;
