@@ -3,116 +3,162 @@
 //  الملف الشخصي: عرض + تعديل + popup الإحصائيات
 // ============================================================
 
-// ===== عرض ملف أي لاعب =====
-function viewProfile(uid) {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
+// ===== عرض ملف أي لاعب (صفحة كاملة) =====
+const PF_ICONS = {
+  back:  '<path d="M9 6l6 6-6 6"/>',
+  ch:    '<path d="M15 6l-6 6 6 6"/>',
+  plus:  '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  cup:   '<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/>',
+  gift:  '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-3 0-5-4-2-5s2 5 2 5zm0 0c3 0 5-4 2-5s-2 5-2 5z"/>',
+  chat:  '<path d="M4 5h16v11H9l-5 4z"/>',
+  coin:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/>',
+  user:  '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  shirt: '<path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 01-8 0z"/>',
+  link:  '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  sliders: '<path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
+};
+function pfIcon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (PF_ICONS[n] || '') + '</svg>'; }
+
+let _profilePageUid = null;
+
+function closeProfilePage() {
+  document.getElementById('profile-page')?.remove();
+  _profilePageUid = null;
+}
+
+// يعيد رسم الصفحة المفتوحة (بعد حفظ الحالة أو تغيير الاسم/الصورة)
+function refreshProfilePage() {
+  if (_profilePageUid && document.getElementById('profile-page')) viewProfile(_profilePageUid, true);
+}
+
+// يفتح نافذة فرعية (إحصائيات، إنجازات، ...) فوق الصفحة، وزر «إغلاق» يرجعك لها
+function profileSub(fnName, arg) {
+  const fn = window[fnName]; if (typeof fn !== 'function') return;
   resetModalStack();
-  modal.style.display = 'flex';
-  content.innerHTML = '<div style="color:#8B8B94;text-align:center;padding:20px">جاري التحميل...</div>';
+  fn(arg);
+  resetModalStack();
+}
+
+function pfRow(icon, title, sub, onclick, opts) {
+  opts = opts || {};
+  const tap = onclick && !opts.disabled;
+  return '<div class="pf-row' + (tap ? ' pf-tap' : '') + (opts.disabled ? ' pf-off' : '') + (opts.danger ? ' pf-danger' : '') + '"' +
+    (tap ? ' onclick="' + onclick + '"' : '') + '>' +
+    '<div class="pf-ico">' + pfIcon(icon) + '</div>' +
+    '<div class="pf-g"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
+    (opts.value != null ? '<span class="pf-val">' + opts.value + '</span>' : (tap ? '<span class="pf-chev">' + pfIcon('ch') + '</span>' : '')) +
+    '</div>';
+}
+
+function viewProfile(uid, silent) {
+  if (!silent) {
+    document.getElementById('profile-page')?.remove();
+    const loading = document.createElement('div');
+    loading.id = 'profile-page'; loading.className = 'pf-page';
+    loading.innerHTML = '<div class="pf-wrap"><div class="pf-top"><button class="pf-back" aria-label="رجوع" onclick="closeProfilePage()">' + pfIcon('back') + '</button></div><div class="pf-load">جارٍ التحميل…</div></div>';
+    document.body.appendChild(loading);
+  }
+  _profilePageUid = uid;
 
   db.ref('users/' + uid).once('value', snap => {
+    const page = document.getElementById('profile-page');
+    if (!page || _profilePageUid !== uid) return;
     const u = snap.val();
-    if (!u) { content.innerHTML = 'المستخدم غير موجود'; return; }
-    const isMe = auth.currentUser && auth.currentUser.uid === uid;
+    if (!u) {
+      page.innerHTML = '<div class="pf-wrap"><div class="pf-top"><button class="pf-back" aria-label="رجوع" onclick="closeProfilePage()">' + pfIcon('back') + '</button></div><div class="pf-load">اللاعب غير موجود</div></div>';
+      return;
+    }
+    const me = auth.currentUser;
+    const isMe = !!me && me.uid === uid;
+    const name = u.username || 'لاعب';
+    const qName = escapeHTML(name).replace(/'/g, '&#39;');
+    const lvl = u.level || 1;
 
-    const bgStyles = {
-      'bg_gold':    'linear-gradient(135deg,#1c1500,#2d2200)',
-      'bg_purple':  'linear-gradient(135deg,#0d0a1c,#1a1030)',
-      'bg_green':   'linear-gradient(135deg,#0a1a0e,#0f2a14)',
-      'bg_red':     'linear-gradient(135deg,#1a0a0a,#2a1010)',
-      'bg_default': 'linear-gradient(135deg,#0e0b04,#1a1208)',
+    const covers = {
+      bg_gold:    'linear-gradient(135deg,#1c1500,#3a2c0c)',
+      bg_purple:  'linear-gradient(135deg,#0d0a1c,#2a1a4a)',
+      bg_green:   'linear-gradient(135deg,#0a1a0e,#16401f)',
+      bg_red:     'linear-gradient(135deg,#1a0a0a,#4a1a1a)',
+      bg_default: 'linear-gradient(135deg,#14100a,#2a1f0c)'
     };
-    const bg = bgStyles[u.profileBg] || bgStyles['bg_default'];
+    const cover = covers[u.profileBg] || covers.bg_default;
 
-    const avatarHtml = u.photoURL
-      ? `<img src="${u.photoURL}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid rgba(226,176,76,0.5)">`
-      : `<div style="width:68px;height:68px;border-radius:50%;background:${getAvatarColor(u.username||'?')};
-          display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;
-          color:white;border:2px solid rgba(226,176,76,0.5)">
-          ${(u.username || '?').charAt(0).toUpperCase()}
-        </div>`;
+    const color = u.avatarColor || getAvatarColor(name);
+    const inner = u.photoURL
+      ? '<img src="' + u.photoURL + '" alt="">'
+      : '<span style="background:' + color + '">' + escapeHTML(name.charAt(0).toUpperCase()) + '</span>';
 
-    const badges = [];
-    if ((u.level || 1) >= 5)  badges.push('🥉');
-    if ((u.level || 1) >= 10) badges.push('🥈');
-    if ((u.level || 1) >= 20) badges.push('🥇');
-    if ((u.level || 1) >= 50) badges.push('💎');
-    if (u.isVIP)   badges.push('⭐');
-    if (u.isAdmin) badges.push('🛡️');
+    const medals = [5, 10, 20, 50].map((n, i) =>
+      '<div class="pf-med m' + i + (lvl >= n ? ' on' : '') + '" title="المستوى ' + n + '">' + n + '</div>').join('') +
+      (u.isVIP ? '<div class="pf-med vip on">VIP</div>' : '') +
+      (u.isAdmin ? '<div class="pf-med adm on">إدارة</div>' : '');
 
-    content.innerHTML = `
-      <div style="background:${bg};border-radius:14px;padding:16px;margin:-4px -4px 12px;overflow:hidden">
-        <div style="display:flex;align-items:center;gap:12px">
-          ${avatarHtml}
-          <div>
-            <div style="font-size:17px;font-weight:900;color:#F4F1EA">${escapeHTML(u.username || 'لاعب')}</div>
-            <div style="font-size:11px;color:#E2B04C;margin-top:3px">${badges.join(' ') || 'لاعب جديد'}</div>
-            <div style="font-size:10px;color:#8B8B94;margin-top:2px"> المستوى ${u.level || 1}</div>
-          </div>
-        </div>
-        ${u.bio ? `<div style="margin-top:10px;font-size:12px;color:#b09060;padding:8px;background:rgba(0,0,0,0.3);border-radius:8px">"${escapeHTML(u.bio)}"</div>` : ''}
-      </div>
+    const subline = [
+      u.title ? '<span style="color:' + escapeHTML(u.titleColor || '#E2B04C') + '">' + escapeHTML(u.title) + '</span>' : '',
+      u.clan ? escapeHTML(u.clan) : ''
+    ].filter(Boolean).join(' · ');
 
-      <div style="font-size:12px;line-height:2.2;color:#b09060;margin-bottom:12px">
-        ${isMe ? `<div> الكوينز: <strong style="color:#E2B04C">${(typeof currentCoins !== 'undefined' ? currentCoins : 0).toLocaleString('en-US')}</strong></div>` : ''}
-        <div> الكلان: <span style="color:#4a9d5c">${u.clan || 'لا يوجد'}</span></div>
-        <div> ${u.isVIP ? '<span style="color:#E2B04C">VIP </span>' : 'عادي'}</div>
-      </div>
+    let bioHtml = '';
+    if (isMe) {
+      bioHtml = '<div class="pf-bioedit"><input type="text" id="bio-input" value="' + escapeHTML(u.bio || '') + '" maxlength="60" placeholder="اكتب حالتك…">' +
+        '<button onclick="saveFullProfile()">حفظ</button></div>';
+    } else if (u.bio) {
+      bioHtml = '<div class="pf-bio">"' + escapeHTML(u.bio) + '"</div>';
+    }
 
-      ${isMe ? `
-        <div style="margin-bottom:10px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:5px"> حالتك</div>
-          <input type="text" id="bio-input" value="${escapeHTML(u.bio || '')}" maxlength="60"
-            placeholder="اكتب حالتك..." class="input-field" style="font-size:12px;margin-bottom:8px">
-          <button onclick="saveFullProfile()"
-            style="width:100%;padding:10px;background:#E2B04C;
-              color:#0B0B0D;border:none;border-radius:10px;font-weight:900;font-size:13px;
-              cursor:pointer;font-family:inherit">
-            حفظ التغييرات
-          </button>
-        </div>
-      ` : `
-        <button onclick="sendFriendRequest('${uid}','${escapeHTML(u.username || '')}',this)"
-          style="width:100%;padding:9px;background:rgba(226,176,76,0.12);color:#E2B04C;
-            border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:12px;
-            cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-          + إضافة صديق
-        </button>
-      `}
-      <button onclick="showPlayerStats('${uid}')"
-        style="width:100%;padding:9px;background:rgba(226,176,76,0.1);color:#E2B04C;
-          border:1px solid rgba(226,176,76,0.3);border-radius:8px;font-size:12px;
-          cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-         إحصائيات الألعاب
-      </button>
-      <button onclick="openReferral()"
-        style="width:100%;padding:9px;background:rgba(46,213,115,.1);color:#2ed573;
-          border:1px solid rgba(46,213,115,.25);border-radius:8px;font-size:12px;
-          cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-         نظام الإحالة
-      </button>
-      <button onclick="openLoadout()" 
-        style="width:100%;padding:9px;background:rgba(226,176,76,.1);color:#E2B04C;
-          border:1px solid rgba(226,176,76,.25);border-radius:8px;font-size:12px;
-          cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-         تجهيز الشخصية
-      </button>
-      <button onclick="showAchievements('${uid}')" 
-        style="width:100%;padding:9px;background:rgba(226,176,76,0.08);color:#E2B04C;
-          border:1px solid rgba(226,176,76,0.25);border-radius:8px;font-size:12px;
-          cursor:pointer;font-weight:900;font-family:inherit;margin-bottom:8px">
-         الإنجازات
-      </button>
+    let rows = '';
+    if (isMe) {
+      rows += pfRow('coin', 'رصيدك', '', null, { value: Number(typeof currentCoins !== 'undefined' ? currentCoins : 0).toLocaleString('en-US') });
+      rows += pfRow('user', 'تعديل الاسم والصورة', '', 'showEditProfile()');
+      rows += pfRow('shirt', 'تجهيز الشخصية', 'الألقاب والإطارات والمؤثرات', "profileSub('openLoadout')");
+      rows += pfRow('link', 'نظام الإحالة', '', "profileSub('openReferral')");
+    } else {
+      rows += '<div id="pf-friend-slot">' + pfRow('plus', 'إضافة صديق', '', "pfAddFriend('" + uid + "','" + qName + "')") + '</div>';
+      const pmOff = u.privacy && u.privacy.allowPM === false;
+      const giftOff = u.privacy && u.privacy.allowGifts === false;
+      rows += pfRow('chat', 'رسالة خاصة', pmOff ? 'اللاعب أغلق الرسائل الخاصة' : '', "startConversationWith('" + uid + "','" + qName + "');closeProfilePage()", { disabled: pmOff });
+      rows += pfRow('gift', 'إرسال هدية', giftOff ? 'اللاعب لا يستقبل هدايا' : '', "openGiftPicker('" + uid + "','" + qName + "')", { disabled: giftOff });
+    }
+    const statsOff = !isMe && u.privacy && u.privacy.showStats === false;
+    rows += pfRow('chart', 'إحصائيات الألعاب', statsOff ? 'اللاعب أخفى إحصائياته' : 'فوز، خسارة، آخر المباريات', "profileSub('showPlayerStats','" + uid + "')", { disabled: statsOff });
+    rows += pfRow('cup', 'الإنجازات', '', "profileSub('showAchievements','" + uid + "')");
+    if (isMe) rows += pfRow('sliders', 'الإعدادات', '', 'closeProfilePage();openSettings()');
+    if (isAdmin && !isMe) rows += pfRow('coin', 'منح كوينز', 'للأدمن فقط', "adminGiveCoinsToUser('" + uid + "','" + qName + "')", { danger: true });
 
-      ${isAdmin && !isMe ? `
-        <button onclick="adminGiveCoinsToUser('${uid}','${escapeHTML(u.username || '')}')"
-          style="width:100%;padding:9px;background:#c03030;color:white;border:none;
-            border-radius:8px;font-size:12px;cursor:pointer;font-weight:900;font-family:inherit">
-           منح كوينز
-        </button>` : ''}`;
+    page.innerHTML =
+      '<div class="pf-wrap">' +
+        '<div class="pf-cover" style="background:' + cover + '">' +
+          '<svg class="pf-pat" viewBox="0 0 390 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="pfhp" width="52" height="60" patternUnits="userSpaceOnUse"><path d="M26 2l22 13v26L26 54 4 41V15z" fill="none" stroke="#E2B04C" stroke-width="1.4"/></pattern></defs><rect width="390" height="170" fill="url(#pfhp)"/></svg>' +
+          '<div class="pf-top"><button class="pf-back" aria-label="رجوع" onclick="closeProfilePage()">' + pfIcon('back') + '</button></div>' +
+        '</div>' +
+        '<div class="pf-hero">' +
+          '<div class="pf-av' + (u.isVIP ? ' vip' : '') + '"><div class="pf-avi">' + inner + '</div></div>' +
+          '<h1 class="pf-name">' + escapeHTML(name) + '</h1>' +
+          (subline ? '<div class="pf-sub">' + subline + '</div>' : '') +
+          '<div class="pf-medals">' + medals + '</div>' +
+          '<div class="pf-lvl">المستوى ' + lvl + '</div>' +
+          bioHtml +
+        '</div>' +
+        '<div class="pf-grp">' + rows + '</div>' +
+      '</div>';
   });
+
+  // حالة الصداقة (للاعب آخر)
+  const me = auth.currentUser;
+  if (me && me.uid !== uid) {
+    db.ref('friends/' + me.uid + '/' + uid).once('value', fs => {
+      const slot = document.getElementById('pf-friend-slot');
+      if (slot && fs.val()) slot.innerHTML = pfRow('check', 'أصدقاء', '', null, { disabled: true });
+    });
+  }
+}
+
+function pfAddFriend(uid, name) {
+  sendFriendRequest(uid, name, null);
+  const slot = document.getElementById('pf-friend-slot');
+  if (slot) slot.innerHTML = pfRow('check', 'أصدقاء', '', null, { disabled: true });
 }
 
 // ===== حفظ البروفايل =====
@@ -122,8 +168,8 @@ function saveFullProfile() {
 
   db.ref('users/' + user.uid).update({ bio }, err => {
     if (!err) {
-      Toast.show(' تم حفظ التغييرات!', 'success'); Sounds.play('success'); Haptic.success();
-      document.getElementById('profile-modal').style.display = 'none';
+      Toast.show('تم حفظ الحالة', 'success'); Sounds.play('success'); Haptic.success();
+      refreshProfilePage();
     }
   });
 }
@@ -245,6 +291,7 @@ function saveProfile() {
     Toast.show(nameChanging ? ` تم تغيير اسمك! (- ${BeeWallet.fmt(price)} )` : ' تم حفظ التغييرات!', 'success');
     Sounds.play('success'); Haptic.success();
     document.getElementById('profile-modal').style.display = 'none';
+    if (typeof refreshProfilePage === 'function') refreshProfilePage();
     selectedAvatarColor = null;
     pendingPhotoURL  = null;
   })();
