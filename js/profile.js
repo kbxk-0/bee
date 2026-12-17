@@ -122,8 +122,8 @@ function viewProfile(uid, silent) {
       rows += pfRow('gift', 'إرسال هدية', giftOff ? 'اللاعب لا يستقبل هدايا' : '', "openGiftPicker('" + uid + "','" + qName + "')", { disabled: giftOff });
     }
     const statsOff = !isMe && u.privacy && u.privacy.showStats === false;
-    rows += pfRow('chart', 'إحصائيات الألعاب', statsOff ? 'اللاعب أخفى إحصائياته' : 'فوز، خسارة، آخر المباريات', "profileSub('showPlayerStats','" + uid + "')", { disabled: statsOff });
-    rows += pfRow('cup', 'الإنجازات', '', "profileSub('showAchievements','" + uid + "')");
+    rows += pfRow('chart', 'إحصائيات الألعاب', statsOff ? 'اللاعب أخفى إحصائياته' : 'فوز، خسارة، آخر المباريات', "showPlayerStats('" + uid + "')", { disabled: statsOff });
+    rows += pfRow('cup', 'الإنجازات', '', "showAchievements('" + uid + "')");
     if (isMe) rows += pfRow('sliders', 'الإعدادات', '', 'closeProfilePage();openSettings()');
     if (isAdmin && !isMe) rows += pfRow('coin', 'منح كوينز', 'للأدمن فقط', "adminGiveCoinsToUser('" + uid + "','" + qName + "')", { danger: true });
 
@@ -380,98 +380,40 @@ function removePhoto() {
 // ============================================================
 
 function showPlayerStats(uid) {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  saveModalSnapshot();
-  modal.style.display = 'flex';
-  content.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
-
-  const gameNames = {
-    million: '🃏 مليون'
-  };
+  const body = beeSheet.open('إحصائيات الألعاب', '<div class="sh-load">جارٍ التحميل…</div>', { tall: true });
+  const fmt = n => Number(n || 0).toLocaleString('en-US');
+  const gName = id => { const g = (typeof GAMES_LIST !== 'undefined') && GAMES_LIST.find(x => x.id === id); return g ? g.name : null; };
 
   db.ref('users/' + uid + '/gameStats').once('value', statsSnap => {
     db.ref('game_history/' + uid).orderByChild('timestamp').limitToLast(10).once('value', histSnap => {
-
-      const stats   = statsSnap.val() || {};
+      const stats = statsSnap.val() || {};
       const history = [];
-      histSnap.forEach(s => history.unshift(s.val()));
+      histSnap.forEach(s => { history.unshift(s.val()); });
 
-      // حساب الإجماليات
-      let totalWins = 0, totalLosses = 0, totalProfit = 0;
-      Object.values(stats).forEach(g => {
-        totalWins   += g.wins   || 0;
-        totalLosses += g.losses || 0;
-        totalProfit += g.totalWon || 0;
-      });
-      const totalGames = totalWins + totalLosses;
-      const winRate    = totalGames ? Math.round(totalWins / totalGames * 100) : 0;
+      let wins = 0, losses = 0, won = 0;
+      Object.values(stats).forEach(g => { wins += g.wins || 0; losses += g.losses || 0; won += g.totalWon || 0; });
+      const games = wins + losses;
+      const rate = games ? Math.round(wins / games * 100) : 0;
 
-      content.innerHTML = `
-        <div style="text-align:right">
-          <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px"> إحصائيات الألعاب</h3>
+      const perGame = Object.entries(stats).filter(([id]) => gName(id)).map(([id, g]) => {
+        const n = (g.wins || 0) + (g.losses || 0);
+        const r = n ? Math.round((g.wins || 0) / n * 100) : 0;
+        return '<div class="sh-card"><div class="sh-line"><b>' + gName(id) + '</b><span>' + fmt(n) + ' مباراة</span></div>' +
+          '<div class="sh-bar"><i style="width:' + r + '%"></i></div>' +
+          '<div class="sh-line sm"><span>' + fmt(g.wins) + ' فوز</span><span>' + r + '%</span><span>' + fmt(g.losses) + ' خسارة</span></div></div>';
+      }).join('');
 
-          <!-- ملخص عام -->
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-            <div style="background:rgba(46,213,115,0.1);border:1px solid rgba(46,213,115,0.3);
-              border-radius:12px;padding:12px;text-align:center">
-              <div style="font-size:22px;font-weight:900;color:#2ed573">${totalWins}</div>
-              <div style="font-size:10px;color:#8B8B94">فوز</div>
-            </div>
-            <div style="background:rgba(255,71,87,0.1);border:1px solid rgba(255,71,87,0.3);
-              border-radius:12px;padding:12px;text-align:center">
-              <div style="font-size:22px;font-weight:900;color:#ff4757">${totalLosses}</div>
-              <div style="font-size:10px;color:#8B8B94">خسارة</div>
-            </div>
-            <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
-              border-radius:12px;padding:12px;text-align:center">
-              <div style="font-size:22px;font-weight:900;color:#E2B04C">${winRate}%</div>
-              <div style="font-size:10px;color:#8B8B94">نسبة الفوز</div>
-            </div>
-            <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
-              border-radius:12px;padding:12px;text-align:center">
-              <div style="font-size:22px;font-weight:900;color:#E2B04C">${totalProfit.toLocaleString('ar')}</div>
-              <div style="font-size:10px;color:#8B8B94"> ربح كلي</div>
-            </div>
-          </div>
+      const recent = history.filter(h => gName(h.game)).map(h =>
+        '<div class="sh-rec"><span>' + gName(h.game) + '</span><b class="' + (h.isWin ? 'win' : 'loss') + '">' +
+        (h.isWin ? 'فوز' : 'خسارة') + (h.profit ? ' · <span dir="ltr">' + (h.profit > 0 ? '+' : '') + fmt(h.profit) + '</span>' : '') + '</b></div>').join('');
 
-          <!-- إحصائيات كل لعبة -->
-          ${Object.entries(stats).map(([id, g]) => {
-            const games  = (g.wins || 0) + (g.losses || 0);
-            const rate   = games ? Math.round((g.wins || 0) / games * 100) : 0;
-            const barW   = rate;
-            return `
-              <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
-                border-radius:12px;padding:12px;margin-bottom:8px">
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-                  <span style="font-size:13px;font-weight:700">${gameNames[id] || id}</span>
-                  <span style="font-size:11px;color:#8B8B94">${games} مباراة</span>
-                </div>
-                <div style="background:rgba(255,255,255,0.06);border-radius:6px;height:6px;overflow:hidden;margin-bottom:4px">
-                  <div style="height:100%;width:${barW}%;background:linear-gradient(90deg,#2ed573,#E2B04C);border-radius:6px"></div>
-                </div>
-                <div style="display:flex;justify-content:space-between;font-size:10px;color:#8B8B94">
-                  <span style="color:#2ed573">${g.wins || 0} فوز</span>
-                  <span style="color:#E2B04C">${rate}% نسبة الفوز</span>
-                  <span style="color:#ff4757">${g.losses || 0} خسارة</span>
-                </div>
-              </div>`;
-          }).join('') || '<div style="text-align:center;color:#8B8B94;padding:16px;font-size:12px">لا توجد إحصائيات بعد</div>'}
-
-          <!-- آخر المباريات -->
-          ${history.length ? `
-            <div style="font-size:12px;color:#8B8B94;margin:12px 0 8px">⏱️ آخر المباريات</div>
-            ${history.map(h => `
-              <div style="display:flex;justify-content:space-between;align-items:center;
-                padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px">
-                <span>${gameNames[h.game] || h.game}</span>
-                <span style="color:${h.isWin ? '#2ed573' : '#ff4757'};font-weight:700">
-                  ${h.isWin ? '+' : ''}${h.profit} 
-                </span>
-              </div>`).join('')}
-          ` : ''}
-        </div>`;
+      if (!games && !perGame) {
+        body.innerHTML = '<div class="bs-empty">لا توجد مباريات بعد.</div>'; return;
+      }
+      body.innerHTML =
+        '<div class="sh-big"><div><b>' + fmt(wins) + '</b><small>فوز</small></div><div><b>' + rate + '%</b><small>نسبة الفوز</small></div><div><b>' + fmt(won) + '</b><small>ربح كلي</small></div></div>' +
+        (perGame ? '<div class="sh-t">الألعاب</div>' + perGame : '') +
+        (recent ? '<div class="sh-t">آخر المباريات</div><div class="sh-grp">' + recent + '</div>' : '');
     });
   });
 }

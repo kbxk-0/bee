@@ -234,8 +234,8 @@ button,input,textarea,select{font-family:inherit}
 .g-empty small{display:block;margin-top:4px;font:500 13px/1.4 'Tajawal',sans-serif;color:var(--slate)}
 
 /* النافذة السفلية */
-.bs-scrim{position:fixed;inset:0;z-index:8200;background:rgba(0,0,0,.58);opacity:0;pointer-events:none;transition:opacity 220ms var(--ease-out)}
-.bs-sheet{position:fixed;inset-inline:0;bottom:0;z-index:8201;max-height:84%;display:flex;flex-direction:column;direction:rtl;color:var(--bone);
+.bs-scrim{position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.58);opacity:0;pointer-events:none;transition:opacity 220ms var(--ease-out)}
+.bs-sheet{position:fixed;inset-inline:0;bottom:0;z-index:9301;max-height:84%;display:flex;flex-direction:column;direction:rtl;color:var(--bone);
   background:var(--surface-1);border-radius:16px 16px 0 0;border-top:1px solid var(--line-strong);box-shadow:0 16px 40px rgba(0,0,0,.6);
   transform:translateY(100%);visibility:hidden;transition:transform 320ms var(--ease-out),visibility 0s 320ms;
   padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
@@ -535,3 +535,35 @@ body.bs-on .bs-sheet{transform:none;visibility:visible;transition-delay:0s}
 .pf-val{font:700 16px/1 'Tajawal',sans-serif;color:var(--bee-hi)}
 .pf-danger .pf-ico{color:var(--danger);background:rgba(255,77,61,.1)}
 .pf-danger .pf-g b{color:var(--danger)}
+
+/* ===== محتوى النوافذ السفلية: إحصائيات وإنجازات (sh-, ac-) ===== */
+.sh-load{text-align:center;color:var(--slate);padding:40px 0;font-size:14px}
+.sh-t{font:500 12.5px/1 'Tajawal',sans-serif;color:var(--slate);margin:18px 4px 8px}
+.sh-big{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border:1px solid var(--line);border-radius:18px;margin-top:4px}
+.sh-big>div{padding:14px 6px;text-align:center;border-inline-end:1px solid var(--line)}.sh-big>div:last-child{border:0}
+.sh-big b{display:block;font:700 22px/1.2 'Tajawal',sans-serif;color:var(--bee-hi)}
+.sh-big small{font:400 11.5px/1.4 'Tajawal',sans-serif;color:var(--slate)}
+.sh-card{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.sh-line{display:flex;justify-content:space-between;align-items:baseline}
+.sh-line b{font:500 14.5px/1.3 'Tajawal',sans-serif}
+.sh-line span{font:400 12px/1.3 'Tajawal',sans-serif;color:var(--slate)}
+.sh-line.sm{margin-top:6px}
+.sh-bar{height:6px;border-radius:3px;background:#26262c;overflow:hidden;margin-top:8px}
+.sh-bar i{display:block;height:100%;background:linear-gradient(270deg,var(--bee-lo),var(--bee-hi));border-radius:3px;margin-inline-start:0}
+.sh-grp{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sh-rec{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font:400 14px/1.3 'Tajawal',sans-serif}
+.sh-rec:last-child{border:0}
+.sh-rec .win{color:var(--bee-hi);font-weight:700}.sh-rec .loss{color:var(--slate);font-weight:500}
+.ac-sum{font:500 13px/1 'Tajawal',sans-serif;color:var(--slate);margin:2px 4px 6px}
+.ac-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.ac-m{text-align:center;opacity:.5}
+.ac-m.on{opacity:1}
+.ac-hx{width:46px;height:51px;margin:0 auto 6px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#26262c;color:var(--slate-dim)}
+.ac-m.on .ac-hx,.ac-sp.on .ac-hx{background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 70%,#fff),var(--tc));color:#17110A}
+.ac-hx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ac-m b{display:block;font:500 11.5px/1.3 'Tajawal',sans-serif}
+.ac-m small{display:block;font:400 10px/1.3 'Tajawal',sans-serif;color:var(--slate);margin-top:1px}
+.ac-sp{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);opacity:.5}
+.ac-sp:last-child{border:0}.ac-sp.on{opacity:1}
+.ac-sp .ac-hx{margin:0;width:40px;height:44px;flex:none}
+.ac-sp b{display:block;font:500 14px/1.3 'Tajawal',sans-serif}.ac-sp small{font:400 11.5px/1.3 'Tajawal',sans-serif;color:var(--slate)}

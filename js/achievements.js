@@ -73,7 +73,7 @@ const ACHIEVEMENT_CATEGORIES = [
 
 // شارات خاصة (مرة واحدة، بدون درجات) — زي شارات الانتماء/العضوية بجواكر
 const SPECIAL_ACHIEVEMENTS = [
-  { id: 'clan1', icon: '⚔️', name: 'منتمي', desc: 'انضم لكلان',         check: u => !!u.clan  },
+  { id: 'clan1', icon: '⚔️', name: 'منتمي', desc: 'انضم لنادي',         check: u => !!u.clan  },
   { id: 'vip',   icon: '⭐', name: 'VIP',   desc: 'احصل على عضوية VIP', check: u => !!u.isVIP },
 ];
 
@@ -160,76 +160,47 @@ function showAchievementPopup(achievement) {
 }
 
 // ===== عرض إنجازات لاعب — مجمّعة بفئات، كل فئة بدرجاتها الأربع الملوّنة =====
+const ACH_ICONS = {
+  level:   '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  coins:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6h4"/>',
+  wins:    '<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8"/>',
+  friends: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.7-3.5 3.3-5 7-5s6.3 1.5 7 5M16 5a3.5 3.5 0 010 7M18 15c2 .6 3.4 2 4 5"/>',
+  streak:  '<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+  chat:    '<path d="M4 5h16v11H9l-5 4z"/>',
+  clan1:   '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  vip:     '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+  lock:    '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'
+};
+function achIcon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ACH_ICONS[k] || ACH_ICONS.level) + '</svg>'; }
+
 function showAchievements(uid) {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  saveModalSnapshot();
-  modal.style.display = 'flex';
-  content.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
+  const body = beeSheet.open('الإنجازات', '<div class="sh-load">جارٍ التحميل…</div>', { tall: true });
 
   db.ref('users/' + uid + '/achievements').once('value', snap => {
     const unlocked = snap.val() || {};
-    const count    = Object.keys(unlocked).length;
-    const total    = ACHIEVEMENTS.length;
+    const count = Object.keys(unlocked).length;
+    const total = ACHIEVEMENTS.length;
 
-    const groupsHTML = ACHIEVEMENT_CATEGORIES.map(cat => {
-      const badgesHTML = cat.tiers.map((tier, i) => {
-        const done  = !!unlocked[tier.id];
-        const style = TIER_STYLES[i];
-        return `
-          <div style="flex:1;text-align:center;opacity:${done ? '1' : '0.4'}">
-            <div style="width:46px;height:46px;margin:0 auto 4px;border-radius:50%;
-              display:flex;align-items:center;justify-content:center;font-size:21px;
-              background:${done ? `radial-gradient(circle,${style.color}33,transparent)` : 'rgba(255,255,255,0.04)'};
-              border:2px solid ${done ? style.color : 'rgba(255,255,255,0.1)'}">
-              ${done ? cat.baseIcon : '🔒'}
-            </div>
-            <div style="font-size:9px;color:${done ? style.color : '#8B8B94'};font-weight:700">${style.name}</div>
-          </div>`;
+    const groups = ACHIEVEMENT_CATEGORIES.map(cat => {
+      const done = cat.tiers.filter(t => unlocked[t.id]).length;
+      const medals = cat.tiers.map((tier, i) => {
+        const ok = !!unlocked[tier.id];
+        const st = TIER_STYLES[i];
+        return '<div class="ac-m' + (ok ? ' on' : '') + '" style="--tc:' + st.color + '" title="' + tier.desc + '">' +
+          '<div class="ac-hx">' + achIcon(ok ? cat.cat : 'lock') + '</div>' +
+          '<b>' + tier.name + '</b><small>' + tier.desc + '</small></div>';
       }).join('');
-      return `
-        <div style="margin-bottom:14px">
-          <div style="font-size:12px;font-weight:800;color:#F4F1EA;margin-bottom:8px">${cat.baseIcon} ${cat.name}</div>
-          <div style="display:flex;gap:6px;background:rgba(255,255,255,0.02);border-radius:12px;padding:10px">
-            ${badgesHTML}
-          </div>
-        </div>`;
+      return '<div class="sh-card"><div class="sh-line"><b>' + cat.name + '</b><span>' + done + ' من ' + cat.tiers.length + '</span></div><div class="ac-row">' + medals + '</div></div>';
     }).join('');
 
-    const specialHTML = `
-      <div style="font-size:12px;font-weight:800;color:#F4F1EA;margin-bottom:8px"> شارات خاصة</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-        ${SPECIAL_ACHIEVEMENTS.map(a => {
-          const done = !!unlocked[a.id];
-          return `
-            <div style="width:calc(50% - 4px);background:${done ? 'rgba(226,176,76,0.08)' : 'rgba(255,255,255,0.03)'};
-              border:1px solid ${done ? 'rgba(226,176,76,0.3)' : 'rgba(255,255,255,0.06)'};
-              border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;
-              opacity:${done ? '1' : '0.4'}">
-              <div style="font-size:24px">${done ? a.icon : '🔒'}</div>
-              <div style="min-width:0">
-                <div style="font-size:11px;font-weight:700;color:${done ? '#F4F1EA' : '#666'}">${a.name}</div>
-                <div style="font-size:9px;color:#8B8B94;margin-top:1px">${a.desc}</div>
-              </div>
-            </div>`;
-        }).join('')}
-      </div>`;
+    const special = '<div class="sh-t">شارات خاصة</div><div class="sh-grp">' + SPECIAL_ACHIEVEMENTS.map(a => {
+      const ok = !!unlocked[a.id];
+      return '<div class="ac-sp' + (ok ? ' on' : '') + '"><div class="ac-hx" style="--tc:#E2B04C">' + achIcon(ok ? a.id : 'lock') + '</div>' +
+        '<div><b>' + a.name + '</b><small>' + a.desc + '</small></div></div>';
+    }).join('') + '</div>';
 
-    content.innerHTML = `
-      <div style="text-align:right">
-        <h3 style="margin:0 0 6px;color:#E2B04C;font-size:15px"> الإنجازات</h3>
-        <div style="font-size:12px;color:#8B8B94;margin-bottom:14px">
-          ${count} / ${total} مكتملة
-          <div style="background:rgba(255,255,255,0.06);border-radius:10px;height:5px;
-            overflow:hidden;margin-top:6px">
-            <div style="height:100%;width:${Math.round(count/total*100)}%;
-              background:linear-gradient(90deg,#cd7f32,#c0c0c0,#ffd700,#e0115f);border-radius:10px"></div>
-          </div>
-        </div>
-
-        ${groupsHTML}
-        ${specialHTML}
-      </div>`;
+    body.innerHTML =
+      '<div class="ac-sum"><span>' + count + ' من ' + total + ' مكتملة</span><div class="sh-bar"><i style="width:' + Math.round(count / total * 100) + '%"></i></div></div>' +
+      groups + special;
   });
 }
