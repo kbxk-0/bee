@@ -165,9 +165,9 @@ function renderOnlineDot(isOnline) {
 //  (نفس الكاتالوج المستخدم بزر " هدية" بصفحة البروفايل الكاملة — chat.js)
 // ============================================================
 const GIFT_CATALOG = {
-  gift_honey: { emoji: '🍯', name: 'عسل ملكي',   cost: 20  },
-  gift_bee:   { emoji: '🐝', name: 'نحلة ذهبية', cost: 50  },
-  gift_crown: { emoji: '👑', name: 'تاج النخبة', cost: 200 },
+  gift_honey: { emoji: '🍯', name: 'عسل ملكي',   cost: 200 },
+  gift_bee:   { emoji: '🐝', name: 'نحلة ذهبية', cost: 500 },
+  gift_crown: { emoji: '👑', name: 'تاج النخبة', cost: 2000 },
 };
 
 function openGiftPicker(targetUid, targetName) {
@@ -210,38 +210,16 @@ function sendGift(targetUid, targetName, giftId) {
   const user = auth.currentUser; if (!user) return;
   if (currentCoins < gift.cost) { Toast.show('رصيدك غير كافٍ لهذي الهدية!', 'error'); Sounds.play('error'); return; }
 
-  // نحترم إعداد خصوصية المستلم "السماح بالهدايا"
-  db.ref('users/' + targetUid + '/privacy/allowGifts').once('value', snap => {
-    if (snap.val() === false) {
-      Toast.show(`${targetName} لا يستقبل هدايا حالياً`, 'error');
+  // الدفع وإرسال الهدية وسجلها يتمّون في السيرفر (يحترم إعداد «السماح بالهدايا» عند المستلم)
+  BeeWallet.call('gift', { toUid: targetUid, giftId }).then(r => {
+    if (!r.ok) {
+      Toast.show(r.error, 'error'); Sounds.play('error');
       document.getElementById('gift-picker-popup')?.remove();
-      if (typeof closePlayerMenu === 'function') closePlayerMenu();
       return;
     }
-
-    db.ref('users/' + user.uid).transaction(u => {
-      if (u && u.coins >= gift.cost) u.coins -= gift.cost;
-      return u;
-    }, (err, committed) => {
-      if (!committed) { Toast.show('فشل إرسال الهدية، حاول مرة أخرى', 'error'); return; }
-
-      // إشعار فوري (نفس النظام الجاهز بـauth.js — amount:0 لأنها هدية رمزية مو تحويل كوينز)
-      db.ref('transfers/' + targetUid).push({
-        from: currentUsername, fromUid: user.uid, amount: 0, type: 'gift',
-        giftEmoji: gift.emoji, giftName: gift.name,
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      });
-
-      // سجل دائم لهدايا المستلم (يبقى حتى بعد اختفاء الإشعار اللحظي)
-      db.ref('gift_history/' + targetUid).push({
-        from: currentUsername, giftEmoji: gift.emoji, giftName: gift.name,
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      });
-
-      Toast.show(` أرسلت ${gift.emoji} ${gift.name} إلى ${targetName}!`, 'gold');
-      Sounds.play('purchase'); Haptic.success();
-      document.getElementById('gift-picker-popup')?.remove();
-      if (typeof closePlayerMenu === 'function') closePlayerMenu();
-    });
+    Toast.show(` أرسلت ${gift.emoji} ${gift.name} إلى ${targetName}!`, 'gold');
+    Sounds.play('purchase'); Haptic.success();
+    document.getElementById('gift-picker-popup')?.remove();
+    if (typeof closePlayerMenu === 'function') closePlayerMenu();
   });
 }

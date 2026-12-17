@@ -275,12 +275,11 @@ function sendMessage(isAmplifier = false) {
   window._lastChatSend = _now;
 
   if (isAmplifier) {
-    if (currentCoins < 10000) { Toast.show('تحتاج 10,000  لاستخدام المكبر!', 'error'); return; }
-    db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) - 10000);
-    db.ref('global_chat').push({
-      uid: user.uid, sender: currentUsername, text,
-      type: 'marquee', isAdmin: false,
-      timestamp: firebase.database.ServerValue.TIMESTAMP
+    if (currentCoins < 2000) { Toast.show('تحتاج 2,000 كوينز لاستخدام المكبّر!', 'error'); return; }
+    // السيرفر يخصم ثم ينشر الرسالة (الجهاز لا يقدر ينشر رسالة مكبّر بنفسه)
+    BeeWallet.call('amplify', { text }).then(r => {
+      if (!r.ok) { Toast.show(r.error, 'error'); return; }
+      input.value = '';
     });
   } else {
     db.ref('global_chat').push({
@@ -291,7 +290,6 @@ function sendMessage(isAmplifier = false) {
     });
     db.ref('users/' + user.uid).transaction(u => {
       if (!u) return u;
-      u.coins = (u.coins || 0) + 1;
       u.xp    = (u.xp    || 0) + 10;
       if (u.xp >= u.level * 100) u.level = (u.level || 1) + 1;
       if (!u.quests) u.quests = {};

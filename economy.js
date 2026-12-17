@@ -10,6 +10,9 @@ const DB_URL = 'https://zero-reality-default-rtdb.firebaseio.com';
 const STAKES = [0, 100, 500, 2000, 10000];
 const RAKE = 0.10;
 
+// المحفظة: عقدة يكتبها السيرفر فقط (قواعد Firebase تمنع كتابة الأجهزة)
+const walletCoins = uid => 'wallets/' + uid + '/coins';
+
 function prizeOf(pot) { return Math.floor(pot * (1 - RAKE)); }
 
 function parseServiceAccount(raw) {
@@ -48,7 +51,7 @@ function createEconomy(opts) {
   }
 
   async function balance(uid) {
-    const s = await db.ref('users/' + uid + '/coins').once('value');
+    const s = await db.ref(walletCoins(uid)).once('value');
     const v = s.val();
     return typeof v === 'number' ? v : 0;
   }
@@ -56,7 +59,7 @@ function createEconomy(opts) {
   // خصم ذرّي. يرجع الرصيد الجديد، أو null لو الرصيد ما يكفي.
   async function charge(uid, amount) {
     let paid = false;
-    const res = await db.ref('users/' + uid + '/coins').transaction(cur => {
+    const res = await db.ref(walletCoins(uid)).transaction(cur => {
       paid = false;
       if (cur === null) return 0;                       // أول تشغيل بدون قيمة محلية: السيرفر يعيد بالقيمة الحقيقية
       if (typeof cur !== 'number' || cur < amount) return; // إلغاء
@@ -69,7 +72,7 @@ function createEconomy(opts) {
 
   // إضافة ذرّية (جائزة أو رد). يرجع الرصيد الجديد.
   async function credit(uid, amount) {
-    const res = await db.ref('users/' + uid + '/coins').transaction(cur => (typeof cur === 'number' ? cur : 0) + amount);
+    const res = await db.ref(walletCoins(uid)).transaction(cur => (typeof cur === 'number' ? cur : 0) + amount);
     return res.snapshot.val();
   }
 
@@ -106,7 +109,7 @@ function createEconomy(opts) {
     await db.ref('game_history/' + uid).push(row);
   }
 
-  return { get enabled() { return enabled; }, STAKES, RAKE, prizeOf, verify, balance, charge, credit, escrowSet, escrowClear, recover, log };
+  return { get enabled() { return enabled; }, get db() { return db; }, get admin() { return admin; }, STAKES, RAKE, prizeOf, verify, balance, charge, credit, escrowSet, escrowClear, recover, log };
 }
 
 module.exports = createEconomy;

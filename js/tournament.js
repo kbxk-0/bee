@@ -139,44 +139,17 @@ function buildTournamentCard(t) {
 function registerTournament(tournId, fee) {
   const user = auth.currentUser; if (!user) return;
   fee = parseInt(fee) || 0;
+  if (fee > 0 && currentCoins < fee) { Toast.show(`تحتاج ${fee}  للتسجيل!`, 'error'); return; }
 
-  if (fee > 0 && currentCoins < fee) {
-    Toast.show(`تحتاج ${fee}  للتسجيل!`, 'success'); return;
-  }
-
-  db.ref('tournaments/' + tournId + '/players/' + user.uid).once('value', snap => {
-    if (snap.exists()) { Toast.show('أنت مسجّل بالفعل!', 'info'); return; }
-
-    const doRegister = () => {
-      db.ref('tournaments/' + tournId + '/players/' + user.uid).set({
-        username: currentUsername, uid: user.uid,
-        registeredAt: firebase.database.ServerValue.TIMESTAMP
-      }, err => {
-        if (!err) {
-          Toast.show(' تم التسجيل في البطولة!', 'gold'); Sounds.play('success'); Haptic.success();
-          if (typeof sendNotification === 'function')
-            sendNotification(user.uid, 'system', ' تم التسجيل', `سجّلت في بطولة بنجاح!`);
-          loadTournaments(currentTab);
-
-          // فحص اكتمال العدد
-          db.ref('tournaments/' + tournId).once('value', snap => {
-            const t = snap.val();
-            if (t && t.players && Object.keys(t.players).length >= (t.maxPlayers || 8)) {
-              if (isAdmin) generateBracket(tournId);
-            }
-          });
-        }
-      });
-    };
-
-    if (fee > 0) {
-      db.ref('users/' + user.uid).transaction(u => {
-        if (!u || u.coins < fee) return u;
-        u.coins -= fee; return u;
-      }, (err, committed) => { if (committed) doRegister(); else Toast.show('فشل خصم الرسوم.', 'error'); });
-    } else {
-      doRegister();
-    }
+  // الرسوم والتسجيل يتمّان في السيرفر (يقرأ الرسوم من البطولة نفسها)
+  Toast.show('جارٍ التسجيل…', 'info');
+  BeeWallet.call('tourn_join', { tournId }).then(r => {
+    if (!r.ok) { Toast.show(r.code === 'poor' ? 'رصيدك لا يكفي لرسوم التسجيل' : r.error, 'error'); return; }
+    Toast.show(' تم التسجيل في البطولة!', 'gold'); Sounds.play('success'); Haptic.success();
+    if (typeof sendNotification === 'function')
+      sendNotification(user.uid, 'system', ' تم التسجيل', `سجّلت في بطولة بنجاح!`);
+    loadTournaments(currentTab);
+    if (r.full && isAdmin) generateBracket(tournId);   // اكتمل العدد
   });
 }
 
@@ -331,30 +304,24 @@ function declareWinner(tournId, matchId, p1Uid, p1Name, p2Uid, p2Name) {
         if (winners.length === 1) {
           // البطل محدد — توزيع الجوائز
           const champion = winners[0];
-          const prize1   = t.prize || 0;
-          const prize2   = Math.floor(prize1 * 0.5);
-          const prize3   = Math.floor(prize1 * 0.25);
-
-          // الجوائز
-          db.ref('users/' + champion.uid + '/coins').transaction(c => (c||0) + prize1);
-          if (typeof sendNotification === 'function')
-            sendNotification(champion.uid, 'system', ' بطل البطولة!', `فزت بـ ${prize1.toLocaleString()} !`);
-
-          // الثاني والثالث من الجولة الأخيرة
+          // الثاني من الجولة الأخيرة
           const losers = roundMatches.map(m => ({
             uid: m.winner === m.player1?.uid ? m.player2?.uid : m.player1?.uid,
             username: m.winner === m.player1?.uid ? m.player2?.username : m.player1?.username
           })).filter(l => l.uid);
 
-          if (losers[0]) {
-            db.ref('users/' + losers[0].uid + '/coins').transaction(c => (c||0) + prize2);
-            if (typeof sendNotification === 'function')
-              sendNotification(losers[0].uid, 'system', ' المركز الثاني', `حصلت على ${prize2.toLocaleString()} !`);
-          }
-
+          // الجوائز تُصرف من السيرفر (مرة واحدة، للإدارة فقط) بعد تثبيت النتيجة
           db.ref('tournaments/' + tournId).update({
             status: 'finished', champion: champion.username,
-            championUid: champion.uid
+            championUid: champion.uid, runnerUpUid: losers[0] ? losers[0].uid : null
+          }, () => {
+            BeeWallet.call('tourn_payout', { tournId }).then(r => {
+              if (!r.ok) { Toast.show('تعذّر صرف الجوائز: ' + r.error, 'error'); return; }
+              (r.paid || []).forEach((p, i) => {
+                if (typeof sendNotification === 'function')
+                  sendNotification(p.uid, 'system', i === 0 ? ' بطل البطولة!' : ' المركز الثاني', `حصلت على ${p.prize.toLocaleString()} !`);
+              });
+            });
           });
           Toast.show(` ${champion.username} بطل البطولة!`, 'gold'); Sounds.play('tournament'); Haptic.heavy();
 

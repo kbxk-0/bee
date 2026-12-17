@@ -59,7 +59,7 @@ function openPlayerProfile(targetUid, targetName) {
 
     // الكوينز مخفية — لصاحبها فقط
     const statsItems = isSelf
-      ? [['🪙',(u.coins||0).toLocaleString(),'الكوينز'],['🏆',u.wins||0,'الانتصارات'],['🎮',u.gamesPlayed||0,'الألعاب'],['📅',joinDate,'الانضمام']]
+      ? [['🪙',(typeof currentCoins === 'number' ? currentCoins : 0).toLocaleString(),'الكوينز'],['🏆',u.wins||0,'الانتصارات'],['🎮',u.gamesPlayed||0,'الألعاب'],['📅',joinDate,'الانضمام']]
       : [['🏆',u.wins||0,'الانتصارات'],['🎮',u.gamesPlayed||0,'الألعاب'],['📅',joinDate,'الانضمام']];
     const cols = isSelf ? '1fr 1fr 1fr 1fr' : '1fr 1fr 1fr';
 
@@ -188,7 +188,7 @@ function openGiftSubMenu(targetUid, targetName) {
     <div style="padding:20px">
       <h3 style="margin:0 0 4px;color:#ff9f43;font-size:15px;text-align:center"> متجر الهدايا</h3>
       <p style="font-size:11px;color:#444;margin:0 0 14px;text-align:center">اختر هدية لـ ‹${escapeHTML(targetName)}›</p>
-      ${[['gift_honey',' عسل ملكي','20'],['gift_bee',' نحلة ذهبية','50'],['gift_crown',' تاج النخبة','200']].map(([id,name,price]) => `
+      ${[['gift_honey',' عسل ملكي','200'],['gift_bee',' نحلة ذهبية','500'],['gift_crown',' تاج النخبة','2000']].map(([id,name,price]) => `
         <button onclick="triggerGiftDelivery('${targetUid}','${escapeHTML(targetName)}','${id}')"
           style="width:100%;padding:12px;background:#0e0e1c;color:#fff8e1;
             border:1px solid rgba(180,130,0,0.18);border-radius:10px;margin-bottom:8px;
@@ -225,13 +225,9 @@ function transferCoinsFromMenu(targetUid, targetName) {
   const tax = Math.floor(amount * 0.05);
   const net = amount - tax;
   if (!confirm(`سيُخصم ${amount} \nضريبة 5%: ${tax} \nيستلم ${targetName}: ${net} \n\nاستمرار؟`)) return;
-  db.ref('users/' + user.uid).transaction(u => {
-    if (u && u.coins >= amount) { u.coins -= amount; return u; } return u;
-  }, (err, committed) => {
-    if (committed) {
-      db.ref('transfers/' + targetUid).push({ amount: net, from: currentUsername, fromUid: user.uid, timestamp: Date.now() })
-        .then(() => { Toast.show(`تم تحويل  ${net} إلى ${targetName}!`, 'success'); closePlayerMenu(); });
-    } else { Toast.show('فشل التحويل.', 'error'); }
+  BeeWallet.call('transfer', { toUid: targetUid, amount }).then(r => {
+    if (!r.ok) { Toast.show(r.error, 'error'); return; }
+    Toast.show(`تم تحويل  ${r.net} إلى ${targetName}!`, 'success'); closePlayerMenu();
   });
 }
 

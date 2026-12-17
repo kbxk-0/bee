@@ -56,7 +56,7 @@ function viewProfile(uid) {
       </div>
 
       <div style="font-size:12px;line-height:2.2;color:#b09060;margin-bottom:12px">
-        ${isMe ? `<div> الكوينز: <strong style="color:#E2B04C">${(u.coins || 0).toLocaleString('en-US')}</strong></div>` : ''}
+        ${isMe ? `<div> الكوينز: <strong style="color:#E2B04C">${(typeof currentCoins !== 'undefined' ? currentCoins : 0).toLocaleString('en-US')}</strong></div>` : ''}
         <div> الكلان: <span style="color:#4a9d5c">${u.clan || 'لا يوجد'}</span></div>
         <div> ${u.isVIP ? '<span style="color:#E2B04C">VIP </span>' : 'عادي'}</div>
       </div>
@@ -220,59 +220,34 @@ function saveProfile() {
   }
 
   const nameChanging = newName !== currentUsername;
+  if (!nameChanging && !selectedAvatarColor && !pendingPhotoURL) {
+    Toast.show('لا يوجد تغييرات', 'error'); return;
+  }
+  if (!confirm(nameChanging ? 'تغيير الاسم بمقابل كوينز يزيد في كل مرة (يبدأ بـ 5,000). متابعة؟' : 'حفظ التغييرات؟')) return;
 
-  db.ref('users/' + user.uid).once('value', snap => {
-    const u         = snap.val() || {};
-    const last      = u.lastUsernameChange || 0;
-    const daysSince = (Date.now() - last) / (1000 * 60 * 60 * 24);
-
-    if (nameChanging && daysSince < 7) {
-      Toast.show(`يمكنك تغيير اسمك بعد ${Math.ceil(7 - daysSince)} يوم`, 'error');
-      return;
+  (async () => {
+    // الاسم يتغير عبر السيرفر فقط (فيه سعر ومدة انتظار وتحقق من عدم التكرار)
+    let price = 0;
+    if (nameChanging) {
+      Toast.show('جارٍ تغيير الاسم…', 'info');
+      const r = await BeeWallet.call('rename', { newName });
+      if (!r.ok) { Toast.show(r.code === 'poor' ? 'رصيدك لا يكفي لتغيير الاسم' : r.error, 'error'); return; }
+      price = r.price;
     }
-
-    // سعر تغيير الاسم يتضاعف كل مرة — يبدأ 50,000 ويثبت بعد 5 مرات (حداً أقصى 1,600,000)
-    const changeCount = u.nameChangeCount || 0;
-    const price        = nameChanging ? 50000 * Math.pow(2, Math.min(changeCount, 5)) : 0;
-
-    if (nameChanging && (u.coins || 0) < price) {
-      Toast.show(`تحتاج ${price.toLocaleString('ar')}  لتغيير اسمك (السعر يتضاعف كل مرة)`, 'error');
-      return;
+    // اللون والصورة بدون كوينز
+    const looks = {};
+    if (selectedAvatarColor) looks.avatarColor = selectedAvatarColor;
+    if (pendingPhotoURL)     looks.photoURL    = pendingPhotoURL;
+    if (Object.keys(looks).length) {
+      try { await db.ref('users/' + user.uid).update(looks); }
+      catch (e) { Toast.show('حدث خطأ أثناء حفظ الصورة، حاول مرة أخرى', 'error'); return; }
     }
-
-    if (!nameChanging && !selectedAvatarColor && !pendingPhotoURL) {
-      Toast.show('لا يوجد تغييرات', 'error'); return;
-    }
-
-    db.ref('users/' + user.uid).transaction(uu => {
-      if (!uu) return uu;
-      if (nameChanging) {
-        if ((uu.coins || 0) < price) return uu; // تأكيد أخير وقت التنفيذ الفعلي (تفادي تعارض لحظي)
-        uu.coins              -= price;
-        uu.username            = newName;
-        uu.lastUsernameChange  = Date.now();
-        uu.nameChangeCount     = (uu.nameChangeCount || 0) + 1;
-      }
-      if (selectedAvatarColor) uu.avatarColor = selectedAvatarColor;
-      if (pendingPhotoURL)     uu.photoURL    = pendingPhotoURL;
-      return uu;
-    }, (err, committed) => {
-      if (err || !committed) { Toast.show('حدث خطأ، حاول مرة أخرى', 'error'); return; }
-      Toast.show(nameChanging ? ` تم تغيير اسمك! (- ${price.toLocaleString('ar')} )` : ' تم حفظ التغييرات!', 'success');
-      Sounds.play('success'); Haptic.success();
-
-      if (nameChanging) {
-        db.ref('purchase_history/' + user.uid).push({
-          item: 'تغيير الاسم', category: 'profile', price,
-          timestamp: firebase.database.ServerValue.TIMESTAMP
-        });
-      }
-
-      document.getElementById('profile-modal').style.display = 'none';
-      selectedAvatarColor = null;
-      pendingPhotoURL  = null;
-    });
-  });
+    Toast.show(nameChanging ? ` تم تغيير اسمك! (- ${BeeWallet.fmt(price)} )` : ' تم حفظ التغييرات!', 'success');
+    Sounds.play('success'); Haptic.success();
+    document.getElementById('profile-modal').style.display = 'none';
+    selectedAvatarColor = null;
+    pendingPhotoURL  = null;
+  })();
 }
 
 

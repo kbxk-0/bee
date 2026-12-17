@@ -27,10 +27,10 @@ const ACHIEVEMENT_CATEGORIES = [
   {
     cat: 'coins', name: 'الكوينز', baseIcon: '🪙',
     tiers: [
-      { id: 'coins1k',   name: 'مدّخر',    desc: 'اجمع 1,000 كوينز',   check: u => (u.coins||0) >= 1000   },
-      { id: 'coins10k',  name: 'ثري',      desc: 'اجمع 10,000 كوينز',  check: u => (u.coins||0) >= 10000  },
-      { id: 'coins50k',  name: 'مليونير',  desc: 'اجمع 50,000 كوينز',  check: u => (u.coins||0) >= 50000  },
-      { id: 'coins200k', name: 'إمبراطور', desc: 'اجمع 200,000 كوينز', check: u => (u.coins||0) >= 200000 },
+      { id: 'coins1k',   name: 'مدّخر',    desc: 'اجمع 1,000 كوينز',   check: u => (typeof currentCoins === 'number' ? currentCoins : 0) >= 1000   },
+      { id: 'coins10k',  name: 'ثري',      desc: 'اجمع 10,000 كوينز',  check: u => (typeof currentCoins === 'number' ? currentCoins : 0) >= 10000  },
+      { id: 'coins50k',  name: 'مليونير',  desc: 'اجمع 50,000 كوينز',  check: u => (typeof currentCoins === 'number' ? currentCoins : 0) >= 50000  },
+      { id: 'coins200k', name: 'إمبراطور', desc: 'اجمع 200,000 كوينز', check: u => (typeof currentCoins === 'number' ? currentCoins : 0) >= 200000 },
     ]
   },
   {

@@ -3,8 +3,8 @@
 //  نظام الإحالة — كود خاص لكل مستخدم
 // ============================================================
 
-const REFERRAL_BONUS_INVITER = 100; // كوينز للمحيل
-const REFERRAL_BONUS_INVITED = 50;  // كوينز للمدعو
+const REFERRAL_BONUS_INVITER = 1000; // كوينز للمحيل (الأرقام الفعلية في wallet-config.js)
+const REFERRAL_BONUS_INVITED = 500;  // كوينز للمدعو
 
 // ===== توليد كود الإحالة =====
 function generateReferralCode(uid) {
@@ -169,65 +169,20 @@ function useReferralCode() {
   const myCode = generateReferralCode(user.uid);
   if (code === myCode) { Toast.show('لا يمكنك استخدام كودك الخاص! ', 'error'); return; }
 
-  // Check if already used
-  db.ref('referrals/' + user.uid + '/usedCode').once('value', snap => {
-    if (snap.val()) { Toast.show('استخدمت كود إحالة بالفعل!', 'error'); return; }
-
-    // Find owner of this code
-    db.ref('users').once('value', snap => {
-      let ownerUid = null;
-      snap.forEach(s => {
-        if (generateReferralCode(s.key) === code) { ownerUid = s.key; }
-      });
-
-      if (!ownerUid) { Toast.show('الكود غير صحيح أو منتهي!', 'error'); return; }
-      if (ownerUid === user.uid) { Toast.show('لا يمكنك استخدام كودك الخاص!', 'error'); return; }
-
-      // Give invited user their bonus
-      db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) + REFERRAL_BONUS_INVITED);
-      db.ref('referrals/' + user.uid).update({ usedCode: code, usedFrom: ownerUid });
-
-      // Give inviter their bonus + record
-      db.ref('transfers/' + ownerUid).push({ amount: REFERRAL_BONUS_INVITER, from: 'مكافأة إحالة', fromUid: user.uid, type: 'referral', timestamp: Date.now() });
-      db.ref('referrals/' + ownerUid + '/totalEarned').transaction(n => (n || 0) + REFERRAL_BONUS_INVITER);
-      db.ref('referrals/' + ownerUid + '/invited').once('value', iSnap => {
-        const list = iSnap.val() || [];
-        list.push({ username: currentUsername, uid: user.uid, time: Date.now() });
-        db.ref('referrals/' + ownerUid + '/invited').set(list);
-      });
-
-      // Notify both
-      if (typeof sendNotification === 'function') {
-        sendNotification(user.uid,    'system', ' مكافأة إحالة!', `حصلت على ${REFERRAL_BONUS_INVITED}  مكافأة ترحيب!`);
-        sendNotification(ownerUid,    'system', ' إحالة ناجحة!',  `${currentUsername} انضم بكودك! +${REFERRAL_BONUS_INVITER} `);
-      }
-
-      Toast.show(` تم! حصلت على ${REFERRAL_BONUS_INVITED}  مكافأة ترحيب!`, 'gold'); Sounds.play('coins'); Haptic.success();
-      openReferral();
-    });
+  // السيرفر يتحقق من الكود وعمر الحساب وأنه لم يُستخدم قبلًا، ثم يصرف المكافأتين
+  BeeWallet.call('referral', { code }).then(r => {
+    if (!r.ok) { Toast.show(r.error, 'error'); return; }
+    if (typeof sendNotification === 'function')
+      sendNotification(user.uid, 'system', ' مكافأة إحالة!', `حصلت على ${r.bonus}  مكافأة ترحيب!`);
+    Toast.show(` تم! حصلت على ${r.bonus}  مكافأة ترحيب!`, 'gold'); Sounds.play('coins'); Haptic.success();
+    openReferral();
   });
 }
 
 // ===== تطبيق كود إحالة عند التسجيل =====
 function applyReferralOnRegister(newUid, newUsername, referralCode) {
   if (!referralCode) return;
-  const code = referralCode.toUpperCase().trim();
-
-  db.ref('users').once('value', snap => {
-    let ownerUid = null;
-    snap.forEach(s => {
-      if (s.key !== newUid && generateReferralCode(s.key) === code) ownerUid = s.key;
-    });
-    if (!ownerUid) return;
-
-    db.ref('users/' + newUid + '/coins').transaction(c => (c || 0) + REFERRAL_BONUS_INVITED);
-    db.ref('referrals/' + newUid).update({ usedCode: code });
-    db.ref('transfers/' + ownerUid).push({ amount: REFERRAL_BONUS_INVITER, from: 'مكافأة إحالة', fromUid: newUid, type: 'referral', timestamp: Date.now() });
-    db.ref('referrals/' + ownerUid + '/totalEarned').transaction(n => (n || 0) + REFERRAL_BONUS_INVITER);
-    db.ref('referrals/' + ownerUid + '/invited').once('value', iSnap => {
-      const list = iSnap.val() || [];
-      list.push({ username: newUsername, uid: newUid, time: Date.now() });
-      db.ref('referrals/' + ownerUid + '/invited').set(list);
-    });
+  BeeWallet.call('referral', { code: referralCode.toUpperCase().trim() }).then(r => {
+    if (r.ok) Toast.show(` حصلت على ${r.bonus}  مكافأة ترحيب!`, 'gold');
   });
 }

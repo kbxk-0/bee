@@ -129,7 +129,7 @@ function updateModalBackButton() {
 function showDailyLoginPopup(streak, reward) {
   document.getElementById('dailylogin-popup')?.remove();
 
-  const ladder     = [20, 30, 40, 60, 80, 120, 200];
+  const ladder     = [100, 150, 200, 250, 300, 400, 500]; // مطابقة لقيم السيرفر (wallet-config.js)
   const dayInCycle = ((streak - 1) % ladder.length) + 1; // 1..7
 
   const popup = document.createElement('div');
@@ -195,9 +195,6 @@ function showLevelUpPopup(newLevel) {
   // أزل أي popup قديم
   document.getElementById('levelup-popup')?.remove();
 
-  const rewards = [50,75,100,125,150,200,250,300,400,500];
-  const bonus   = rewards[Math.min(newLevel - 2, rewards.length - 1)] || 50;
-
   const popup = document.createElement('div');
   popup.id    = 'levelup-popup';
   popup.style.cssText = `
@@ -247,12 +244,6 @@ function showLevelUpPopup(newLevel) {
         المستوى ${newLevel}
       </div>
 
-      <!-- المكافأة -->
-      <div style="background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.3);
-        border-radius:14px;padding:12px;margin-bottom:20px">
-        <div style="font-size:11px;color:#8B8B94;margin-bottom:4px">مكافأة الترقي</div>
-        <div style="font-size:20px;font-weight:900;color:#E2B04C"> +${bonus} كوينز</div>
-      </div>
 
       <button onclick="document.getElementById('levelup-popup').remove()"
         style="width:100%;padding:13px;background:#E2B04C;

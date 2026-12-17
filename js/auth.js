@@ -49,7 +49,6 @@ async function doRegister() {
       email:      email,
       level:      1,
       xp:         0,
-      coins:      100,       // هدية ترحيبية
       isVIP:      false,
       isAdmin:    false,
       isMuted:    false,
@@ -63,7 +62,7 @@ async function doRegister() {
     const refCode = document.getElementById('l-refcode')?.value?.trim();
     if (refCode && typeof applyReferralOnRegister === 'function')
       applyReferralOnRegister(uid, name, refCode);
-    Toast.show(`مرحباً ${name}! تم إنشاء حسابك وحصلت على 100  هدية ترحيبية!`, 'gold');
+    Toast.show(`مرحباً ${name}! تم إنشاء حسابك`, 'gold');
   } catch (err) {
     const errors = {
       'auth/email-already-in-use': 'هذا البريد مسجل بالفعل',
@@ -92,31 +91,11 @@ function toggleAuthMode() {
 }
 
 // ===== سلسلة تسجيل الدخول اليومي + مكافآت متصاعدة (7 أيام، تتكرر) =====
-const DAILY_LOGIN_REWARDS = [20, 30, 40, 60, 80, 120, 200];
-
+// المكافأة تُحسب وتُصرف من السيرفر (BeeWallet) — الأرقام في wallet-config.js
 function checkDailyLogin(uid) {
-  const todayStr = new Date().toISOString().slice(0, 10);
-  let grantedReward = 0, grantedStreak = 0;
-
-  db.ref('users/' + uid).transaction(u => {
-    if (!u) return u;
-    if (u.lastLoginDate === todayStr) { grantedReward = 0; return u; } // دخل اليوم خلاص، ما نكرر المكافأة
-
-    const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const continued = u.lastLoginDate === yesterdayStr;
-    const newStreak  = continued ? (u.dailyStreak || 0) + 1 : 1;
-    const reward     = DAILY_LOGIN_REWARDS[(newStreak - 1) % DAILY_LOGIN_REWARDS.length];
-
-    u.lastLoginDate = todayStr;
-    u.dailyStreak   = newStreak;
-    u.coins         = (u.coins || 0) + reward;
-
-    grantedReward = reward;
-    grantedStreak = newStreak;
-    return u;
-  }, (err, committed) => {
-    if (!err && committed && grantedReward > 0) {
-      if (typeof showDailyLoginPopup === 'function') showDailyLoginPopup(grantedStreak, grantedReward);
+  BeeWallet.call('daily').then(r => {
+    if (r.ok && r.reward > 0) {
+      if (typeof showDailyLoginPopup === 'function') showDailyLoginPopup(r.streak, r.reward);
       Sounds.play('coins'); Haptic.success();
     }
   });
@@ -127,6 +106,31 @@ function checkDailyLogin(uid) {
 //   - فتح التطبيق (لو كان المستخدم مسجلاً)
 //   - تسجيل الدخول
 //   - تسجيل الخروج
+// ===== أعد رسم الصفحة النشطة حالياً فقط وبأمان (تُستدعى عند تغيّر بيانات الحساب أو الرصيد) =====
+function rerenderActivePage() {
+  const pages = ['home', 'chat', 'games', 'clan', 'store', 'leaderboard', 'inventory', 'admin-panel'];
+  let pageRendered = false;
+
+  for (const pid of pages) {
+    const el = document.getElementById(pid);
+    if (el && el.style.display !== 'none') {
+      if (pid === 'home' && typeof renderHome === 'function') { renderHome(); pageRendered = true; }
+      else if (pid === 'store' && typeof renderStore === 'function') { renderStore(); pageRendered = true; }
+      else if (pid === 'games' && typeof renderGames === 'function') { renderGames(); pageRendered = true; }
+      else if (pid === 'leaderboard' && typeof renderLeaderboard === 'function') { renderLeaderboard(); pageRendered = true; }
+      else if (pid === 'inventory' && typeof renderInventory === 'function') { renderInventory(); pageRendered = true; }
+      else if (pid === 'admin-panel' && typeof renderAdminPanelPage === 'function') { renderAdminPanelPage(); pageRendered = true; }
+      else if (pid === 'chat' && typeof renderAdminChatPanel === 'function') { renderAdminChatPanel(); pageRendered = true; }
+      break; // نكتفي بتحديث الصفحة الظاهرة فقط ونخرج من الحلقة
+    }
+  }
+
+  // إذا لم تكن هناك أي صفحة نشطة مفتوحة (عند أول دخول مثلاً)، ارسم الرئيسية كخيار افتراضي
+  if (!pageRendered && typeof renderHome === 'function') {
+    renderHome();
+  }
+}
+
 let _appSoundPlayed = false;
 auth.onAuthStateChanged((user) => {
   const overlay = document.getElementById('auth-overlay');
@@ -135,14 +139,14 @@ auth.onAuthStateChanged((user) => {
     if (!_appSoundPlayed) { _appSoundPlayed = true; setTimeout(() => Sounds.play('appOpen'), 600); }
     if (overlay) overlay.style.display = 'none';
     if (typeof checkForUpdate === 'function') checkForUpdate();
+    BeeWallet.start(user.uid);     // رصيد المحفظة + الهدية الترحيبية
     checkDailyLogin(user.uid);
 
     // ===== مستمع التحويلات الواردة =====
     db.ref('transfers/' + user.uid).on('child_added', snap => {
       const t = snap.val();
       if (!t) return;
-      if (t.amount > 0) db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) + t.amount);
-      snap.ref.remove();
+      snap.ref.remove();                       // الرصيد يضيفه السيرفر؛ هذا مجرد إشعار
       if (typeof showToastTransfer === 'function' && t.amount > 0) showToastTransfer(t.from, t.amount);
       if (typeof sendNotification === 'function' && t.amount > 0)
         sendNotification(user.uid, 'transfer', 'تحويل كوينز', `استلمت ${t.amount}  من ${t.from}`);
@@ -159,7 +163,6 @@ auth.onAuthStateChanged((user) => {
       currentUsername   = val.username   || user.email.split('@')[0];
       currentLevel      = val.level      || 1;
       currentXP         = val.xp         || 0;
-      currentCoins      = val.coins      || 0;
       isVIP             = val.isVIP      || false;
       currentClan       = val.clan       || '';
       currentClanId     = val.clanId     || '';
@@ -175,10 +178,6 @@ auth.onAuthStateChanged((user) => {
       if (prevLevel > 1 && currentLevel > prevLevel) {
         if (typeof showLevelUpPopup === 'function') showLevelUpPopup(currentLevel);
         Sounds.play('levelUp'); Haptic.success();
-        // مكافأة الترقي
-        const rewards = [50,75,100,125,150,200,250,300,400,500];
-        const bonus   = rewards[Math.min(currentLevel - 2, rewards.length - 1)] || 50;
-        db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) + bonus);
       }
 
       // ابدأ نظام الإشعارات والشارات
@@ -225,28 +224,7 @@ auth.onAuthStateChanged((user) => {
       // ابدأ المستمعين مرة واحدة فقط (config.js يتحكم في المنع)
       listenToGlobalChat();
       listenToPrivateMessages();
-// ===== أعد رسم الصفحة النشطة حالياً فقط وبأمان =====
-      const pages = ['home', 'chat', 'games', 'clan', 'store', 'leaderboard', 'inventory', 'admin-panel'];
-      let pageRendered = false;
-
-      for (const pid of pages) {
-        const el = document.getElementById(pid);
-        if (el && el.style.display !== 'none') {
-          if (pid === 'home' && typeof renderHome === 'function') { renderHome(); pageRendered = true; }
-          else if (pid === 'store' && typeof renderStore === 'function') { renderStore(); pageRendered = true; }
-          else if (pid === 'games' && typeof renderGames === 'function') { renderGames(); pageRendered = true; }
-          else if (pid === 'leaderboard' && typeof renderLeaderboard === 'function') { renderLeaderboard(); pageRendered = true; }
-          else if (pid === 'inventory' && typeof renderInventory === 'function') { renderInventory(); pageRendered = true; }
-          else if (pid === 'admin-panel' && typeof renderAdminPanelPage === 'function') { renderAdminPanelPage(); pageRendered = true; }
-          else if (pid === 'chat' && typeof renderAdminChatPanel === 'function') { renderAdminChatPanel(); pageRendered = true; }
-          break; // نكتفي بتحديث الصفحة الظاهرة فقط ونخرج من الحلقة
-        }
-      }
-
-      // إذا لم تكن هناك أي صفحة نشطة مفتوحة (عند أول دخول مثلاً)، ارسم الرئيسية كخيار افتراضي
-      if (!pageRendered && typeof renderHome === 'function') {
-        renderHome();
-      }
+      rerenderActivePage();
       // فحص الإنجازات
       if (typeof checkAchievements === 'function') checkAchievements(val);
       // فحص انتهاء VIP
@@ -258,6 +236,7 @@ auth.onAuthStateChanged((user) => {
     if (overlay) overlay.style.display = 'flex';
 
     // أوقف مستمعي Firebase عند تسجيل الخروج لمنع استهلاك البيانات
+    BeeWallet.stop();
     if (chatListener)     { chatListener.off();     chatListener = null; }
     if (pmListener)       { pmListener.off();       pmListener   = null; }
     if (clanChatListener) { clanChatListener.off(); clanChatListener = null; }

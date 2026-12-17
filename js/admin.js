@@ -194,32 +194,22 @@ function adminGiveCoins() {
   const username = document.getElementById('admin-coins-user')?.value.trim();
   const amount   = parseInt(document.getElementById('admin-coins-amount')?.value);
   if (isNaN(amount) || amount <= 0) { Toast.show('أدخل كمية صحيحة', 'error'); return; }
-
-  if (!username) {
-    const user = auth.currentUser; if (!user) return;
-    db.ref('users/' + user.uid + '/coins').transaction(c => (c || 0) + amount,
-      (e, ok) => { if (ok) Toast.show(`تم منح ${amount}  لنفسك!`, 'gold'); Sounds.play('coins'); Haptic.success(); });
-  } else {
-    db.ref('users').orderByChild('username').equalTo(username).once('value', snap => {
-      if (!snap.exists()) { Toast.show('المستخدم غير موجود!', 'error'); return; }
-      const uid = Object.keys(snap.val())[0];
-      db.ref('users/' + uid + '/coins').transaction(c => (c || 0) + amount,
-        (e, ok) => { if (ok) Toast.show(`تم منح ${amount}  لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light(); });
-    });
-  }
+  // المنح يمر من السيرفر (يتحقق أنك إدارة ويسجّل العملية)
+  BeeWallet.call('admin_grant', username ? { toUsername: username, amount } : { amount }).then(r => {
+    if (!r.ok) { Toast.show(r.error, 'error'); return; }
+    Toast.show(username ? `تم منح ${amount}  لـ ${username}!` : `تم منح ${amount}  لنفسك!`, 'gold');
+    Sounds.play('coins'); Haptic.success();
+  });
 }
 
 function adminGiveCoinsToUser(uid, username) {
   if (!isAdmin) return;
   const amount = parseInt(prompt(`كم كوينز تريد منح ${username}؟`));
   if (isNaN(amount) || amount <= 0) return;
-  db.ref('users/' + uid + '/coins').transaction(c => (c || 0) + amount,
-    (e, ok) => {
-      if (ok) {
-        Toast.show(`تم منح ${amount}  لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light();
-        if (typeof renderLeaderboard === 'function') renderLeaderboard();
-      }
-    });
+  BeeWallet.call('admin_grant', { toUid: uid, amount }).then(r => {
+    if (!r.ok) { Toast.show(r.error, 'error'); return; }
+    Toast.show(`تم منح ${amount}  لـ ${username}!`, 'gold'); Sounds.play('coins'); Haptic.light();
+  });
 }
 
 function assignAdminStatus(status) {

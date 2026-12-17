@@ -19,7 +19,12 @@ try { econ = require('./economy.js')(); }
 catch (e) { console.error('⚠️ economy.js ما تحمّل:', e.message); }
 const STAKES = [0, 100, 500, 2000, 10000];
 
+let walletApi = null;
+try { if (econ) walletApi = require('./wallet-api.js')(econ); }
+catch (e) { console.error('⚠️ wallet-api.js ما تحمّل:', e.message); }
+
 const server = http.createServer((req, res) => {
+  if (walletApi && walletApi.handle(req, res)) return;
   res.writeHead(200, {'Content-Type': 'text/plain'});
   res.end('سيرفر شغال ✓');
 });
@@ -511,7 +516,11 @@ async function disconnect(pid) {
   players.delete(pid);
 }
 
-if (econ && econ.enabled) econ.recover().catch(e => console.error('recover', e.message));
+if (econ && econ.enabled) {
+  // نقل الأرصدة القديمة للمحافظ أولًا، ثم رد الرسوم العالقة
+  (walletApi ? walletApi.migrate() : Promise.resolve()).catch(e => console.error('migrate', e.message))
+    .then(() => econ.recover()).catch(e => console.error('recover', e.message));
+}
 
 const PORT = process.env.PORT||3001;
 server.listen(PORT,()=>console.log(`✓ سيرفر BEE شغال على البورت ${PORT}`));

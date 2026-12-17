@@ -43,7 +43,7 @@ function renderInventory() {
     const active   = entries.filter(([, v]) => !v.expires || v.expires > now);
     const expired  = entries.filter(([, v]) => v.expires && v.expires <= now);
 
-    const renewPrices = { titles: 15, frames: 20, effects: 10, memberships: 50 };
+    const renewPrices = { titles: 2500, frames: 2500, effects: 2000, memberships: 5000 };   // للعرض فقط؛ السيرفر يحسب السعر الفعلي
 
     const renderItem = ([key, item], isExpired) => {
       const left  = item.expires ? item.expires - now : null;
@@ -86,7 +86,7 @@ function renderInventory() {
               style="background:#E2B04C;color:#0B0B0D;border:none;
                 border-radius:8px;font-size:11px;padding:7px 12px;cursor:pointer;
                 font-weight:900;font-family:inherit;flex-shrink:0">
-              تجديد<br><span style="font-size:9px">${renewPrice} كوينز</span>
+              تجديد<br><span style="font-size:9px">${renewPrice.toLocaleString('en-US')} كوينز</span>
             </button>` : item.expires && days <= 3 ? `
             <div style="font-size:9px;color:#E2B04C;text-align:center;flex-shrink:0;font-weight:700">
               ينتهي<br>قريباً!
@@ -167,30 +167,12 @@ function loadPurchaseHistory() {
   });
 }
 
-function renewItem(itemKey, category, price) {
+function renewItem(itemKey, category) {
   const user = auth.currentUser; if (!user) return;
-  if (currentCoins < price) { Toast.show('رصيدك غير كافٍ! تحتاج ' + price + ' كوينز', 'error'); Sounds.play('error'); Haptic.error(); return; }
-
-  const durations = { titles: 30, frames: 30, effects: 7, memberships: 30 };
-  const days      = durations[category] || 30;
-
-  db.ref('users/' + user.uid).transaction(u => {
-    if (!u || u.coins < price) return u;
-    u.coins -= price;
-    if (u.inventory && u.inventory[itemKey]) {
-      const now = Date.now();
-      const currentExpiry = u.inventory[itemKey].expires || now;
-      // لو لسه ما انتهى، نضيف للوقت المتبقي
-      const base = currentExpiry > now ? currentExpiry : now;
-      u.inventory[itemKey].expires = base + days * 24 * 60 * 60 * 1000;
-    }
-    return u;
-  }, (err, committed) => {
-    if (committed) {
-      Toast.show(`تم تجديد المنتج لـ ${days} يوم`, 'success');
-      renderInventory();
-    } else {
-      Toast.show('فشل التجديد، تحقق من رصيدك.', 'success');
-    }
+  Toast.show('جارٍ التجديد…', 'info');
+  BeeWallet.call('renew', { key: itemKey }).then(r => {
+    if (!r.ok) { Toast.show(r.code === 'poor' ? 'رصيدك غير كافٍ للتجديد' : r.error, 'error'); Sounds.play('error'); Haptic.error(); return; }
+    Toast.show(`تم تجديد المنتج لـ ${r.days} يوم`, 'success');
+    renderInventory();
   });
 }
