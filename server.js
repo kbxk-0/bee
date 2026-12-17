@@ -13,6 +13,12 @@ let Minute = null;
 try { Minute = require('./minute-server.js')(WebSocket); }
 catch (e) { console.error('⚠️ minute-server.js ما تحمّل:', e.message); }
 
+// الاقتصاد (رسوم الدخول والجوائز) — لو ما تحمّل أو ما فيه مفتاح، تظل المباريات المجانية شغالة
+let econ = null;
+try { econ = require('./economy.js')(); }
+catch (e) { console.error('⚠️ economy.js ما تحمّل:', e.message); }
+const STAKES = [0, 100, 500, 2000, 10000];
+
 const server = http.createServer((req, res) => {
   res.writeHead(200, {'Content-Type': 'text/plain'});
   res.end('سيرفر شغال ✓');
@@ -111,6 +117,7 @@ class Room {
   }
 
   newRound() {
+    if (this.dead) return;          // غرفة فاضية: لا نكمل جولات للأبد
     this.round++;
     this.pot = 0;
     const active = this.seats.filter(s => s.status==='in');
@@ -202,13 +209,196 @@ class Room {
 // ═══════════════════════════════════════════════════════════
 wss.on('connection', ws => {
   const pid = 'p'+Date.now()+Math.random().toString(36).slice(2,6);
-  players.set(pid, {id:pid, ws, rid:null, name:'لاعب'});
-  ws.send(JSON.stringify({type:'hello',pid}));
-  ws.on('message', raw => { try { handle(pid, JSON.parse(raw)); } catch(e){ console.error(e); } });
-  ws.on('close', () => disconnect(pid));
+  const p = {id:pid, ws, rid:null, name:'لاعب', uid:null, q:Promise.resolve()};
+  players.set(pid, p);
+  ws.send(JSON.stringify({type:'hello',pid,stakes:!!(econ&&econ.enabled),stakeTiers:STAKES}));
+  // رسائل كل لاعب تُنفَّذ بالترتيب (الخصم غير متزامن، ونبي الدخول والخروج يبقون مرتبين)
+  const run = fn => { p.q = p.q.then(fn).catch(e => console.error(e)); };
+  ws.on('message', raw => run(async () => { await handle(pid, JSON.parse(raw)); }));
+  ws.on('close', () => run(async () => { await disconnect(pid); }));
 });
 
-function handle(pid, msg) {
+// ═══════════════════════════════════════════════════════════
+//  الاقتصاد — رسوم الدخول والجوائز (كوينز)
+// ═══════════════════════════════════════════════════════════
+const sendTo = (p, obj) => { if (p && p.ws.readyState === WebSocket.OPEN) p.ws.send(JSON.stringify(obj)); };
+const errTo = (p, msg) => sendTo(p, {type:'err', msg});
+
+async function doAuth(p, msg) {
+  if (!econ || !econ.enabled) { sendTo(p, {type:'auth_ok', uid:null, stakes:false}); return; }
+  try {
+    p.uid = await econ.verify(msg.token);
+    sendTo(p, {type:'auth_ok', uid:p.uid, stakes:true, coins: await econ.balance(p.uid)});
+  } catch (e) {
+    p.uid = null;
+    sendTo(p, {type:'auth_fail', msg:'تعذّر التحقق من حسابك، سجّل دخولك من جديد'});
+  }
+}
+
+// يعطي الغرفة خاصية الرسوم ويربطها بتسوية النتيجة
+function armStakeRoom(room, stake) {
+  room.stake = stake; room.paid = {}; room.settled = false;
+  const minSeats = room.type === 'tonj' ? 2 : 2;
+  const origStart = room.start.bind(room);
+  // لو انسحب أحد أثناء العدّ التنازلي لا نبدأ بغرفة ناقصة
+  room.start = () => { if (room.status !== 'waiting' || room.seats.length < minSeats) return; origStart(); };
+  const origBcast = room.bcastAll.bind(room);
+  room.bcastAll = msg => {
+    if (msg && (msg.type === 'game_over' || msg.type === 'tonj_game_over') && !room.settled) {
+      msg = settleRoom(room, msg);
+    }
+    origBcast(msg);
+  };
+}
+
+// تسوية المباراة (مرة واحدة): الفائز يأخذ مجموع الرسوم − 10%، والتعادل يرد الرسوم
+function settleRoom(room, msg) {
+  room.settled = true; room.status = 'over';
+  const entries = Object.entries(room.paid);            // [pid, uid]
+  const pot = entries.length * room.stake;
+  const out = Object.assign({}, msg, {stake: room.stake});
+  const gameId = room.type;
+  const winnerUid = msg.wid ? room.paid[msg.wid] : null;
+  if (!msg.wid || !winnerUid) {
+    out.coinDraw = true;
+    entries.forEach(([pid, uid]) => finishPayout(room, pid, uid, room.stake, 'draw', gameId));
+  } else {
+    const prize = econ.prizeOf(pot);
+    out.coinPrize = prize; out.coinPot = pot;
+    entries.forEach(([pid, uid]) => {
+      if (pid === msg.wid) finishPayout(room, pid, uid, prize, 'win', gameId);
+      else finishPayout(room, pid, uid, 0, 'lose', gameId);
+    });
+  }
+  room.paid = {};
+  return out;
+}
+
+async function finishPayout(room, pid, uid, amount, result, gameId) {
+  const stake = room.stake;
+  try {
+    let coins = null;
+    if (amount > 0) coins = await econ.credit(uid, amount);
+    await econ.escrowClear(room.id, uid);
+    await econ.log(uid, {
+      game: gameId, bet: stake, isWin: result === 'win',
+      profit: result === 'win' ? amount - stake : (result === 'draw' ? 0 : -stake), stake: true
+    });
+    const pl = players.get(pid);
+    if (pl && coins !== null) sendTo(pl, {type:'wallet', coins});
+  } catch (e) {
+    console.error('تسوية فاشلة', room.id, uid, result, amount, e.message);   // الأمانة تبقى في escrow وتُرد عند الإقلاع
+  }
+}
+
+// رد رسوم لاعب (انسحب قبل البداية)
+async function refundPlayer(room, pid) {
+  const uid = room.paid && room.paid[pid];
+  if (!uid) return;
+  delete room.paid[pid];
+  try {
+    const coins = await econ.credit(uid, room.stake);
+    await econ.escrowClear(room.id, uid);
+    const pl = players.get(pid);
+    if (pl) sendTo(pl, {type:'wallet', coins});
+  } catch (e) { console.error('رد فاشل', room.id, uid, e.message); }
+}
+
+// الدخول (إنشاء/انضمام) مع الرسوم. يرجع true لو انتهى التعامل مع الرسالة.
+async function enterRoom(pid, p, msg, isCreate) {
+  let room = null, stake;
+  if (isCreate) stake = Math.floor(Number(msg.stake) || 0);
+  else { room = rooms.get(msg.rid); stake = (room && room.stake) || 0; }
+
+  if (!STAKES.includes(stake)) { errTo(p, 'مبلغ الدخول غير مسموح'); return true; }
+
+  if (stake > 0) {
+    if (!econ || !econ.enabled) { errTo(p, 'مباريات الكوينز غير مفعّلة حاليًا'); return true; }
+    if (!p.uid) { errTo(p, 'سجّل دخولك لتلعب بالكوينز'); return true; }
+    const old = rooms.get(p.rid);
+    if (old && old.stake && !old.settled && old.status !== 'over') { errTo(p, 'أنت داخل مباراة أخرى'); return true; }
+    if (!isCreate) {
+      if (!room) { errTo(p, 'الغرفة غير موجودة'); return true; }
+      if (room.status !== 'waiting') { errTo(p, 'اللعبة بدأت'); return true; }
+      if (Object.values(room.paid).includes(p.uid)) { errTo(p, 'أنت داخل هالغرفة من جهاز ثاني'); return true; }
+    }
+    const left = await econ.charge(p.uid, stake);
+    if (left === null) { errTo(p, 'رصيدك ما يكفي لهذا المبلغ'); return true; }
+    sendTo(p, {type:'wallet', coins:left});
+  }
+
+  const before = p.rid;
+  try { coreHandle(pid, msg); }                 // المنطق القديم (متزامن) كما هو
+  catch (e) {
+    console.error(e);
+    if (stake > 0) { try { sendTo(p, {type:'wallet', coins: await econ.credit(p.uid, stake)}); } catch (e2) { console.error(e2); } }
+    errTo(p, 'تعذّر إنشاء الغرفة'); return true;
+  }
+  room = rooms.get(p.rid);
+  const seated = !!room && p.rid !== before && room.seats.some(s => s.id === pid);
+
+  if (isCreate && seated) room.private = !!msg.private;
+  if (stake > 0) {
+    if (!seated) {                               // ما انجلس (غرفة امتلأت أو بدأت) → رد الرسوم
+      try { sendTo(p, {type:'wallet', coins: await econ.credit(p.uid, stake)}); } catch (e) { console.error(e); }
+      return true;
+    }
+    if (isCreate) armStakeRoom(room, stake);
+    room.paid[pid] = p.uid;
+    try { await econ.escrowSet(room.id, p.uid, stake); } catch (e) { console.error('escrow', e.message); }
+  }
+  return true;
+}
+
+// بحث سريع: ينضم لغرفة مفتوحة بنفس المبلغ أو ينشئ غرفة جديدة
+async function quickMatch(pid, p, msg) {
+  const game = msg.game === 'tonj' ? 'tonj' : 'million';
+  const stake = Math.floor(Number(msg.stake) || 0);
+  let found = null;
+  rooms.forEach((r, id) => {
+    if (found || r.type !== game || r.status !== 'waiting' || r.private) return;
+    if ((r.stake || 0) !== stake) return;
+    if (r.seats.length >= (game === 'tonj' ? 2 : r.cfg.maxPlayers)) return;
+    if (stake > 0 && p.uid && Object.values(r.paid || {}).includes(p.uid)) return;
+    found = id;
+  });
+  if (found) {
+    return enterRoom(pid, p, {type: game === 'tonj' ? 'tonj_join_room' : 'join_room', rid: found, avatar: msg.avatar}, false);
+  }
+  const create = game === 'tonj'
+    ? {type:'tonj_create_room', stake, avatar: msg.avatar}
+    : {type:'create_room', stake, avatar: msg.avatar, maxPlayers: 4};
+  return enterRoom(pid, p, create, true);
+}
+
+// خروج صريح من غرفة (قبل البداية يرجع الرسوم)
+async function leaveRoom(pid, p) {
+  const room = rooms.get(p.rid);
+  if (!room) return;
+  await detach(pid, p, room);
+  p.rid = null;
+}
+
+async function handle(pid, msg) {
+  const p = players.get(pid);
+  if (!p) return;
+  if (msg.type === 'auth') return doAuth(p, msg);
+  if (msg.type === 'quick') return quickMatch(pid, p, msg);
+  if (msg.type === 'leave_room') return leaveRoom(pid, p);
+  if (msg.type === 'tonj_rooms_list') {          // قائمة طنج: بدون الغرف الخاصة ومع مبلغ الدخول
+    const list = [];
+    rooms.forEach((r, id) => {
+      if (r.type === 'tonj' && r.status === 'waiting' && !r.private) list.push({ id, count: r.seats.length, max: 2, stake: r.stake || 0 });
+    });
+    sendTo(p, { type: 'tonj_rooms', list });
+    return;
+  }
+  if (msg.type === 'create_room' || msg.type === 'tonj_create_room') return enterRoom(pid, p, msg, true);
+  if (msg.type === 'join_room' || msg.type === 'tonj_join_room') return enterRoom(pid, p, msg, false);
+  return coreHandle(pid, msg);
+}
+
+function coreHandle(pid, msg) {
   const p = players.get(pid);
   if (!p) return;
 
@@ -281,28 +471,47 @@ function handle(pid, msg) {
   if (msg.type==='rooms_list') {
     const list=[];
     rooms.forEach((r,id)=>{
-      if(r.type==='million'&&r.status==='waiting')
-        list.push({id,count:r.seats.length,max:r.cfg.maxPlayers,minBet:r.cfg.minBet,isTournament:r.isTournament,entryCost:r.entryCost});
+      if(r.type==='million'&&r.status==='waiting'&&!r.private)
+        list.push({id,count:r.seats.length,max:r.cfg.maxPlayers,minBet:r.cfg.minBet,isTournament:r.isTournament,entryCost:r.entryCost,stake:r.stake||0});
     });
     p.ws.send(JSON.stringify({type:'rooms',list}));
     return;
   }
 }
 
-function disconnect(pid) {
+// فصل لاعب عن غرفته: رد الرسوم لو ما بدأت، تفويض طنج/دقيقة، وتنظيف الغرفة
+async function detach(pid, p, room) {
+  if (Tonj && room.type==='tonj') Tonj.handleTonjDisconnect(pid, p, room);
+  if (Minute && room.type==='minute') { try { Minute.handleMinuteDisconnect(pid, p, room); } catch(e) { console.error(e); } }
+  const refund = room.stake && room.status === 'waiting' && !room.settled ? refundPlayer(room, pid) : null;
+  room.unseat(pid);
+  if (room.hostId === pid && room.seats.length) room.hostId = room.seats[0].id;   // الغرفة ما تعلق بدون مضيف
+  room.bcast({type:'player_left',pid,name:p.name});
+  if (!room.seats.length) {
+    if (room.clearTimer) room.clearTimer();
+    room.dead = true;
+    // كل اللاعبين طلعوا والرسوم لسا محجوزة (مباراة بدأت ولا انتهت) → نردها للجميع
+    if (room.stake && !room.settled) {
+      room.settled = true;
+      const rest = Object.entries(room.paid || {});
+      room.paid = {};
+      rest.forEach(([pp, uid]) => finishPayout(room, pp, uid, room.stake, 'draw', room.type));
+    }
+    rooms.delete(room.id);
+  }
+  if (refund) await refund;
+}
+
+async function disconnect(pid) {
   const p=players.get(pid);
   if(p?.rid){
     const room=rooms.get(p.rid);
-    if(room){
-      if(Tonj && room.type==='tonj') Tonj.handleTonjDisconnect(pid, p, room);
-      if(Minute && room.type==='minute') { try { Minute.handleMinuteDisconnect(pid, p, room); } catch(e) { console.error(e); } }
-      room.unseat(pid);
-      room.bcast({type:'player_left',pid,name:p.name});
-      if(!room.seats.length) rooms.delete(p.rid);
-    }
+    if(room) await detach(pid, p, room);
   }
   players.delete(pid);
 }
+
+if (econ && econ.enabled) econ.recover().catch(e => console.error('recover', e.message));
 
 const PORT = process.env.PORT||3001;
 server.listen(PORT,()=>console.log(`✓ سيرفر BEE شغال على البورت ${PORT}`));

@@ -185,6 +185,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Tajawal'
 <link rel="stylesheet" href="../css/game-table.css">
 <link rel="stylesheet" href="../css/game-flow.css">
 <script src="../js/game-flow.js"></script>
+<script src="../js/game-net.js"></script>
 </head>
 <body>
 
@@ -576,6 +577,8 @@ let realOthersJoined = []; // آيدي أي لاعب حقيقي انضم فعل�
   showWaitPanel();
   updateWaitOverlay();
 
+  if (BeeNet.stake > 0 && BeeNet.mode) document.getElementById('waitType').textContent = 'مباراة بـ ' + BeeNet.stake.toLocaleString('en-US') + ' كوينز';
+  if (BeeNet.mode === 'bots') { setTimeout(() => startBotGame(), 0); return; }   // ضد البوتات: بدون سيرفر
   connectWS(roomId);
 })();
 
@@ -590,16 +593,22 @@ function connectWS(autoJoinRoom) {
   try {
     ws = new WebSocket(WS_URL);
     ws.onopen = () => {
+      BeeNet.hook(ws);
       ws.send(JSON.stringify({type:'set_name', name:myName}));
-      if (autoJoinRoom) {
-        send({type:'join_room', rid:autoJoinRoom, avatar:myAv});
-      } else {
-        // ننشئ غرفة تلقائياً بالخلفية بدون ما نطلب من اللاعب يختار شي
-        send({type:'create_room', avatar:myAv, cfg:{maxPlayers:desiredSeatCount, minBet:1000, startBal:100000}});
-      }
+      BeeNet.begin(send, {game:'million', avatar:myAv, legacy: () => {
+        if (autoJoinRoom) {
+          send({type:'join_room', rid:autoJoinRoom, avatar:myAv});
+        } else {
+          // ننشئ غرفة تلقائياً بالخلفية بدون ما نطلب من اللاعب يختار شي
+          send({type:'create_room', avatar:myAv, cfg:{maxPlayers:desiredSeatCount, minBet:1000, startBal:100000}});
+        }
+      }});
     };
     ws.onmessage = e => { try { handle(JSON.parse(e.data)); } catch(err){} };
-    ws.onclose = () => { setTimeout(() => connectWS(null), 3000); };
+    ws.onclose = () => {
+      if (!BeeNet.canReconnect()) { BeeNet.dropped(doLeave); return; }
+      setTimeout(() => connectWS(null), 3000);
+    };
     ws.onerror = () => {}; // تقدر تلعب مع بوتات محلياً حتى لو فشل الاتصال بالسيرفر
   } catch(e) {}
 }
@@ -739,6 +748,7 @@ function botDecide(p, str, minBet) {
 
 function startBotGame(totalPlayers) {
   clearTimeout(botTimer);
+  if (currentRoom && ws && ws.readyState===1) { send({type:'leave_room'}); currentRoom = null; }   // يرد الرسوم لو الغرفة ما بدأت
   if (!myId) myId = 'human'; // لازم يتعيّن — وإلا كل مقارنة "هل أنا الفائز" بالكود تنكسر
   const n = Math.max(4, Math.min(totalPlayers || 4, BOT_PROFILES.length + 1));
   const chosen = shuffleArray(BOT_PROFILES).slice(0, n - 1);
@@ -946,13 +956,14 @@ function showBotResult() {
 // ═══════════════════════════════════════
 
 // ── شاشة نهاية اللعبة (الفائز بالمليون) عبر BeeFlow ──
-function showFinalResult(winnerName, winnerIsMe, sub) {
+function showFinalResult(winnerName, winnerIsMe, sub, coinRes) {
   const sorted = seats.slice().sort((a,b) => b.bal - a.bal);
   BeeFlow.result({
+    coin: coinRes ? coinRes.coin : undefined,
     kicker: winnerIsMe ? 'فزت بالمباراة' : 'انتهت المباراة',
     title: winnerIsMe ? 'أنت' : winnerName,
-    sub: sub || '',
-    tone: winnerIsMe ? 'win' : 'lose',
+    sub: (coinRes && coinRes.sub) || sub || '',
+    tone: coinRes && coinRes.coin.tone==='' ? 'draw' : (winnerIsMe ? 'win' : 'lose'),
     prop: winnerIsMe ? 'trophy' : 'cards',
     rows: sorted.map((p,i) => ({
       pos: i+1, name: p.id===myId ? 'أنت' : p.name, avatar: p.avatar,
@@ -1089,13 +1100,17 @@ function handle(msg) {
    showToast('' + msg.name + ' خرج');
       break;
     case 'game_over':
-      showFinalResult(msg.wname, msg.wid===myId, msg.isTournament ? 'الجائزة ' + fmt(msg.prize) + ' كوينز' : 'وصل المليون');
+      showFinalResult(msg.wname, msg.wid===myId, msg.isTournament ? 'الجائزة ' + fmt(msg.prize) + ' كوينز' : 'وصل المليون', BeeNet.coinResult(msg, myId));
       playSound(msg.winners && msg.winners[0]?.id !== myId ? 'lose' : 'win');
       break;
     case 'chat_msg':
       addGameChatMsg(msg.name, msg.text, msg.av);
       break;
     case 'err':
+      if (BeeNet.mode && BeeNet.mode !== 'bots' && !currentRoom && !BeeFlow.isOpen()) {
+        BeeFlow.result({kicker:'تعذّر الدخول', title: msg.msg, tone:'lose', prop:'shield', primary:{label:'العودة للرئيسية', fn: doLeave}});
+        break;
+      }
    showToast('' + msg.msg);
       break;
   }
@@ -1636,7 +1651,7 @@ function cancelExit() {
 function doLeave() {
   clearTimeout(botTimer);
   botGame = null; myCards = []; seats = [];
-  if(ws && ws.readyState===1) send({type:'leave'});
+  if(ws && ws.readyState===1) send({type:'leave_room'});
   currentRoom = null; isHost = false;
   hideOverlay('goOverlay'); hideOverlay('resOverlay'); hideOverlay('cdOverlay');
   document.getElementById('exitConfirm').classList.remove('show');

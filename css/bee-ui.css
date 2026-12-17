@@ -426,3 +426,32 @@ body.bs-on .bs-sheet{transform:none;visibility:visible;transition-delay:0s}
 .lb-sc img{width:16px;height:16px;vertical-align:-3px;margin-inline-start:4px}
 .lb-sc small{font:400 11px 'Tajawal',sans-serif;color:var(--slate)}
 .lb-adm{flex:none;border:1px solid var(--line-strong);background:transparent;color:var(--slate);border-radius:8px;font:700 11px 'Tajawal',sans-serif;padding:4px 8px;cursor:pointer}
+
+
+/* ============================================================
+   لوبي المباراة (lb-*)
+   ============================================================ */
+.lb{display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+.lb-bal{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;background:var(--surface-1);border:1px solid var(--line);font:500 14px/1 'Tajawal',sans-serif;color:var(--slate)}
+.lb-bal b{display:inline-flex;align-items:center;gap:6px;color:var(--bone);font:700 18px/1 'Tajawal',sans-serif;direction:ltr}
+.lb-coin{width:18px;height:18px;object-fit:contain;flex:none}
+.lb-h{font:700 13px/1 'Tajawal',sans-serif;color:var(--slate);margin-top:4px}
+.lb>.gs-btn{flex:none}
+.lb-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.lb-chip{grid-column:span 2}
+.lb-chip:nth-child(n+4){grid-column:span 3}
+.lb-chip{height:52px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--bone);font:700 16px/1 'Tajawal',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr}
+.lb-chip.on{background:rgba(226,176,76,.14);border-color:var(--bee);color:var(--bee-hi);box-shadow:inset 0 0 0 1px var(--bee)}
+.lb-chip:disabled{opacity:.35;cursor:default}
+.lb-chip:active:not(:disabled){transform:translateY(1px)}
+.lb-prize,.lb-note{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font:500 14px/1.4 'Tajawal',sans-serif}
+.lb-prize{background:rgba(226,176,76,.08);border:1px solid rgba(226,176,76,.28);color:var(--slate)}
+.lb-prize b{display:inline-flex;align-items:center;gap:6px;color:var(--bee-hi);font:700 18px/1 'Tajawal',sans-serif;direction:ltr}
+.lb-note{justify-content:center;color:var(--slate);border:1px dashed var(--line-strong)}
+.lb .gs-acts .gs-btn{height:48px;font-size:15px}
+.lb-rooms{display:flex;flex-direction:column;gap:8px}
+.lb-room{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:12px;background:var(--surface-1);border:1px solid var(--line);color:var(--bone);cursor:pointer;font:inherit}
+.lb-rn{flex:1;text-align:start;font:700 15px/1 'Tajawal',sans-serif}
+.lb-rc{color:var(--slate);font:500 13px/1 'Tajawal',sans-serif;direction:ltr}
+.lb-rs{display:inline-flex;align-items:center;gap:5px;min-width:64px;justify-content:flex-end;color:var(--bee-hi);font:700 14px/1 'Tajawal',sans-serif;direction:ltr}
+.lb-room:active{transform:scale(.98)}

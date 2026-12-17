@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>طنج</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="../js/cards.js"></script>
 <script src="../js/table-layout.js"></script>
 <style>
@@ -25,6 +27,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);
 <link rel="stylesheet" href="../css/game-table.css">
 <link rel="stylesheet" href="../css/game-flow.css">
 <script src="../js/game-flow.js"></script>
+<script src="../js/game-net.js"></script>
 <style>
 /* ══ طنج على الطاولة المشتركة ══ */
 #game{--cw:52px;--ch:73px;--dock:208px;--tjt:58px;--tjb:24px;--tjx:26px;--fc:4;--fg:8px;--g:8px}
@@ -243,6 +246,7 @@ let oppInviteName = null, oppInviteAvatar = null;
   tjFit();
   updateWaitPanel();
   window.addEventListener('resize', ()=>{ tjFit(); if(state) renderBoard(); else updateWaitPanel(); });
+  if(BeeNet.mode==='bots'){ setTimeout(()=>startTonjNow(), 0); return; }   // ضد البوت: بدون سيرفر
   connectWS(room);
 })();
 
@@ -258,12 +262,19 @@ function connectWS(joinRid){
   try{
     ws = new WebSocket(WS_URL);
     ws.onopen = ()=>{
+      BeeNet.hook(ws);
       send0({type:'set_name', name: myName});
-      if(joinRid) send0({type:'tonj_join_room', rid: joinRid, avatar: myAv});
-      else send0({type:'tonj_create_room', avatar: myAv});
+      BeeNet.begin(send0, {game:'tonj', avatar:myAv, legacy: ()=>{
+        if(joinRid) send0({type:'tonj_join_room', rid: joinRid, avatar: myAv});
+        else send0({type:'tonj_create_room', avatar: myAv});
+      }});
     };
     ws.onmessage = e=>{ try{ handle(JSON.parse(e.data)); }catch(err){} };
-    ws.onclose = ()=>{ setTimeout(()=>connectWS(null), 3000); };
+    ws.onclose = ()=>{
+      if(botMode) return;
+      if(!BeeNet.canReconnect()){ BeeNet.dropped(leaveRoom); return; }
+      setTimeout(()=>connectWS(null), 3000);
+    };
     ws.onerror = ()=>{};
   }catch(e){ setTimeout(()=>connectWS(null),2000); }
 }
@@ -271,9 +282,10 @@ function connectWS(joinRid){
 function updateWaitPanel(){
   const statusEl = document.getElementById('waitStatus');
   if(!statusEl) return;
-  statusEl.textContent = desiredOpponentJoined
+  const stakeTxt = (BeeNet.stake>0 && BeeNet.mode && BeeNet.mode!=='bots') ? 'مباراة بـ ' + BeeNet.stake.toLocaleString('en-US') + ' كوينز، ' : '';
+  statusEl.textContent = stakeTxt + (desiredOpponentJoined
     ? 'انضم خصمك، تقدر تبدأ الآن'
-    : 'العب ضد البوت الآن، أو انتظر خصمًا حقيقيًا';
+    : 'العب ضد البوت الآن، أو انتظر خصمًا حقيقيًا');
   const joined = desiredOpponentJoined ? [{id:'opp_wait', name:oppInviteName||'لاعب', avatar:oppInviteAvatar||'😊'}] : [];
   tjFit();
   renderTablePlaceholders(document.getElementById('oppSeats'), 2, joined, myId);
@@ -627,10 +639,14 @@ function handle(msg){
 
     case 'tonj_game_over':
       if(botMode) break;
-      showOver(msg.wid, msg.wname, msg.reason);
+      showOver(msg.wid, msg.wname, msg.reason, BeeNet.coinResult(msg, myId));
       break;
 
     case 'err':
+      if(BeeNet.mode && BeeNet.mode!=='bots' && !currentRid && !BeeFlow.isOpen()){
+        BeeFlow.result({kicker:'تعذّر الدخول', title: msg.msg, tone:'lose', prop:'shield', primary:{label:'العودة للرئيسية', fn: leaveRoom}});
+        break;
+      }
       toast(msg.msg);
       break;
 
@@ -1041,7 +1057,7 @@ function oppSeatInfo(){
              : (typeof botSeats !== 'undefined' ? botSeats : []);
   return list.find(x => x.id !== myId) || null;
 }
-function showOver(wid, wname, reason){
+function showOver(wid, wname, reason, coinRes){
   const o = oppSeatInfo();
   const isWinner = wid === myId;
   const mine = {name: myName, avatar: myAv};
@@ -1049,8 +1065,8 @@ function showOver(wid, wname, reason){
   const row = (p, win, tag) => ({name: p.name, avatar: p.avatar, win, tag});
   const exit = {label: 'العودة للرئيسية', fn: goLobby};
   if(reason==='stalemate_draw'){
-    BeeFlow.result({kicker:'تعادل', title:'لا فائز', sub:'وصلت اللعبة إلى طريق مسدود بلا حركات ممكنة للطرفين',
-      tone:'draw', rows:[row(mine,false,'تعادل'), row(theirs,false,'تعادل')], primary: exit});
+    BeeFlow.result({kicker:'تعادل', title:'لا فائز', sub:'وصلت اللعبة إلى طريق مسدود بلا حركات ممكنة للطرفين' + (coinRes ? '، أُعيدت رسومك كاملة' : ''),
+      coin: coinRes ? coinRes.coin : undefined, tone:'draw', rows:[row(mine,false,'تعادل'), row(theirs,false,'تعادل')], primary: exit});
     return;
   }
   let sub = isWinner ? `أحسنت يا ${myName}` : `فاز ${wname}`;
@@ -1059,7 +1075,7 @@ function showOver(wid, wname, reason){
   BeeFlow.result({
     kicker: isWinner ? 'فزت بالمباراة' : 'انتهت المباراة',
     title: isWinner ? myName : wname,
-    sub, tone: isWinner ? 'win' : 'lose',
+    sub, coin: coinRes ? coinRes.coin : undefined, tone: isWinner ? 'win' : 'lose',
     rows: isWinner ? [row(mine,true,'الفائز'), row(theirs,false,'')] : [row(theirs,true,'الفائز'), row(mine,false,'')],
     primary: exit
   });

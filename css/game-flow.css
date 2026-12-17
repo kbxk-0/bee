@@ -19,6 +19,8 @@
 .bf-name{font-size:24px;font-weight:700;margin:1px 0;line-height:1.25}
 .bf-sub{font-size:13px;color:var(--bf-slate)}
 .bf-tone-lose .bf-kick{color:var(--bf-slate)}
+.bf-cl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;padding:12px 14px;border-radius:12px;background:rgba(226,176,76,.08);border:1px solid rgba(226,176,76,.28);font-size:14px;font-weight:500}
+.bf-cl .bf-val{font-size:20px}
 .bf-rows{margin-top:2px}
 .bf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 4px;border-top:1px solid var(--bf-line)}
 .bf-pos{width:22px;text-align:center;font-weight:700;color:var(--bf-slate);font-size:14px;flex:none}

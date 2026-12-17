@@ -124,15 +124,17 @@ const GAME_FILES = {
   minute:  'games/minute-game.html',
 };
 
-function showFriendlyGamePopup(gameId) {
+function showFriendlyGamePopup(gameId, extra) {
   const game = GAMES_LIST.find(g => g.id === gameId);
   const gameFile = GAME_FILES[gameId];
   if (game && typeof bgPushRecent === 'function') bgPushRecent(gameId);
   if (!game || !gameFile) { showSection('games'); return; }
+  // مليون وطنج: يفتح لوبي المباراة أولًا (مبلغ الدخول / غرفة خاصة / بوتات)
+  if (!extra && (gameId === 'million' || gameId === 'tonj') && typeof beeLobby !== 'undefined') { beeLobby.open(gameId); return; }
 
   const fallbackAvatar = savedAvatarColor || '😎';
   const goToGame = (avatarParam) => {
-    window.location.href = `${gameFile}?name=${encodeURIComponent(currentUsername)}&avatar=${encodeURIComponent(avatarParam)}`;
+    window.location.href = `${gameFile}?name=${encodeURIComponent(currentUsername)}&avatar=${encodeURIComponent(avatarParam)}` + (extra ? '&' + extra : '');
   };
   const user = auth.currentUser;
   if (user) {

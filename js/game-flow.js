@@ -2,6 +2,7 @@
 //  js/game-flow.js — واجهة موحّدة لشاشات «ما بعد اللعب» في كل الألعاب
 //  BeeFlow.result({ kicker, title, sub, tone:'win'|'lose'|'draw', prop,
 //                   rows:[{pos,name,sub,avatar,value,valueTone,unit,tag,win,cards:[HTMLElement]}],
+//                   coin:{label,value,tone:'pos'|'neg'|''},   ← سطر الكوينز (جائزة/رسوم)
 //                   primary:{label,fn}, secondary:{label,fn}, autoClose })
 //  BeeFlow.hide()
 //  unit: 'chip' (رقاقات اللعبة) أو 'coin' (كوينز الحساب)
@@ -51,6 +52,7 @@
       '<div class="bf-win"><img src="' + BeeFlow.base + (o.prop || PROP[tone] || 'trophy') + '.webp" alt="">' +
         '<div><div class="bf-kick">' + esc(o.kicker || '') + '</div><div class="bf-name">' + esc(o.title || '') + '</div>' +
         (o.sub ? '<div class="bf-sub">' + esc(o.sub) + '</div>' : '') + '</div></div>' +
+      (o.coin ? '<div class="bf-cl"><span>' + esc(o.coin.label || '') + '</span><div class="bf-val ' + (o.coin.tone || '') + '">' + esc(o.coin.value) + '<img class="bf-coin" src="' + BeeFlow.base + 'coin.webp" alt=""></div></div>' : '') +
       (rows ? '<div class="bf-rows">' + rows + '</div>' : '') +
       '<div class="bf-acts">' +
         (o.secondary ? '<button class="bf-btn sec" data-k="s">' + esc(o.secondary.label) + '</button>' : '') +
