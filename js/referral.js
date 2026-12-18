@@ -20,114 +20,34 @@ function generateReferralCode(uid) {
 
 // ===== عرض صفحة الإحالة =====
 function openReferral() {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  saveModalSnapshot();
-  modal.style.display = 'flex';
-  content.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px">جاري التحميل...</div>';
-
   const user = auth.currentUser; if (!user) return;
+  const body = beeSheet.open('نظام الإحالة', '<div class="sh-load">جارٍ التحميل…</div>', { tall: true });
   const myCode = generateReferralCode(user.uid);
+  const fmt = n => Number(n || 0).toLocaleString('en-US');
 
   db.ref('referrals/' + user.uid).once('value', snap => {
-    const data    = snap.val() || {};
-    const invited = data.invited || [];
-    const earned  = data.totalEarned || 0;
+    const data = snap.val() || {};
+    const invited = Array.isArray(data.invited) ? data.invited : Object.values(data.invited || {});
+    const earned = data.totalEarned || 0;
 
-    content.innerHTML = `
-      <div style="text-align:right">
-        <h3 style="margin:0 0 14px;color:#E2B04C;font-size:15px"> نظام الإحالة</h3>
+    body.innerHTML =
+      '<div class="rf-code"><small>كود الإحالة الخاص بك</small><b dir="ltr">' + myCode + '</b>' +
+        '<div class="rf-btns"><button class="ep-save sm" onclick="copyReferralCode(\'' + myCode + '\')">نسخ الكود</button>' +
+        '<button class="ep-btn" onclick="shareReferral(\'' + myCode + '\')">مشاركة</button></div></div>' +
 
-        <!-- كودك -->
-        <div style="background:linear-gradient(135deg,rgba(226,176,76,.15),rgba(226,176,76,.08));
-          border:1px solid rgba(226,176,76,.35);border-radius:16px;padding:16px;
-          text-align:center;margin-bottom:14px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">كود الإحالة الخاص بك</div>
-          <div style="font-size:26px;font-weight:900;color:#E2B04C;letter-spacing:4px;
-            font-family:monospace;margin-bottom:12px">${myCode}</div>
-          <div style="display:flex;gap:8px;justify-content:center">
-            <button onclick="copyReferralCode('${myCode}')"
-              style="padding:8px 20px;background:#E2B04C;
-                color:#0B0B0D;border:none;border-radius:10px;font-weight:900;
-                cursor:pointer;font-family:inherit;font-size:12px">
-               نسخ الكود
-            </button>
-            <button onclick="shareReferral('${myCode}')"
-              style="padding:8px 16px;background:rgba(226,176,76,.15);color:#E2B04C;
-                border:1px solid rgba(226,176,76,.3);border-radius:10px;font-weight:700;
-                cursor:pointer;font-family:inherit;font-size:12px">
-               مشاركة
-            </button>
-          </div>
-        </div>
+      '<div class="sh-big" style="margin-top:12px"><div><b>' + fmt(invited.length) + '</b><small>مدعو</small></div><div><b>' + fmt(earned) + '</b><small>كوينز مكتسبة</small></div><div><b>' + fmt(REFERRAL_BONUS_INVITER) + '</b><small>لكل دعوة</small></div></div>' +
 
-        <!-- الإحصائيات -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
-          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
-            border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:24px;font-weight:900;color:#2ed573">${invited.length}</div>
-            <div style="font-size:10px;color:#8B8B94;margin-top:3px">مستخدم مدعو</div>
-          </div>
-          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
-            border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:24px;font-weight:900;color:#E2B04C"> ${earned}</div>
-            <div style="font-size:10px;color:#8B8B94;margin-top:3px">كوينز مكتسبة</div>
-          </div>
-        </div>
+      '<div class="sh-t">كيف تعمل؟</div><div class="sh-grp">' +
+        '<div class="rf-step"><i>1</i><span>شارك كودك مع أصدقائك</span></div>' +
+        '<div class="rf-step"><i>2</i><span>يدخلون الكود خلال 7 أيام من إنشاء حسابهم</span></div>' +
+        '<div class="rf-step"><i>3</i><span>تحصل على ' + fmt(REFERRAL_BONUS_INVITER) + ' كوينز ويحصلون على ' + fmt(REFERRAL_BONUS_INVITED) + '</span></div></div>' +
 
-        <!-- كيف يعمل -->
-        <div style="background:rgba(255,255,255,.03);border-radius:12px;padding:12px;margin-bottom:14px">
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">كيف يعمل؟</div>
-          ${[
-            ['1', 'شارك كودك مع أصدقائك'],
-            ['2', 'يدخلون الكود عند التسجيل'],
-            ['3', `أنت تحصل على  ${REFERRAL_BONUS_INVITER} وهم يحصلون على  ${REFERRAL_BONUS_INVITED}`],
-          ].map(([n, t]) => `
-            <div style="display:flex;align-items:center;gap:10px;padding:5px 0;
-              border-bottom:1px solid rgba(255,255,255,.04)">
-              <div style="width:22px;height:22px;border-radius:50%;background:rgba(226,176,76,.2);
-                color:#E2B04C;font-size:11px;font-weight:900;display:flex;
-                align-items:center;justify-content:center;flex-shrink:0">${n}</div>
-              <div style="font-size:12px;color:#b0a0d0">${t}</div>
-            </div>`).join('')}
-        </div>
+      (invited.length ? '<div class="sh-t">آخر من دعيتهم</div><div class="sh-grp">' +
+        invited.slice(-5).reverse().map(inv => '<div class="sh-rec"><span>' + escapeHTML(inv.username || 'مستخدم') + '</span><b class="win" dir="ltr">+' + fmt(REFERRAL_BONUS_INVITER) + '</b></div>').join('') + '</div>' : '') +
 
-        <!-- قائمة المدعوين -->
-        ${invited.length ? `
-          <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">المستخدمون الذين دعوتهم</div>
-          <div style="display:flex;flex-direction:column;gap:5px">
-            ${invited.slice(-5).reverse().map(inv => `
-              <div style="display:flex;align-items:center;gap:8px;padding:8px;
-                background:rgba(46,213,115,.05);border:1px solid rgba(46,213,115,.15);
-                border-radius:10px;font-size:12px">
-                <span style="color:#2ed573">✓</span>
-                <span style="color:#F4F1EA">${escapeHTML(inv.username || 'مستخدم')}</span>
-                <span style="color:#8B8B94;font-size:10px;margin-right:auto">
-                  +${REFERRAL_BONUS_INVITER} 
-                </span>
-              </div>`).join('')}
-          </div>
-        ` : ''}
-
-        <!-- إدخال كود الإحالة -->
-        ${!data.usedCode ? `
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)">
-            <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">هل دعاك أحد؟ أدخل كوده</div>
-            <div style="display:flex;gap:8px">
-              <input type="text" id="ref-code-input" placeholder="BEE..."
-                class="input-field" style="flex:1;font-size:13px;text-transform:uppercase;letter-spacing:2px">
-              <button onclick="useReferralCode()"
-                style="padding:0 16px;background:#2ed573;color:black;border:none;
-                  border-radius:8px;font-weight:900;cursor:pointer;font-family:inherit">
-                تطبيق
-              </button>
-            </div>
-          </div>` : `
-          <div style="margin-top:12px;font-size:11px;color:#2ed573;text-align:center">
-             استخدمت كود إحالة بالفعل
-          </div>`}
-      </div>`;
+      (!data.usedCode
+        ? '<div class="sh-t">هل دعاك أحد؟</div><div class="pf-bioedit" style="margin:0"><input type="text" id="ref-code-input" placeholder="BEE0000" dir="ltr" style="text-transform:uppercase;letter-spacing:2px;text-align:center"><button onclick="useReferralCode()">تطبيق</button></div>'
+        : '<div class="ep-note" style="margin-top:16px">استخدمت كود إحالة من قبل</div>');
   });
 }
 

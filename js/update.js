@@ -60,8 +60,7 @@ function showUpdateModal({ title, message, version, url, forced }) {
       box-shadow:0 0 60px rgba(226,176,76,.15)">
 
       <!-- أيقونة -->
-      <div style="font-size:56px;margin-bottom:12px;
-        filter:drop-shadow(0 0 20px rgba(226,176,76,.5))">🚀</div>
+      <div style="color:#E2B04C;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(226,176,76,.5))">${BeeIco('rocket', 56)}</div>
 
       <!-- العنوان -->
       <div style="font-size:1.2rem;font-weight:900;color:#E2B04C;margin-bottom:8px">

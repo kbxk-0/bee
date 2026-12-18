@@ -72,6 +72,7 @@ function createWalletApi(econ, opts) {
   const ops = {
     // أول دخول: رصيد ترحيبي لمرة واحدة + فهرس كود الإحالة
     async init(uid) {
+      await absorbLegacy(uid);                                           // رصيد النظام القديم (إن وُجد) يدخل المحفظة قبل أي شيء
       let granted = false;
       await db().ref('wallets/' + uid).transaction(w => {
         granted = false;
@@ -349,25 +350,36 @@ function createWalletApi(econ, opts) {
     return true;
   }
 
-  // نقل أرصدة النظام القديم (users/<uid>/coins) إلى المحافظ — مرة لكل حساب
+  // يضيف رصيد النظام القديم (users/<uid>/coins) إلى المحفظة مرة واحدة فقط، ثم يحذف الحقل القديم.
+  // مهم: الحقل القديم لا يُحذف أبدًا قبل ما يُحسب في المحفظة (حتى لو المحفظة موجودة مسبقًا).
+  async function absorbLegacy(uid) {
+    const legacy = await val('users/' + uid + '/coins');
+    if (typeof legacy !== 'number') return false;
+    let moved = false;
+    const result = await db().ref('wallets/' + uid).transaction(w => {
+      moved = false;
+      w = w || {};
+      if (w.migrated) return w;                                          // سبق وحُسب
+      moved = true;
+      return Object.assign({}, w, {
+        coins: (typeof w.coins === 'number' ? w.coins : 0) + legacy * CFG.LEGACY_MULT,
+        welcomed: true, migrated: true
+      });
+    });
+    if (!result.committed) throw new Error('migration not committed for ' + uid);   // لا نحذف القديم لو ما انحفظ
+    await db().ref('users/' + uid + '/coins').remove();
+    return moved;
+  }
+
+  // نقل أرصدة النظام القديم إلى المحافظ — آمن للتكرار
   async function migrate() {
     const snap = await db().ref('users').once('value');
     const users = snap.val() || {};
     let n = 0;
     for (const uid of Object.keys(users)) {
-      const u = users[uid] || {};
       await db().ref('referral_codes/' + referralCode(uid)).set(uid);
-      if (typeof u.coins !== 'number') continue;                       // حساب جديد: يأخذ الرصيد الترحيبي عند أول دخول
-      let moved = false;
-      await db().ref('wallets/' + uid).transaction(w => {
-        moved = false;
-        if (w && typeof w.coins === 'number') return w;               // عنده محفظة
-        const legacy = u.coins;
-        moved = true;
-        return { coins: legacy * CFG.LEGACY_MULT, welcomed: true, migrated: true };
-      });
-      if (moved) n++;
-      await db().ref('users/' + uid + '/coins').remove();                 // الحقل القديم يُحذف (الرصيد صار بالمحفظة فقط)
+      if (typeof (users[uid] || {}).coins !== 'number') continue;        // حساب جديد: يأخذ الرصيد الترحيبي عند أول دخول
+      try { if (await absorbLegacy(uid)) n++; } catch (e) { console.error('migrate', uid, e.message); }
     }
     if (n) console.log('💼 نُقلت ' + n + ' محفظة من النظام القديم');
     return n;

@@ -227,6 +227,17 @@
         ".write": "auth != null && (data.child('participants').child(auth.uid).val() === true || !data.exists())"
       }
     },
+    "inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$convId": {
+          ".write": "auth != null && (auth.uid === $uid || (root.child('conversations').child($convId).child('participants').child($uid).val() === true && root.child('conversations').child($convId).child('participants').child(auth.uid).val() === true))",
+          "unread": { ".validate": "newData.isNumber()" },
+          "last": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 30" }
+        }
+      }
+    },
     "rooms": {
       ".read": "auth != null",
       ".write": "auth != null"

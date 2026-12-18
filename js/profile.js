@@ -33,14 +33,6 @@ function refreshProfilePage() {
   if (_profilePageUid && document.getElementById('profile-page')) viewProfile(_profilePageUid, true);
 }
 
-// يفتح نافذة فرعية (إحصائيات، إنجازات، ...) فوق الصفحة، وزر «إغلاق» يرجعك لها
-function profileSub(fnName, arg) {
-  const fn = window[fnName]; if (typeof fn !== 'function') return;
-  resetModalStack();
-  fn(arg);
-  resetModalStack();
-}
-
 function pfRow(icon, title, sub, onclick, opts) {
   opts = opts || {};
   const tap = onclick && !opts.disabled;
@@ -112,19 +104,21 @@ function viewProfile(uid, silent) {
     if (isMe) {
       rows += pfRow('coin', 'رصيدك', '', null, { value: Number(typeof currentCoins !== 'undefined' ? currentCoins : 0).toLocaleString('en-US') });
       rows += pfRow('user', 'تعديل الاسم والصورة', '', 'showEditProfile()');
-      rows += pfRow('shirt', 'تجهيز الشخصية', 'الألقاب والإطارات والمؤثرات', "profileSub('openLoadout')");
-      rows += pfRow('link', 'نظام الإحالة', '', "profileSub('openReferral')");
+      rows += pfRow('shirt', 'تجهيز الشخصية', 'ألقابك ومشترياتك', 'openLoadout()');
+      rows += pfRow('link', 'نظام الإحالة', '', 'openReferral()');
     } else {
       rows += '<div id="pf-friend-slot">' + pfRow('plus', 'إضافة صديق', '', "pfAddFriend('" + uid + "','" + qName + "')") + '</div>';
       const pmOff = u.privacy && u.privacy.allowPM === false;
       const giftOff = u.privacy && u.privacy.allowGifts === false;
       rows += pfRow('chat', 'رسالة خاصة', pmOff ? 'اللاعب أغلق الرسائل الخاصة' : '', "startConversationWith('" + uid + "','" + qName + "');closeProfilePage()", { disabled: pmOff });
       rows += pfRow('gift', 'إرسال هدية', giftOff ? 'اللاعب لا يستقبل هدايا' : '', "openGiftPicker('" + uid + "','" + qName + "')", { disabled: giftOff });
+      rows += pfRow('coin', 'تحويل كوينز', 'ضريبة 5%', "openTransfer('" + uid + "','" + qName + "')");
     }
     const statsOff = !isMe && u.privacy && u.privacy.showStats === false;
     rows += pfRow('chart', 'إحصائيات الألعاب', statsOff ? 'اللاعب أخفى إحصائياته' : 'فوز، خسارة، آخر المباريات', "showPlayerStats('" + uid + "')", { disabled: statsOff });
     rows += pfRow('cup', 'الإنجازات', '', "showAchievements('" + uid + "')");
     if (isMe) rows += pfRow('sliders', 'الإعدادات', '', 'closeProfilePage();openSettings()');
+    if ((isAdmin || (typeof isChatMod !== 'undefined' && isChatMod)) && !isMe) rows += pfRow('sliders', 'أدوات الإشراف', 'كتم أو حظر من الشات', "openModTools('" + uid + "','" + qName + "')", { danger: true });
     if (isAdmin && !isMe) rows += pfRow('coin', 'منح كوينز', 'للأدمن فقط', "adminGiveCoinsToUser('" + uid + "','" + qName + "')", { danger: true });
 
     page.innerHTML =
@@ -176,74 +170,47 @@ function saveFullProfile() {
 
 // ===== تعديل الاسم واللون (popup تعديل) =====
 function showEditProfile() {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  modal.style.display = 'flex';
+  const user = auth.currentUser; if (!user) return;
+  const body = beeSheet.open('تعديل الملف', '<div class="sh-load">جارٍ التحميل…</div>', { tall: true });
+  selectedAvatarColor = null; pendingPhotoURL = null;
 
-  const colors = ['#6c63ff','#ff6584','#2ed573','#ffd700','#00d2d3',
-                  '#ff4757','#E2B04C','#ff9f43','#1dd1a1','#54a0ff'];
-  const currentColor = getAvatarColor(currentUsername);
+  const colors = ['#6c63ff','#ff6584','#2ed573','#ffd700','#00d2d3','#ff4757','#E2B04C','#ff9f43','#1dd1a1','#54a0ff'];
 
-  // جلب الصورة الحالية لو موجودة
-  const user = auth.currentUser;
-  db.ref('users/' + user.uid + '/photoURL').once('value', snap => {
-    const photoURL = snap.val() || '';
+  Promise.all([
+    db.ref('users/' + user.uid).once('value'),
+    db.ref('wallets/' + user.uid + '/rename').once('value').catch(() => null)
+  ]).then(([us, rs]) => {
+    const u = us.val() || {};
+    const name = u.username || currentUsername || '';
+    const photoURL = u.photoURL || '';
+    const currentColor = u.avatarColor || getAvatarColor(name);
+    const rn = (rs && rs.val()) || {};
+    const price = 5000 * Math.pow(2, Math.min(rn.count || 0, 5));      // للعرض فقط — السيرفر هو من يحدّد
+    const waitMs = (rn.last || 0) + 7 * 86400000 - Date.now();
+    const waitDays = waitMs > 0 ? Math.ceil(waitMs / 86400000) : 0;
 
-    const avatarHtml = photoURL
-      ? `<img id="avatar-preview" src="${photoURL}"
-           style="width:72px;height:72px;border-radius:50%;object-fit:cover;
-             border:3px solid rgba(226,176,76,0.5);margin:0 auto 6px;display:block;cursor:pointer"
-           onclick="document.getElementById('photo-upload-input').click()">`
-      : `<div id="avatar-preview"
-           onclick="document.getElementById('photo-upload-input').click()"
-           style="width:72px;height:72px;border-radius:50%;background:${currentColor};
-             display:flex;align-items:center;justify-content:center;cursor:pointer;
-             font-size:28px;font-weight:bold;color:white;margin:0 auto 6px;
-             border:3px solid rgba(226,176,76,0.3)">
-           ${currentUsername.charAt(0).toUpperCase()}
-         </div>`;
+    const inner = photoURL
+      ? '<img id="avatar-preview" src="' + photoURL + '" alt="">'
+      : '<div id="avatar-preview" class="ep-letter" style="background:' + currentColor + '">' + escapeHTML(name.charAt(0).toUpperCase()) + '</div>';
 
-    content.innerHTML = `
-      <h3 style="margin:0 0 14px;color:var(--accent);font-size:15px"> تعديل الملف</h3>
+    body.innerHTML =
+      '<div class="ep-av" onclick="document.getElementById(\'photo-upload-input\').click()"><div class="ep-avi">' + inner + '</div></div>' +
+      '<input type="file" id="photo-upload-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">' +
+      '<div class="ep-btns"><button class="ep-btn" onclick="document.getElementById(\'photo-upload-input\').click()">تغيير الصورة</button>' +
+        (photoURL ? '<button class="ep-btn warn" onclick="removePhoto()">حذف الصورة</button>' : '') + '</div>' +
+      '<div id="upload-status" class="ep-note"></div>' +
 
-      ${avatarHtml}
+      '<div class="sh-t">لون الصورة</div>' +
+      '<div class="ep-colors">' + colors.map(c =>
+        '<button class="ep-sw' + (c === currentColor ? ' sel' : '') + '" data-color="' + c + '" style="--c:' + c + '" aria-label="لون" onclick="selectAvatarColor(\'' + c + '\')"></button>').join('') + '</div>' +
 
-      <div style="text-align:center;margin-bottom:14px">
-        <input type="file" id="photo-upload-input" accept="image/*"
-          style="display:none" onchange="handlePhotoUpload(this)">
-        <button onclick="document.getElementById('photo-upload-input').click()"
-          style="background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.3);
-            color:#E2B04C;padding:6px 16px;border-radius:10px;font-size:11px;
-            cursor:pointer;font-family:inherit;font-weight:700">
-           تغيير الصورة
-        </button>
-        ${photoURL ? `<button onclick="removePhoto()"
-          style="background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.3);
-            color:#ff4757;padding:6px 12px;border-radius:10px;font-size:11px;
-            cursor:pointer;font-family:inherit;font-weight:700;margin-right:6px">
-           حذف
-        </button>` : ''}
-        <div id="upload-status" style="font-size:10px;color:#8B8B94;margin-top:5px"></div>
-      </div>
+      '<div class="sh-t">اسم المستخدم</div>' +
+      '<input type="text" id="edit-username-input" class="ep-input" value="' + escapeHTML(name) + '" maxlength="15">' +
+      '<div class="ep-note">' + (waitDays
+        ? 'تغيير الاسم متاح بعد ' + waitDays + ' يوم'
+        : 'تغيير الاسم يكلّف ' + Number(price).toLocaleString('en-US') + ' كوينز (يتضاعف في كل مرة)') + '</div>' +
 
-      <div style="font-size:12px;color:#8B8B94;margin-bottom:8px;text-align:center">اختر لون الأفاتار</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px">
-        ${colors.map(c => `
-          <div onclick="selectAvatarColor('${c}')" data-color="${c}"
-            style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;
-              border:2px solid ${c === currentColor ? 'white' : 'transparent'};transition:transform .15s">
-          </div>`).join('')}
-      </div>
-
-      <div style="font-size:12px;color:#8B8B94;margin-bottom:6px;text-align:right">اسم المستخدم</div>
-      <input type="text" id="edit-username-input" value="${escapeHTML(currentUsername)}"
-        maxlength="15" class="input-field" style="margin-bottom:6px;text-align:center">
-      <div style="font-size:10px;color:#8B8B94;margin-bottom:14px;text-align:center">يمكن التغيير مرة كل 7 أيام</div>
-
-      <button onclick="saveProfile()" class="btn btn-primary btn-full" style="margin-bottom:8px">
-        حفظ التغييرات
-      </button>`;
+      '<button class="ep-save" onclick="saveProfile()">حفظ التغييرات</button>';
   });
 }
 
@@ -252,10 +219,8 @@ let selectedAvatarColor = null;
 function selectAvatarColor(color) {
   selectedAvatarColor = color;
   const preview = document.getElementById('avatar-preview');
-  if (preview) preview.style.background = color;
-  document.querySelectorAll('[data-color]').forEach(el => {
-    el.style.border = el.dataset.color === color ? '2px solid white' : '2px solid transparent';
-  });
+  if (preview && !(preview instanceof HTMLImageElement)) preview.style.background = color;
+  document.querySelectorAll('.ep-sw').forEach(el => el.classList.toggle('sel', el.dataset.color === color));
 }
 
 function saveProfile() {
@@ -290,7 +255,7 @@ function saveProfile() {
     }
     Toast.show(nameChanging ? ` تم تغيير اسمك! (- ${BeeWallet.fmt(price)} )` : ' تم حفظ التغييرات!', 'success');
     Sounds.play('success'); Haptic.success();
-    document.getElementById('profile-modal').style.display = 'none';
+    beeSheet.close();
     if (typeof refreshProfilePage === 'function') refreshProfilePage();
     selectedAvatarColor = null;
     pendingPhotoURL  = null;
@@ -327,7 +292,7 @@ function handlePhotoUpload(input) {
 
   const user = auth.currentUser; if (!user) return;
   const status = document.getElementById('upload-status');
-  if (status) status.textContent = '⏳ جاري المعالجة...';
+  if (status) status.textContent = 'جارٍ المعالجة…';
 
   const reader = new FileReader();
   reader.onload = e => {
@@ -358,7 +323,8 @@ function updateAvatarPreviewEl(src) {
     const img2 = document.createElement('img');
     img2.id = 'avatar-preview';
     img2.src = src;
-    img2.style.cssText = preview.style.cssText + 'object-fit:cover';
+    img2.className = preview.className;
+    img2.style.cssText = 'object-fit:cover';
     preview.replaceWith(img2);
   }
 }

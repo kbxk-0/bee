@@ -151,7 +151,7 @@ function loadPurchaseHistory() {
 
     box.innerHTML = entries.map(e => {
       const d = e.timestamp ? new Date(e.timestamp) : null;
-      const dateStr = d ? d.toLocaleDateString('ar', { day:'numeric', month:'short', year:'numeric' }) : '—';
+      const dateStr = d ? d.toLocaleDateString('ar-u-nu-latn', { day:'numeric', month:'short', year:'numeric' }) : '—';
       return `
         <div style="display:flex;align-items:center;justify-content:space-between;
           padding:9px 12px;background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:6px">

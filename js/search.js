@@ -1,6 +1,6 @@
 // ============================================================
 //  js/search.js — bee platform
-//  البحث العام: لاعبين + كلانات
+//  البحث العام: لاعبين + أندية
 // ============================================================
 
 function openSearch() {
@@ -23,14 +23,14 @@ function openSearch() {
       </button>
       <div style="flex:1;position:relative">
         <input type="text" id="global-search-input"
-          placeholder="ابحث عن لاعب أو كلان..."
+          placeholder="ابحث عن لاعب أو نادي..."
           autofocus
           oninput="handleGlobalSearch(this.value)"
           style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);
             color:white;border-radius:12px;padding:10px 40px 10px 12px;
             font-family:inherit;font-size:14px;box-sizing:border-box;outline:none">
         <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-          color:#8B8B94;font-size:16px;pointer-events:none">🔍</span>
+          color:#8B8B94;pointer-events:none;display:flex">${BeeIco('search', 18)}</span>
       </div>
     </div>
 
@@ -39,16 +39,16 @@ function openSearch() {
       <button id="filter-all"     onclick="setSearchFilter('all')"
         style="${filterBtnStyle(true)}">الكل</button>
       <button id="filter-players" onclick="setSearchFilter('players')"
-        style="${filterBtnStyle(false)}"> لاعبين</button>
+        style="${filterBtnStyle(false)}"> اللاعبين</button>
       <button id="filter-clans"   onclick="setSearchFilter('clans')"
-        style="${filterBtnStyle(false)}"> كلانات</button>
+        style="${filterBtnStyle(false)}"> الأندية</button>
     </div>
 
     <!-- النتائج -->
     <div id="search-results" style="flex:1;overflow-y:auto;padding:10px 14px">
       <div style="text-align:center;padding:60px 20px">
-        <div style="font-size:48px;margin-bottom:12px">🔍</div>
-        <div style="color:#8B8B94;font-size:13px">ابحث عن أي شخص أو كلان</div>
+        <div style="color:#E2B04C;margin-bottom:12px">${BeeIco('search', 44)}</div>
+        <div style="color:#8B8B94;font-size:13px">ابحث عن أي لاعب أو نادي</div>
       </div>
     </div>`;
 
@@ -135,7 +135,7 @@ function renderSearchResults(results, q) {
   if (!players.length && !clans.length) {
     res.innerHTML = `
       <div style="text-align:center;padding:50px 20px">
-        <div style="font-size:36px;margin-bottom:10px">😕</div>
+        <div style="color:#8B8B94;margin-bottom:10px">${BeeIco('empty', 36)}</div>
         <div style="color:#8B8B94;font-size:13px">لا نتائج لـ "${escapeHTML(q)}"</div>
       </div>`;
     return;
@@ -185,17 +185,17 @@ function renderSearchResults(results, q) {
     }).join('');
   }
 
-  // ── الكلانات ──
+  // ── الأندية ──
   if (clans.length) {
     if (players.length) html += `<div style="height:8px"></div>`;
     html += `<div style="font-size:11px;color:#8B8B94;margin-bottom:8px;font-weight:700">
-       كلانات (${clans.length})</div>`;
+       الأندية (${clans.length})</div>`;
 
-    const typeIcons = { open: '🔓', request: '📋', closed: '🔒' };
+    const typeIcons = { open: 'unlock', request: 'list', closed: 'lock' };
     const typeNames = { open: 'مفتوح', request: 'بطلب', closed: 'مغلق' };
 
     html += clans.map(c => {
-      const name        = escapeHTML(c.name || 'كلان');
+      const name        = escapeHTML(c.name || 'نادي');
       const highlighted = name.replace(
         new RegExp(escapeHTML(q), 'gi'),
         m => `<span style="color:#E2B04C;font-weight:900">${m}</span>`
@@ -215,13 +215,13 @@ function renderSearchResults(results, q) {
             <div style="font-size:14px;font-weight:700;color:#F4F1EA">[ ${highlighted} ]</div>
             <div style="font-size:11px;color:#8B8B94;margin-top:2px">
                ${c.memberCount||1} عضو
-              · ${typeIcons[c.type]||'🔓'} ${typeNames[c.type]||'مفتوح'}
+              · <span style="display:inline-flex;vertical-align:middle">${BeeIco(typeIcons[c.type]||'unlock', 12)}</span> ${typeNames[c.type]||'مفتوح'}
             </div>
           </div>
           ${alreadyIn
-            ? '<span style="font-size:11px;color:#2ed573;font-weight:700">كلانك </span>'
+            ? '<span style="font-size:11px;color:#2ed573;font-weight:700">ناديك</span>'
             : currentClan
-            ? '<span style="font-size:11px;color:#8B8B94">في كلان</span>'
+            ? '<span style="font-size:11px;color:#8B8B94">في نادي</span>'
             : c.type === 'open'
             ? `<button onclick="joinClanFromSearch('${c.id}','${escapeHTML(c.name)}')"
                 style="background:#2ed573;color:black;border:none;border-radius:8px;
@@ -234,7 +234,7 @@ function renderSearchResults(results, q) {
                   font-size:11px;padding:7px 12px;cursor:pointer;font-weight:900;font-family:inherit">
                 طلب
               </button>`
-            : '<span style="font-size:11px;color:#ff4757">🔒</span>'}
+            : '<span style="font-size:11px;color:#ff4757;display:inline-flex">' + BeeIco('lock', 14) + '</span>'}
         </div>`;
     }).join('');
   }

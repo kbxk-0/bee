@@ -151,7 +151,7 @@ auth.onAuthStateChanged((user) => {
       if (typeof sendNotification === 'function' && t.amount > 0)
         sendNotification(user.uid, 'transfer', 'تحويل كوينز', `استلمت ${t.amount}  من ${t.from}`);
       if (typeof sendNotification === 'function' && t.type === 'gift')
-        sendNotification(user.uid, 'gift', 'هدية جديدة!', `${t.from} أرسل لك ${t.giftEmoji} ${t.giftName}`);
+        sendNotification(user.uid, 'gift', 'هدية جديدة!', `${t.from} أرسل لك ${t.giftName}`);
     });
 
     // اشترك في تغييرات بيانات المستخدم في real-time
@@ -193,10 +193,10 @@ auth.onAuthStateChanged((user) => {
       const tournBtn = document.getElementById('tourn-btn');
       if (tournBtn) tournBtn.style.display = 'block';
       // مراقبة الرسائل غير المقروءة
-      db.ref('conversations').orderByChild('participants/' + user.uid).equalTo(true)
+      db.ref('inbox/' + user.uid)
         .on('value', snap => {
           let total = 0;
-          snap.forEach(s => { total += (s.val().unread?.[user.uid] || 0); });
+          snap.forEach(s => { total += ((s.val() || {}).unread || 0); });
           const dot = document.getElementById('inbox-dot');
           if (dot) dot.style.display = total > 0 ? 'block' : 'none';
         });

@@ -5,6 +5,7 @@
 //  BeeNet.hook(ws)                      ← يتابع رسائل السيرفر (wallet/hello)
 //  BeeNet.canReconnect() / BeeNet.dropped(exit)
 //  BeeNet.coinResult(msg, myId)         ← سطر الكوينز لشاشة النتيجة (أو null)
+//  الصوت: لو الرابط فيه voice=1 يُحمَّل js/game-voice.js تلقائيًا ويتصل بكل اللاعبين
 //  الرصيد والرسوم تُحسب في السيرفر فقط؛ هنا عرض وإرسال التوكن.
 // ============================================================
 (function (root) {
@@ -45,13 +46,26 @@
     o.legacy();
   }
 
+  // الصوت الجماعي: يُحمَّل فقط لو اللاعب اختار «بصوت» (voice=1) وليس ضد البوتات
+  const voiceWanted = q.get('voice') === '1' && mode !== 'bots';
+  let curWs = null, inRoom = false;
+  if (voiceWanted) {
+    const cs = document.currentScript;
+    const sc = document.createElement('script');
+    sc.src = (cs && cs.src ? cs.src.replace(/game-net\.js.*$/, '') : '../js/') + 'game-voice.js';
+    document.head.appendChild(sc);
+  }
+
   function hook(ws) {
+    curWs = ws; inRoom = false;
     ws.addEventListener('message', e => {
       try {
         const m = JSON.parse(e.data);
         if (m.type === 'wallet') staked = true;
+        if (m.type === 'room_created' || m.type === 'joined' || m.type === 'tonj_room_created' || m.type === 'tonj_joined') inRoom = true;
       } catch (err) {}
     });
+    if (voiceWanted && root.BeeVoice) root.BeeVoice.attach(ws, false);
   }
 
   // مباراة بكوينز: لا نعيد الاتصال تلقائيًا (إعادة الاتصال تنشئ غرفة جديدة)
@@ -75,5 +89,5 @@
     return { sub: 'ذهبت الجائزة للفائز', coin: { label: 'خسرت', value: '-' + fmt(msg.stake), tone: 'neg' } };
   }
 
-  root.BeeNet = { mode, stake, room, begin, hook, canReconnect, dropped, coinResult };
+  root.BeeNet = { mode, stake, room, begin, hook, canReconnect, dropped, coinResult, voice: voiceWanted, ws: () => curWs, inRoom: () => inRoom };
 })(window);

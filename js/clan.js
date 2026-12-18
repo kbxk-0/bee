@@ -9,9 +9,9 @@
 // ============================================================
 
 const CLUB_TYPES = {
-  open:    { label: 'مفتوح', icon: '🔓', desc: 'ينضم أي لاعب فوراً بدون موافقة' },
-  private: { label: 'خاص',   icon: '🔒', desc: 'الانضمام بدعوة من المالك أو مشرف مخوّل فقط' },
-  closed:  { label: 'مغلق',  icon: '📋', desc: 'الانضمام بطلب، يوافق عليه المالك أو مشرف مخوّل' },
+  open:    { label: 'مفتوح', icon: 'unlock', desc: 'ينضم أي لاعب فوراً بدون موافقة' },
+  private: { label: 'خاص',   icon: 'lock', desc: 'الانضمام بدعوة من المالك أو مشرف مخوّل فقط' },
+  closed:  { label: 'مغلق',  icon: 'list', desc: 'الانضمام بطلب، يوافق عليه المالك أو مشرف مخوّل' },
 };
 
 const CLUB_LEVELS = [
@@ -111,7 +111,7 @@ function clubChatSheet() {
     beeSheet.open('دردشة النادي',
       '<div class="cc"><div id="clan-chat-messages" class="cc-msgs"></div>' +
       '<div class="cc-bar"><input type="text" id="clan-chat-input" placeholder="رسالة للنادي..." autocomplete="off" enterkeyhint="send" onkeydown="if(event.key===\'Enter\') sendClanMessage()">' +
-      (p.notify ? '<button class="cc-ib" onclick="openClanAnnouncementBox()" aria-label="إعلان">📢</button>' : '') +
+      (p.notify ? '<button class="cc-ib" onclick="openClanAnnouncementBox()" aria-label="إعلان">' + BeeIco('megaphone', 20) + '</button>' : '') +
       '<button class="cc-send" onclick="sendClanMessage()" aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg></button></div></div>',
       { tall: true, onClose: () => { if (clanChatListener) { clanChatListener.off(); clanChatListener = null; } } });
     listenToClanChat();
@@ -344,7 +344,7 @@ function showClanSettings() {
                   background:${clan.type===key?'rgba(226,176,76,0.2)':'rgba(255,255,255,0.05)'};
                   color:${clan.type===key?'#E2B04C':'#8B8B94'};
                   border:1px solid ${clan.type===key?'rgba(226,176,76,0.4)':'rgba(255,255,255,0.1)'}">
-                ${t.icon} ${t.label}
+                <span style="display:inline-flex;align-items:center;gap:4px">${BeeIco(t.icon, 13)}${t.label}</span>
               </button>`).join('')}
           </div>
         </div>
@@ -564,7 +564,7 @@ function showClanMembers() {
     const roleRank = { owner: 3, moderator: 2, member: 1 };
     members.sort((a, b) => (roleRank[b[1].role]||1) - (roleRank[a[1].role]||1));
 
-    const roleBadge = { owner: ['👑','المالك','#E2B04C'], moderator: ['🛡️','مشرف','#E2B04C'], member: ['','عضو','#8B8B94'] };
+    const roleBadge = { owner: ['crown','المالك','#E2B04C'], moderator: ['shield','مشرف','#E2B04C'], member: ['','عضو','#8B8B94'] };
 
     content.innerHTML = `
       <div style="text-align:right">
@@ -594,7 +594,7 @@ function showClanMembers() {
           <div style="font-size:13px;font-weight:700;color:#F4F1EA">
             ${escapeHTML(m.username||'عضو')} ${isMe ? '<span style="font-size:9px;color:#E2B04C">(أنت)</span>' : ''}
           </div>
-          <div style="font-size:11px;margin-top:1px;color:${color}">${icon} ${label}</div>
+          <div style="font-size:11px;margin-top:1px;color:${color};display:flex;align-items:center;gap:4px">${icon ? BeeIco(icon, 12) : ''}${label}</div>
         </div>
         ${canKick ? `<button onclick="kickMember('${currentClanId}','${uid}','${jsAttrEscape(m.username||'')}')"
           style="background:rgba(255,71,87,0.15);color:#ff4757;border:1px solid rgba(255,71,87,0.3);

@@ -1,6 +1,6 @@
 // wallet-config.js — أرقام الاقتصاد (مصدر واحد للسيرفر). غيّر الأسعار هنا فقط.
 // الواجهة تعرض نسخة من نفس الأسعار (js/store.js, js/friends.js) وفيه اختبار يقارن بينهما.
-const T = 'titles', F = 'frames', E = 'effects';
+const T = 'titles';
 const item = (kind, name, price, days, meta) => [kind + ':' + name, { kind, name, price, days, meta }];
 
 module.exports = {
@@ -21,15 +21,7 @@ module.exports = {
     item(T, 'المحارب', 2000, 30, '#00d2d3'),
     item(T, 'الأمير', 1500, 30, '#a78bfa'),
     item(T, 'النجم', 3500, 30, '#ffd700'),
-    item(T, 'الغيث', 1800, 30, '#54a0ff'),
-    item(F, 'إطار ناري', 2000, 30, 'linear-gradient(135deg,#ff4757,#ff9f43)'),
-    item(F, 'إطار مائي', 2000, 30, 'linear-gradient(135deg,#00d2d3,#54a0ff)'),
-    item(F, 'إطار ملكي', 2000, 30, 'linear-gradient(135deg,#6c63ff,#a78bfa)'),
-    item(F, 'إطار ذهبي', 3500, 30, 'linear-gradient(135deg,#ffd700,#ff9f43)'),
-    item(F, 'إطار نجمي', 2500, 30, 'linear-gradient(135deg,#fff,#aaa)'),
-    item(E, 'رسائل متوهجة', 1500, 7, 'glow'),
-    item(E, 'تأثير قوس قزح', 2000, 7, 'rainbow'),
-    item(E, 'تأثير النار', 2500, 7, 'fire')
+    item(T, 'الغيث', 1800, 30, '#54a0ff')
   ]),
   RENAME: { base: 5000, maxDoublings: 5, cooldownDays: 7, min: 3, max: 15 },
   AMPLIFY: { cost: 2000, maxLen: 200 },

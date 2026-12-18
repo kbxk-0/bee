@@ -1,40 +1,36 @@
 // ============================================================
 //  js/pm.js — bee platform
 //  نظام الرسائل الخاصة — صندوق وارد + محادثات
+//  الفهرس: inbox/<uid>/<convId> = { with, name, last, time, unread }
+//  (استعلام conversations كله ممنوع بالقواعد، فالقائمة تُبنى من الفهرس الخاص بكل مستخدم)
 // ============================================================
 
 let pmPanelListener = null;
+
+const PM_ICONS = {
+  back:  '<path d="M9 6l6 6-6 6"/>',
+  plus:  '<path d="M12 5v14M5 12h14"/>',
+  send:  '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+  chat:  '<path d="M4 5h16v11H9l-5 4z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
+};
+const pmIcon = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + PM_ICONS[n] + '</svg>';
+const pmQ = t => escapeHTML(t || '').replace(/'/g, '&#39;');
+const pmAv = (u, size) => '<div class="fr-hx" style="width:' + size + 'px;height:' + Math.round(size * 1.11) + 'px">' + renderAvatarHTML(u, size, 'border-radius:0;width:100%;height:100%') + '</div>';
 
 // ===== فتح صندوق الوارد =====
 function openInbox() {
   document.getElementById('pm-panel')?.remove();
   const user = auth.currentUser; if (!user) return;
+  if (pmPanelListener) { pmPanelListener.off(); pmPanelListener = null; }
 
   const panel = document.createElement('div');
-  panel.id    = 'pm-panel';
-  panel.style.cssText = `
-    position:fixed;inset:0;z-index:8500;background:#0B0B0D;
-    display:flex;flex-direction:column;font-family:inherit;direction:rtl;
-  `;
-
-  panel.innerHTML = `
-    <div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.07);
-      display:flex;align-items:center;gap:12px;flex-shrink:0">
-      <button onclick="closeInbox()"
-        style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:36px;height:36px;color:#8B8B94;cursor:pointer;font-size:16px;flex-shrink:0">←</button>
-      <h2 style="margin:0;font-size:16px;color:#F4F1EA;flex:1"> الرسائل الخاصة</h2>
-      <button onclick="openNewMessage()"
-        style="background:#E2B04C;color:#0B0B0D;
-          border:none;border-radius:10px;padding:8px 14px;font-size:12px;
-          font-weight:900;cursor:pointer;font-family:inherit">
-        + جديد
-      </button>
-    </div>
-    <div id="inbox-list" style="flex:1;overflow-y:auto">
-      <div style="text-align:center;color:#8B8B94;padding:40px;font-size:13px">جاري التحميل...</div>
-    </div>`;
-
+  panel.id = 'pm-panel';
+  panel.className = 'pm-page';
+  panel.innerHTML =
+    '<div class="pm-top"><button class="st-back" aria-label="رجوع" onclick="closeInbox()">' + pmIcon('back') + '</button>' +
+      '<h1>الرسائل</h1><button class="pm-new" onclick="openNewMessage()">' + pmIcon('plus') + 'جديدة</button></div>' +
+    '<div id="inbox-list" class="pm-list"><div class="sh-load">جارٍ التحميل…</div></div>';
   document.body.appendChild(panel);
   loadInbox(user.uid);
 }
@@ -48,113 +44,56 @@ function closeInbox() {
 function loadInbox(uid) {
   const list = document.getElementById('inbox-list'); if (!list) return;
 
-  db.ref('conversations').orderByChild('participants/' + uid).equalTo(true)
-    .once('value', snap => {
-      if (!snap.exists()) {
-        list.innerHTML = `
-          <div style="text-align:center;padding:60px 20px">
-            <div style="font-size:48px;margin-bottom:12px">💬</div>
-            <div style="color:#8B8B94;font-size:13px;margin-bottom:16px">لا توجد محادثات بعد</div>
-            <button onclick="openNewMessage()"
-              style="padding:10px 24px;background:#E2B04C;
-                color:#0B0B0D;border:none;border-radius:10px;font-weight:900;
-                cursor:pointer;font-family:inherit">
-              ابدأ محادثة جديدة
-            </button>
-          </div>`;
-        return;
-      }
+  db.ref('inbox/' + uid).once('value', async snap => {
+    const items = [];
+    snap.forEach(s => { const v = s.val(); if (v && v.with && v.last) items.push({ id: s.key, ...v }); });
+    items.sort((a, b) => (b.time || 0) - (a.time || 0));
 
-      const convs = [];
-      snap.forEach(s => convs.push({ id: s.key, ...s.val() }));
-      convs.sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
+    if (!items.length) {
+      list.innerHTML = '<div class="bs-empty pm-empty"><div class="pm-eico">' + pmIcon('chat') + '</div><b>لا توجد محادثات بعد</b>ابدأ محادثة مع أي لاعب.' +
+        '<br><button class="ep-save sm" style="margin-top:16px" onclick="openNewMessage()">محادثة جديدة</button></div>';
+      return;
+    }
+    const users = await Promise.all(items.slice(0, 50).map(c => db.ref('users/' + c.with).once('value').then(s => s.val() || { username: c.name }).catch(() => ({ username: c.name }))));
 
-      list.innerHTML = convs.map(c => {
-        const otherUid  = Object.keys(c.participants || {}).find(id => id !== uid) || '';
-        const otherName = c.names?.[otherUid] || 'لاعب';
-        const unread    = c.unread?.[uid] || 0;
-        const lastMsg   = c.lastMessage || '';
-        const lastTime  = c.lastTime ? timeAgoShort(c.lastTime) : '';
-
-        return `
-          <div onclick="openConversation('${c.id}','${otherUid}','${escapeHTML(otherName)}')"
-            style="display:flex;align-items:center;gap:12px;padding:14px 16px;
-              border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;
-              background:${unread ? 'rgba(226,176,76,0.05)' : 'transparent'}">
-            <div style="width:46px;height:46px;border-radius:50%;
-              background:${getAvatarColor(otherName)};flex-shrink:0;
-              display:flex;align-items:center;justify-content:center;
-              font-size:20px;font-weight:900;color:white;position:relative">
-              ${otherName.charAt(0).toUpperCase()}
-              ${unread ? `<div style="position:absolute;top:-2px;right:-2px;background:#ff4757;
-                color:white;font-size:9px;font-weight:bold;min-width:16px;height:16px;
-                border-radius:8px;display:flex;align-items:center;justify-content:center;
-                padding:0 3px;border:2px solid #0B0B0D">${unread > 9 ? '9+' : unread}</div>` : ''}
-            </div>
-            <div style="flex:1;min-width:0">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-                <span style="font-size:14px;font-weight:${unread?'800':'600'};color:#F4F1EA">
-                  ${escapeHTML(otherName)}
-                </span>
-                <span style="font-size:10px;color:#8B8B94">${lastTime}</span>
-              </div>
-              <div style="font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                ${escapeHTML(lastMsg || 'ابدأ المحادثة...')}
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    });
+    list.innerHTML = items.slice(0, 50).map((c, i) => {
+      const u = users[i]; const name = u.username || c.name || 'لاعب';
+      const unread = c.unread || 0;
+      return '<div class="pm-row' + (unread ? ' unread' : '') + '" onclick="openConversation(\'' + c.id + '\',\'' + c.with + '\',\'' + pmQ(name) + '\')">' +
+        '<div class="pm-avw">' + pmAv(u, 48) + (unread ? '<i class="pm-badge">' + (unread > 9 ? '9+' : unread) + '</i>' : '') + '</div>' +
+        '<div class="fr-g"><div class="pm-l1"><b>' + escapeHTML(name) + '</b><span>' + timeAgoShort(c.time) + '</span></div>' +
+        '<div class="pm-last">' + escapeHTML(c.last || '') + '</div></div></div>';
+    }).join('');
+  });
 }
 
 // ===== فتح محادثة =====
 function openConversation(convId, otherUid, otherName) {
-  const panel = document.getElementById('pm-panel'); if (!panel) return;
-  const user  = auth.currentUser; if (!user) return;
+  const user = auth.currentUser; if (!user) return;
+  let panel = document.getElementById('pm-panel');
+  if (!panel) { panel = document.createElement('div'); panel.id = 'pm-panel'; panel.className = 'pm-page'; document.body.appendChild(panel); }
 
-  // صفّر الرسائل غير المقروءة
+  // صفّر غير المقروء + تأكد أن المحادثة بفهرسك
   db.ref('conversations/' + convId + '/unread/' + user.uid).set(0);
+  db.ref('inbox/' + user.uid + '/' + convId).update({ with: otherUid, name: otherName, unread: 0 });
 
-  panel.innerHTML = `
-    <div style="padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.07);
-      display:flex;align-items:center;gap:10px;flex-shrink:0">
-      <button onclick="openInbox()"
-        style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;
-          width:34px;height:34px;color:#8B8B94;cursor:pointer;font-size:14px;flex-shrink:0">←</button>
-      <div onclick="viewProfile('${otherUid}')" style="cursor:pointer;
-        width:36px;height:36px;border-radius:50%;background:${getAvatarColor(otherName)};
-        display:flex;align-items:center;justify-content:center;
-        font-size:16px;font-weight:900;color:white;flex-shrink:0">
-        ${otherName.charAt(0).toUpperCase()}
-      </div>
-      <div style="flex:1">
-        <div style="font-size:14px;font-weight:700;color:#F4F1EA">${escapeHTML(otherName)}</div>
-        <div id="other-online-status" style="font-size:10px;color:#8B8B94">جاري التحقق...</div>
-      </div>
-      <button onclick="openNewMessageTo('${otherUid}','${escapeHTML(otherName)}')"
-        style="background:none;border:none;color:#8B8B94;cursor:pointer;font-size:18px">⋮</button>
-    </div>
+  panel.innerHTML =
+    '<div class="pm-top"><button class="st-back" aria-label="رجوع" onclick="openInbox()">' + pmIcon('back') + '</button>' +
+      '<div id="pm-who" class="pm-who" onclick="viewProfile(\'' + otherUid + '\')"><div class="pm-whoav">' + pmAv({ username: otherName }, 40) + '</div>' +
+      '<div class="fr-g"><b>' + escapeHTML(otherName) + '</b><small id="other-online-status"><i class="fr-dot"></i>…</small></div></div></div>' +
+    '<div id="conv-messages" class="pm-msgs"></div>' +
+    '<div class="pm-comp"><input type="text" id="pm-input" placeholder="اكتب رسالة…" maxlength="500" autocomplete="off" ' +
+      'onkeydown="if(event.key===\'Enter\') sendPM(\'' + convId + '\',\'' + otherUid + '\',\'' + pmQ(otherName) + '\')">' +
+      '<button class="pm-send" aria-label="إرسال" onclick="sendPM(\'' + convId + '\',\'' + otherUid + '\',\'' + pmQ(otherName) + '\')">' + pmIcon('send') + '</button></div>';
 
-    <div id="conv-messages" style="flex:1;overflow-y:auto;padding:12px;
-      display:flex;flex-direction:column;gap:8px"></div>
-
-    <div style="padding:10px 12px;border-top:1px solid rgba(255,255,255,0.07);
-      display:flex;gap:8px;flex-shrink:0;background:#0d0d1e">
-      <input type="text" id="pm-input" placeholder="اكتب رسالة..."
-        class="input-field" style="flex:1"
-        onkeydown="if(event.key==='Enter') sendPM('${convId}','${otherUid}','${escapeHTML(otherName)}')">
-      <button onclick="sendPM('${convId}','${otherUid}','${escapeHTML(otherName)}')"
-        style="width:42px;height:42px;background:#E2B04C;
-          color:#0B0B0D;border:none;border-radius:10px;font-size:16px;
-          cursor:pointer;flex-shrink:0;font-weight:900">➤</button>
-    </div>`;
-
-  // حالة الأونلاين
+  // صورة الطرف الآخر + حالة الاتصال
+  db.ref('users/' + otherUid).once('value', s => {
+    const u = s.val(); const el = document.querySelector('#pm-who .pm-whoav');
+    if (u && el) el.innerHTML = pmAv(u, 40);
+  });
   db.ref('online/' + otherUid).once('value', snap => {
     const el = document.getElementById('other-online-status');
-    if (el) el.innerHTML = snap.exists()
-      ? '<span style="color:#2ed573">● متصل الآن</span>'
-      : '<span style="color:#8B8B94">● غير متصل</span>';
+    if (el) el.innerHTML = '<i class="fr-dot' + (snap.exists() ? ' on' : '') + '"></i>' + (snap.exists() ? 'متصل الآن' : 'غير متصل');
   });
 
   loadConversationMessages(convId, user.uid);
@@ -166,24 +105,16 @@ function loadConversationMessages(convId, myUid) {
 
   pmPanelListener = db.ref('conversations/' + convId + '/messages').limitToLast(50);
   pmPanelListener.on('child_added', snap => {
-    const msg   = snap.val(); if (!msg) return;
-    const isMine = msg.senderUid === myUid;
-
-    const bubble = document.createElement('div');
-    bubble.style.cssText = `
-      max-width:75%;word-break:break-word;padding:9px 12px;
-      border-radius:${isMine ? '14px 14px 0 14px' : '14px 14px 14px 0'};
-      font-size:13px;line-height:1.5;
-      background:${isMine ? '#E2B04C' : 'rgba(255,255,255,0.08)'};
-      color:${isMine ? '#0B0B0D' : '#F4F1EA'};
-      align-self:${isMine ? 'flex-end' : 'flex-start'};
-    `;
-
-    const time = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}) : '';
-    bubble.innerHTML = `${escapeHTML(msg.text)}<div style="font-size:9px;opacity:0.6;margin-top:3px;text-align:${isMine?'left':'right'}">${time}</div>`;
-
-    box.appendChild(bubble);
+    const msg = snap.val(); if (!msg) return;
+    const mine = msg.senderUid === myUid;
+    const time = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString('ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' }) : '';
+    const b = document.createElement('div');
+    b.className = 'pm-b ' + (mine ? 'me' : 'them');
+    b.innerHTML = escapeHTML(msg.text) + '<small>' + time + '</small>';
+    box.appendChild(b);
     box.scrollTop = box.scrollHeight;
+    // رسالة وصلتني وأنا داخل المحادثة = مقروءة
+    if (!mine) db.ref('inbox/' + myUid + '/' + convId + '/unread').set(0);
   });
 }
 
@@ -197,82 +128,56 @@ function sendPM(convId, otherUid, otherName) {
   const text = input.value.trim(); if (!text) return;
   input.value = '';
   Sounds.play('click');
+  const TS = firebase.database.ServerValue.TIMESTAMP;
 
-  const msg = {
-    senderUid: user.uid, senderName: currentUsername,
-    text, timestamp: firebase.database.ServerValue.TIMESTAMP
-  };
-
-  db.ref('conversations/' + convId + '/messages').push(msg);
+  db.ref('conversations/' + convId + '/messages').push({ senderUid: user.uid, senderName: currentUsername, text, timestamp: TS });
   db.ref('conversations/' + convId).update({
-    lastMessage: text, lastTime: firebase.database.ServerValue.TIMESTAMP,
+    lastMessage: text, lastTime: TS,
     ['unread/' + otherUid]: firebase.database.ServerValue.increment(1)
   });
+  // الفهرس: عندي (مقروء) وعند المستلم (+1 غير مقروء)
+  const last = text.substring(0, 80);
+  db.ref().update({
+    ['inbox/' + user.uid + '/' + convId]: { with: otherUid, name: otherName, last, time: TS, unread: 0 },
+    ['inbox/' + otherUid + '/' + convId + '/with']: user.uid,
+    ['inbox/' + otherUid + '/' + convId + '/name']: currentUsername,
+    ['inbox/' + otherUid + '/' + convId + '/last']: last,
+    ['inbox/' + otherUid + '/' + convId + '/time']: TS,
+    ['inbox/' + otherUid + '/' + convId + '/unread']: firebase.database.ServerValue.increment(1)
+  });
 
-  // إشعار للمستلم
   if (typeof sendNotification === 'function')
-    sendNotification(otherUid, 'pm', `رسالة من ${currentUsername}`, text.substring(0, 60));
+    sendNotification(otherUid, 'pm', 'رسالة من ' + currentUsername, text.substring(0, 60));
   if (typeof showBrowserNotif === 'function')
-    showBrowserNotif(`رسالة من ${currentUsername}`, text);
+    showBrowserNotif('رسالة من ' + currentUsername, text);
 }
 
-// ===== فتح محادثة جديدة =====
+// ===== محادثة جديدة =====
 function openNewMessage() {
-  const panel = document.getElementById('pm-panel'); if (!panel) return;
-  const user  = auth.currentUser; if (!user) return;
-
-  const div = document.createElement('div');
-  div.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end';
-  div.onclick = e => { if (e.target === div) div.remove(); };
-
-  div.innerHTML = `
-    <div style="width:100%;background:#1a1a28;border-radius:20px 20px 0 0;
-      padding:20px 16px 30px;font-family:inherit;direction:rtl">
-      <h3 style="margin:0 0 14px;color:#F4F1EA;font-size:15px"> محادثة جديدة</h3>
-      <input type="text" id="new-msg-search"
-        placeholder="ابحث عن لاعب (3 حروف)..."
-        oninput="searchForNewMessage(this.value)"
-        class="input-field" style="margin-bottom:10px;width:100%;box-sizing:border-box">
-      <div id="new-msg-results"></div>
-    </div>`;
-
-  document.body.appendChild(div);
-  setTimeout(() => document.getElementById('new-msg-search')?.focus(), 100);
+  if (!auth.currentUser) return;
+  beeSheet.open('محادثة جديدة',
+    '<div class="fr-search">' + pmIcon('search') + '<input type="text" id="new-msg-search" placeholder="ابحث عن لاعب (3 حروف أو أكثر)" oninput="searchForNewMessage(this.value)" autocomplete="off"></div>' +
+    '<div id="new-msg-results"></div>', { tall: true });
+  setTimeout(() => document.getElementById('new-msg-search')?.focus(), 350);
 }
 
+let _pmSearchT = null;
 function searchForNewMessage(val) {
   const res = document.getElementById('new-msg-results'); if (!res) return;
-  const q   = val.trim();
+  const q = val.trim();
+  clearTimeout(_pmSearchT);
   if (q.length < 3) { res.innerHTML = ''; return; }
   const myUid = auth.currentUser?.uid;
-
-  db.ref('users').orderByChild('username')
-    .startAt(q).endAt(q + '\uf8ff').limitToFirst(6)
-    .once('value', snap => {
-      if (!snap.exists()) { res.innerHTML = '<div style="color:#8B8B94;font-size:12px;text-align:center;padding:12px">لا نتائج</div>'; return; }
-      res.innerHTML = '';
-      snap.forEach(s => {
-        if (s.key === myUid) return;
-        const u   = s.val();
-        const div = document.createElement('div');
-        div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;background:rgba(255,255,255,0.04);margin-bottom:6px';
-        div.innerHTML = `
-          <div style="width:38px;height:38px;border-radius:50%;background:${getAvatarColor(u.username||'?')};
-            display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:white">
-            ${(u.username||'?').charAt(0).toUpperCase()}
-          </div>
-          <div style="flex:1">
-            <div style="font-size:13px;font-weight:700;color:#F4F1EA">${escapeHTML(u.username||'لاعب')}</div>
-            <div style="font-size:10px;color:#8B8B94">Lv.${u.level||1}</div>
-          </div>
-          <span style="color:#E2B04C;font-size:12px">محادثة →</span>`;
-        div.onclick = () => {
-          document.querySelectorAll('[style*="z-index:9000"]').forEach(el => el.remove());
-          startConversationWith(s.key, u.username || 'لاعب');
-        };
-        res.appendChild(div);
-      });
+  _pmSearchT = setTimeout(() => {
+    db.ref('users').orderByChild('username').startAt(q).endAt(q + '\uf8ff').limitToFirst(8).once('value', snap => {
+      const found = [];
+      snap.forEach(s => { if (s.key !== myUid) found.push({ uid: s.key, ...s.val() }); });
+      if (!found.length) { res.innerHTML = '<div class="ep-note" style="margin:12px 0">لا توجد نتائج</div>'; return; }
+      res.innerHTML = '<div class="sh-grp" style="margin-top:10px">' + found.map(u =>
+        '<div class="fr-row" onclick="beeSheet.close();startConversationWith(\'' + u.uid + '\',\'' + pmQ(u.username || 'لاعب') + '\')">' + pmAv(u, 44) +
+        '<div class="fr-g"><b>' + escapeHTML(u.username || 'لاعب') + '</b><small>المستوى ' + (u.level || 1) + '</small></div></div>').join('') + '</div>';
     });
+  }, 250);
 }
 
 function startConversationWith(otherUid, otherName) {
@@ -293,7 +198,7 @@ function startConversationWith(otherUid, otherName) {
   });
 }
 
-// للاستخدام من منيو الشات بدل prompt()
+// للاستخدام من منيو الشات
 function openNewMessageTo(targetUid, targetName) {
   startConversationWith(targetUid, targetName);
 }

@@ -143,7 +143,7 @@ function buildMessageElement(msgKey, msg) {
 
   // الوقت — دائماً ظاهر
   const timeStr = msg.timestamp
-    ? new Date(msg.timestamp).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })
+    ? new Date(msg.timestamp).toLocaleTimeString('ar-u-nu-latn', { hour: '2-digit', minute: '2-digit' })
     : '';
 
   // الأفاتار

@@ -5,8 +5,8 @@
 // ============================================================
 
 const GAMES_LIST = [
-  { id: 'million', name: 'مليون', icon: '🃏', desc: 'لعبة الورق متعدد اللاعبين', cat: 'ورق', external: true, art: 'cards', art2: 'chip', wash: 'rgba(214,52,40,.34)' },
-  { id: 'tonj',    name: 'طنج',   icon: '♠️', desc: 'لعبة ورق ثنائية للاثنين بس',   cat: 'ورق', external: true, art: 'spade', wash: 'rgba(34,170,118,.30)' },
+  { id: 'million', name: 'مليون', icon: '🃏', desc: 'لعبة الورق متعدد اللاعبين', cat: 'ورق', external: true, voice: true, art: 'cards', art2: 'chip', wash: 'rgba(214,52,40,.34)' },
+  { id: 'tonj',    name: 'طنج',   icon: '♠️', desc: 'لعبة ورق ثنائية للاثنين بس',   cat: 'ورق', external: true, voice: true, art: 'spade', wash: 'rgba(34,170,118,.30)' },
   { id: 'minute',  name: 'تحدّي الدقيقة', icon: '🎙️', desc: 'تحدّي صوتي واحد ضد واحد', cat: 'سريعة', external: true, art: 'watch', wash: 'rgba(226,176,76,.20)' },
 ];
 
@@ -124,13 +124,39 @@ const GAME_FILES = {
   minute:  'games/minute-game.html',
 };
 
-function showFriendlyGamePopup(gameId, extra) {
+// ===== الصوت المشترك: كل لعبة فيها voice:true تسأل اللاعب قبل البدء (ضد البوتات لا تسأل) =====
+let _pendingVoice = null;
+function bgAskVoice(gameId, extra) {
+  _pendingVoice = { id: gameId, extra };
+  let last = '1'; try { last = localStorage.getItem('beeVoicePref') || '1'; } catch (e) {}
+  const ic = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>';
+  beeSheet.open('الصوت',
+    '<div class="gs"><div class="gs-desc" style="text-align:center;color:var(--gold)">' + ic + '</div>' +
+    '<div class="gs-desc" style="text-align:center"><b>تلعب بالصوت؟</b><br>تتكلم مع اللاعبين وتسمعهم داخل الغرفة، وتقدر تكتم المايك في أي وقت.</div>' +
+    '<div class="gs-acts">' +
+      '<button class="gs-btn ' + (last === '0' ? 'sec' : 'pri') + '" onclick="bgVoicePick(1)">بصوت</button>' +
+      '<button class="gs-btn ' + (last === '0' ? 'pri' : 'sec') + '" onclick="bgVoicePick(0)">بدون صوت</button>' +
+    '</div></div>');
+}
+function bgVoicePick(v) {
+  const p = _pendingVoice; if (!p) return;
+  _pendingVoice = null;
+  try { localStorage.setItem('beeVoicePref', String(v)); } catch (e) {}
+  beeSheet.close();
+  showFriendlyGamePopup(p.id, p.extra, v);
+}
+
+function showFriendlyGamePopup(gameId, extra, voiceChoice) {
   const game = GAMES_LIST.find(g => g.id === gameId);
   const gameFile = GAME_FILES[gameId];
   if (game && typeof bgPushRecent === 'function') bgPushRecent(gameId);
   if (!game || !gameFile) { showSection('games'); return; }
   // مليون وطنج: يفتح لوبي المباراة أولًا (مبلغ الدخول / غرفة خاصة / بوتات)
   if (!extra && (gameId === 'million' || gameId === 'tonj') && typeof beeLobby !== 'undefined') { beeLobby.open(gameId); return; }
+
+  // سؤال الصوت قبل الدخول (للألعاب المتعددة اللاعبين فقط، وليس ضد البوتات)
+  if (game.voice && voiceChoice === undefined && !(extra && /(^|&)mode=bots/.test(extra))) { bgAskVoice(gameId, extra); return; }
+  if (voiceChoice !== undefined) extra = (extra ? extra + '&' : '') + 'voice=' + voiceChoice;
 
   const fallbackAvatar = savedAvatarColor || '😎';
   const goToGame = (avatarParam) => {

@@ -151,7 +151,7 @@ function loadReportsTab(container) {
     snap.forEach(c => reports.unshift({ key: c.key, ...c.val() }));
 
     container.innerHTML = reports.map(r => {
-      const date   = r.timestamp ? new Date(r.timestamp).toLocaleString('ar') : '—';
+      const date   = r.timestamp ? new Date(r.timestamp).toLocaleString('ar-u-nu-latn') : '—';
       const type   = r.type === 'photo' ? ' صورة' : ' رسالة';
       const status = r.status === 'dismissed' ? '<span style="color:#2ecc71;font-size:10px"> تجاهل</span>'
                    : r.status === 'actioned'  ? '<span style="color:#e74c3c;font-size:10px"> تم الإجراء</span>' : '';
@@ -192,7 +192,7 @@ function loadBannedTab(container) {
     let html = '';
     snap.forEach(c => {
       const b       = c.val();
-      const until   = b.until ? new Date(b.until).toLocaleString('ar') : '—';
+      const until   = b.until ? new Date(b.until).toLocaleString('ar-u-nu-latn') : '—';
       const expired = b.until && Date.now() > b.until;
       html += `
         <div style="background:#0d0d1c;border:1px solid rgba(255,71,87,0.1);border-radius:10px;

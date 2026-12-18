@@ -3,136 +3,81 @@
 //  نظام الأصدقاء
 // ============================================================
 
+const FR_ICONS = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  gift:   '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-3 0-5-4-2-5s2 5 2 5zm0 0c3 0 5-4 2-5s-2 5-2 5z"/>',
+  plus:   '<path d="M12 5v14M5 12h14"/>',
+  check:  '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function frIcon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + FR_ICONS[n] + '</svg>'; }
+const frAvatar = u => '<div class="fr-hx">' + renderAvatarHTML(u, 44, 'border-radius:0;width:100%;height:100%') + '</div>';
+const frQ = t => escapeHTML(t || '').replace(/'/g, '&#39;');
+
 function showFriendsPanel() {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  resetModalStack();
-  modal.style.display = 'flex';
-
   const user = auth.currentUser; if (!user) return;
+  const body = beeSheet.open('الأصدقاء',
+    '<div class="fr-search">' + frIcon('search') + '<input type="text" id="friend-search-input" placeholder="ابحث عن لاعب (3 حروف أو أكثر)" oninput="liveSearchPlayer(this.value)" autocomplete="off"></div>' +
+    '<div id="friend-search-result"></div>' +
+    '<div class="sh-t" id="friends-title">أصدقاؤك</div>' +
+    '<div id="friends-list-content" class="sh-grp"><div class="sh-load">جارٍ التحميل…</div></div>', { tall: true });
 
-  content.innerHTML = `
-    <div style="text-align:right">
-      <h3 style="margin:0 0 12px;color:#E2B04C;font-size:15px"> الأصدقاء</h3>
-      <div style="margin-bottom:12px">
-        <input type="text" id="friend-search-input" placeholder="ابحث عن لاعب (اكتب 3 حروف)..."
-          class="input-field" style="width:100%;font-size:12px;box-sizing:border-box"
-          oninput="liveSearchPlayer(this.value)">
-      </div>
-      <div id="friend-search-result" style="margin-bottom:12px"></div>
-      <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">أصدقاؤك</div>
-      <div id="friends-list-content" style="display:flex;flex-direction:column;gap:8px">
-        <div style="text-align:center;color:#8B8B94;padding:20px;font-size:12px">جاري التحميل...</div>
-      </div>
-    </div>`;
-
-  db.ref('friends/' + user.uid).once('value', snap => {
-    const list    = document.getElementById('friends-list-content');
-    const friends = snap.val();
-
+  db.ref('friends/' + user.uid).once('value', async snap => {
+    const list = document.getElementById('friends-list-content');
     if (!list) return;
-    if (!friends || Object.keys(friends).length === 0) {
-      list.innerHTML = '<div style="text-align:center;color:#8B8B94;padding:20px;font-size:12px">لا يوجد أصدقاء بعد<br>ابحث عن لاعب وأضفه</div>';
+    const ids = Object.keys(snap.val() || {});
+    if (!ids.length) {
+      list.outerHTML = '<div class="bs-empty" id="friends-list-content"><b>لا يوجد أصدقاء بعد</b>ابحث عن لاعب بالاسم وأضفه.</div>';
       return;
     }
+    const rows = (await Promise.all(ids.map(async uid => {
+      const [us, os] = await Promise.all([db.ref('users/' + uid).once('value'), db.ref('online/' + uid).once('value')]);
+      const f = us.val(); if (!f) return null;
+      return { uid, f, online: os.exists() };
+    }))).filter(Boolean).sort((x, y) => (y.online - x.online) || String(x.f.username).localeCompare(String(y.f.username), 'ar'));
 
-    list.innerHTML = '';
-    Object.keys(friends).forEach(fUid => {
-      db.ref('users/' + fUid).once('value', s => {
-        const f = s.val(); if (!f) return;
-        const div = document.createElement('div');
-        div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px;background:rgba(226,176,76,0.06);border:1px solid rgba(226,176,76,0.15);border-radius:12px;cursor:pointer';
-        div.onclick = () => viewProfile(fUid);
-
-        const av = f.photoURL
-          ? `<img src="${f.photoURL}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(226,176,76,0.4)">`
-          : `<div style="width:38px;height:38px;border-radius:50%;background:${getAvatarColor(f.username||'?')};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:white">${(f.username||'?').charAt(0).toUpperCase()}</div>`;
-
-        getFriendOnlineStatus(fUid, isOnline => {
-          div.innerHTML = `${av}
-            <div style="flex:1">
-              <div style="font-size:13px;font-weight:700;color:#F4F1EA">${renderOnlineDot(isOnline)}${escapeHTML(f.username || 'لاعب')}</div>
-              <div style="font-size:10px;color:#8B8B94">Lv.${f.level || 1} · ${isOnline ? "<span style='color:#2ed573'>أونلاين</span>" : "أوفلاين"}</div>
-            </div>
-            <button onclick="event.stopPropagation();openGiftPicker('${fUid}','${escapeHTML(f.username||'')}')"
-              style="background:rgba(226,176,76,0.12);border:1px solid rgba(226,176,76,0.3);
-                border-radius:8px;font-size:15px;padding:5px 9px;cursor:pointer;flex-shrink:0">
-              
-            </button>
-            <span style="color:#8B8B94;font-size:11px">←</span>`;
-          list.appendChild(div);
-        });
-      });
-    });
-  });
-
-  // تحديث عداد الأصدقاء
-  db.ref('friends/' + user.uid).once('value', snap => {
-    const badge = document.getElementById('friends-count-badge');
-    if (badge) badge.textContent = snap.numChildren() + ' صديق';
+    document.getElementById('friends-title').textContent = 'أصدقاؤك (' + rows.length + ')';
+    const el = document.getElementById('friends-list-content');
+    if (!el) return;
+    el.innerHTML = rows.map(({ uid, f, online }) =>
+      '<div class="fr-row" onclick="beeSheet.close();viewProfile(\'' + uid + '\')">' + frAvatar(f) +
+      '<div class="fr-g"><b>' + escapeHTML(f.username || 'لاعب') + '</b><small><i class="fr-dot' + (online ? ' on' : '') + '"></i>المستوى ' + (f.level || 1) + ' · ' + (online ? 'متصل' : 'غير متصل') + '</small></div>' +
+      '<button class="fr-act" aria-label="إرسال هدية" onclick="event.stopPropagation();openGiftPicker(\'' + uid + '\',\'' + frQ(f.username) + '\')">' + frIcon('gift') + '</button></div>').join('');
   });
 }
 
+let _frSearchT = null;
 function liveSearchPlayer(val) {
   const res   = document.getElementById('friend-search-result');
   const myUid = auth.currentUser?.uid;
   if (!res) return;
-
   const query = val.trim();
+  clearTimeout(_frSearchT);
   if (query.length < 3) { res.innerHTML = ''; return; }
+  res.innerHTML = '<div class="sh-load" style="padding:14px 0">جارٍ البحث…</div>';
 
-  res.innerHTML = '<div style="font-size:11px;color:#8B8B94;padding:4px">جاري البحث...</div>';
-
-  db.ref('users')
-    .orderByChild('username')
-    .startAt(query)
-    .endAt(query + '\uf8ff')
-    .limitToFirst(8)
-    .once('value', snap => {
-      if (!snap.exists()) {
-        res.innerHTML = '<div style="font-size:11px;color:#c03030;padding:4px">لا نتائج</div>';
-        return;
-      }
-
+  _frSearchT = setTimeout(() => {
+    db.ref('users').orderByChild('username').startAt(query).endAt(query + '\uf8ff').limitToFirst(8).once('value', snap => {
       const results = [];
-      snap.forEach(child => {
-        if (child.key !== myUid) results.push({ uid: child.key, ...child.val() });
+      snap.forEach(child => { if (child.key !== myUid) results.push({ uid: child.key, ...child.val() }); });
+      if (!results.length) { res.innerHTML = '<div class="ep-note" style="margin:10px 0">لا توجد نتائج</div>'; return; }
+      db.ref('friends/' + myUid).once('value', fs => {
+        const mine = fs.val() || {};
+        res.innerHTML = '<div class="sh-grp" style="margin-top:10px">' + results.map(u =>
+          '<div class="fr-row" onclick="beeSheet.close();viewProfile(\'' + u.uid + '\')">' + frAvatar(u) +
+          '<div class="fr-g"><b>' + escapeHTML(u.username || 'لاعب') + '</b><small>المستوى ' + (u.level || 1) + '</small></div>' +
+          (mine[u.uid]
+            ? '<span class="fr-done">' + frIcon('check') + 'صديق</span>'
+            : '<button class="fr-add" onclick="event.stopPropagation();sendFriendRequest(\'' + u.uid + '\',\'' + frQ(u.username) + '\',this)">' + frIcon('plus') + 'إضافة</button>') +
+          '</div>').join('') + '</div>';
       });
-
-      if (!results.length) {
-        res.innerHTML = '<div style="font-size:11px;color:#8B8B94;padding:4px">لا نتائج</div>';
-        return;
-      }
-
-      res.innerHTML = results.map(u => {
-        const av = u.photoURL
-          ? `<img src="${u.photoURL}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">`
-          : `<div style="width:36px;height:36px;border-radius:50%;background:${getAvatarColor(u.username||'?')};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:white">${(u.username||'?').charAt(0).toUpperCase()}</div>`;
-
-        return `
-          <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;
-            background:rgba(226,176,76,0.06);border:1px solid rgba(226,176,76,0.15);
-            border-radius:10px;margin-bottom:6px">
-            <div onclick="viewProfile('${u.uid}')" style="cursor:pointer;flex-shrink:0">${av}</div>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:13px;font-weight:700;color:#F4F1EA">${escapeHTML(u.username || 'لاعب')}</div>
-              <div style="font-size:10px;color:#8B8B94">Lv.${u.level || 1}</div>
-            </div>
-            <button onclick="sendFriendRequest('${u.uid}','${escapeHTML(u.username||'')}',this)"
-              style="background:#E2B04C;color:#0B0B0D;border:none;
-                border-radius:8px;font-size:11px;padding:5px 10px;cursor:pointer;font-weight:900;flex-shrink:0">
-              + إضافة
-            </button>
-          </div>`;
-      }).join('');
     });
+  }, 250);
 }
 
 
 function sendFriendRequest(targetUid, targetName, btn) {
   const user = auth.currentUser; if (!user) return;
-  if (btn) { btn.disabled = true; btn.textContent = ' تم'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'تمت الإضافة'; }
 
   db.ref('friends/' + user.uid + '/' + targetUid).once('value', snap => {
     if (snap.val()) { Toast.show('أنتما أصدقاء بالفعل!', 'error'); return; }
@@ -165,40 +110,32 @@ function renderOnlineDot(isOnline) {
 //  (نفس الكاتالوج المستخدم بزر " هدية" بصفحة البروفايل الكاملة — chat.js)
 // ============================================================
 const GIFT_CATALOG = {
-  gift_honey: { emoji: '🍯', name: 'عسل ملكي',   cost: 200 },
-  gift_bee:   { emoji: '🐝', name: 'نحلة ذهبية', cost: 500 },
-  gift_crown: { emoji: '👑', name: 'تاج النخبة', cost: 2000 },
+  gift_honey: { name: 'عسل ملكي',   cost: 200 },
+  gift_bee:   { name: 'نحلة ذهبية', cost: 500 },
+  gift_crown: { name: 'تاج النخبة', cost: 2000 },
+};
+
+const GIFT_ICONS = {
+  gift_honey: '<path d="M8 3h8v3H8zM6 6h12v3l1 2v7a3 3 0 01-3 3H8a3 3 0 01-3-3v-7l1-2zM5 12h14"/>',
+  gift_bee:   '<path d="M12 2l8 4.6v9.2L12 20.4 4 15.8V6.6zM4 11h16M7 7.5h10M7 14.5h10"/>',
+  gift_crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>'
 };
 
 function openGiftPicker(targetUid, targetName) {
   document.getElementById('gift-picker-popup')?.remove();
-
   const popup = document.createElement('div');
   popup.id = 'gift-picker-popup';
-  popup.style.cssText = `
-    position:fixed;inset:0;z-index:9600;
-    background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;
-    padding:16px;font-family:inherit;direction:rtl;
-  `;
-  popup.innerHTML = `
-    <div style="background:#141418;border:1px solid rgba(226,176,76,0.4);
-      border-radius:20px;padding:18px;max-width:300px;width:100%">
-      <div style="font-size:14px;font-weight:900;color:#E2B04C;margin-bottom:4px"> إرسال هدية</div>
-      <div style="font-size:11px;color:#8B8B94;margin-bottom:14px">إلى ${escapeHTML(targetName)}</div>
-      ${Object.entries(GIFT_CATALOG).map(([id, g]) => `
-        <button onclick="sendGift('${targetUid}','${escapeHTML(targetName)}','${id}')"
-          style="width:100%;padding:12px;background:rgba(226,176,76,0.08);color:#F4F1EA;
-            border:1px solid rgba(226,176,76,0.25);border-radius:10px;margin-bottom:8px;
-            font-size:13px;font-weight:700;cursor:pointer;
-            display:flex;justify-content:space-between;align-items:center;font-family:inherit">
-          <span>${g.emoji} ${g.name}</span>
-          <span style="color:#E2B04C;font-weight:900">${g.cost} </span>
-        </button>`).join('')}
-      <button onclick="document.getElementById('gift-picker-popup').remove()"
-        style="width:100%;padding:9px;background:rgba(255,255,255,0.06);color:#8B8B94;
-          border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:12px;
-          cursor:pointer;font-family:inherit">إلغاء</button>
-    </div>`;
+  popup.className = 'gp-scrim';
+  popup.innerHTML =
+    '<div class="gp-box" role="dialog" aria-label="إرسال هدية">' +
+      '<div class="gp-head"><b>إرسال هدية</b><small>إلى ' + escapeHTML(targetName) + '</small></div>' +
+      Object.entries(GIFT_CATALOG).map(([id, g]) =>
+        '<button class="gp-item" onclick="sendGift(\'' + targetUid + '\',\'' + frQ(targetName) + '\',\'' + id + '\')">' +
+          '<span class="gp-hx"><svg viewBox="0 0 24 24" aria-hidden="true">' + GIFT_ICONS[id] + '</svg></span>' +
+          '<span class="gp-n">' + g.name + '</span>' +
+          '<span class="gp-c">' + Number(g.cost).toLocaleString('en-US') + '</span></button>').join('') +
+      '<button class="gp-cancel" onclick="document.getElementById(\'gift-picker-popup\').remove()">إلغاء</button>' +
+    '</div>';
   document.body.appendChild(popup);
   popup.addEventListener('click', e => { if (e.target === popup) popup.remove(); });
 }
@@ -217,7 +154,7 @@ function sendGift(targetUid, targetName, giftId) {
       document.getElementById('gift-picker-popup')?.remove();
       return;
     }
-    Toast.show(` أرسلت ${gift.emoji} ${gift.name} إلى ${targetName}!`, 'gold');
+    Toast.show('أرسلت ' + gift.name + ' إلى ' + targetName, 'gold');
     Sounds.play('purchase'); Haptic.success();
     document.getElementById('gift-picker-popup')?.remove();
     if (typeof closePlayerMenu === 'function') closePlayerMenu();

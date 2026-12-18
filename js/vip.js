@@ -22,70 +22,43 @@ function activateVIP(uid) {
 
 // ===== صفحة تجهيز الأيتمز (Loadout) =====
 function openLoadout() {
-  const modal   = document.getElementById('profile-modal');
-  const content = document.getElementById('profile-content');
-  if (!modal || !content) return;
-  saveModalSnapshot();
-  modal.style.display = 'flex';
-
   const user = auth.currentUser; if (!user) return;
+  const body = beeSheet.open('تجهيز الشخصية', '<div class="sh-load">جارٍ التحميل…</div>', { tall: true });
 
-  db.ref('users/' + user.uid + '/inventory').once('value', snap => {
-    const inv = snap.val() || {};
+  Promise.all([
+    db.ref('users/' + user.uid + '/inventory').once('value'),
+    db.ref('users/' + user.uid).once('value')
+  ]).then(([invSnap, uSnap]) => {
+    const inv = invSnap.val() || {};
+    const me  = uSnap.val() || {};
     const now = Date.now();
 
-    const sections = {
-      titles:      { label: ' الألقاب',   prefix: '', filter: ([k]) => !k.startsWith('frame_') && !k.startsWith('effect_') && !k.includes('VIP') },
-      frames:      { label: ' الإطارات',  prefix: 'frame_',  filter: ([k]) => k.startsWith('frame_')  },
-      effects:     { label: ' التأثيرات',  prefix: 'effect_', filter: ([k]) => k.startsWith('effect_') },
-    };
+    const sections = [
+      { type: 'titles',  label: 'الألقاب',   filter: k => !k.startsWith('frame_') && !k.startsWith('effect_') && !k.includes('VIP'), active: n => me.title === n }
+    ];
 
-    content.innerHTML = `
-      <h3 style="margin:0 0 12px;color:#E2B04C;font-size:15px"> تجهيز الشخصية</h3>
-      ${Object.entries(sections).map(([type, sec]) => {
-        const items = Object.entries(inv).filter(sec.filter)
-          .filter(([k, v]) => !v.expires || v.expires > now);
+    let any = false;
+    const html = sections.map(sec => {
+      const items = Object.entries(inv).filter(([k, v]) => sec.filter(k) && (!v.expires || v.expires > now));
+      if (!items.length) return '';
+      any = true;
+      return '<div class="sh-t">' + sec.label + '</div><div class="sh-grp">' + items.map(([key, val]) => {
+        const name = key.replace('frame_', '').replace('effect_', '');
+        const on = sec.active(name);
+        const days = val.expires ? Math.ceil((val.expires - now) / 86400000) : null;
+        const q = escapeHTML(name).replace(/'/g, '&#39;');
+        return '<div class="lo-row"><div class="lo-g"><b style="color:' + escapeHTML(val.color || 'var(--bone)') + '">' + escapeHTML(name) + '</b>' +
+          '<small>' + (days !== null ? 'باقي ' + days + ' يوم' : 'دائم') + (on ? ' · <span class="lo-on">مفعّل</span>' : '') + '</small></div>' +
+          (on
+            ? '<button class="lo-btn off" onclick="unequipItem(\'' + sec.type + '\',\'' + user.uid + '\')">إيقاف</button>'
+            : '<button class="lo-btn" onclick="equipItem(\'' + sec.type + '\',\'' + q + '\',\'' + escapeHTML(val.color || '') + '\',\'' + user.uid + '\')">تفعيل</button>') +
+          '</div>';
+      }).join('') + '</div>';
+    }).join('');
 
-        if (!items.length) return '';
-
-        return `
-          <div style="margin-bottom:14px">
-            <div style="font-size:11px;color:#8B8B94;margin-bottom:8px">${sec.label}</div>
-            <div style="display:flex;flex-direction:column;gap:6px">
-              ${items.map(([key, val]) => {
-                const name    = key.replace('frame_','').replace('effect_','');
-                const isActive = type === 'titles'  ? currentTitle === name
-                               : type === 'frames'  ? false // check from inventory
-                               : false;
-                const days = val.expires ? Math.ceil((val.expires - now) / 86400000) : null;
-
-                return `
-                  <div style="display:flex;align-items:center;gap:10px;padding:10px;
-                    background:rgba(255,255,255,.04);border:1px solid ${isActive?'rgba(226,176,76,.4)':'rgba(255,255,255,.07)'};
-                    border-radius:12px">
-                    <div style="flex:1">
-                      <div style="font-size:13px;font-weight:700;color:${val.color||'#F4F1EA'}">${escapeHTML(name)}</div>
-                      <div style="font-size:10px;color:#8B8B94;margin-top:1px">
-                        ${days !== null ? `⏳ ${days} يوم` : ' دائم'}
-                        ${isActive ? ' · <span style="color:#2ed573">مفعّل </span>' : ''}
-                      </div>
-                    </div>
-                    ${!isActive ? `
-                      <button onclick="equipItem('${type}','${escapeHTML(name)}','${escapeHTML(val.color||'')}','${user.uid}')"
-                        style="background:#E2B04C;color:#0B0B0D;border:none;
-                          border-radius:8px;font-size:11px;padding:7px 12px;cursor:pointer;font-weight:900;font-family:inherit">
-                        تفعيل
-                      </button>` : `
-                      <button onclick="unequipItem('${type}','${user.uid}')"
-                        style="background:rgba(255,71,87,.15);color:#ff4757;border:1px solid rgba(255,71,87,.3);
-                          border-radius:8px;font-size:11px;padding:7px 12px;cursor:pointer;font-weight:700;font-family:inherit">
-                        إيقاف
-                      </button>`}
-                  </div>`;
-              }).join('')}
-            </div>
-          </div>`;
-      }).join('')}`;
+    body.innerHTML = any ? html :
+      '<div class="bs-empty"><b>ما عندك عناصر بعد</b>اشترِ لقبًا من المتجر ليظهر بجانب اسمك.' +
+      '<br><button class="ep-save" style="margin-top:16px" onclick="beeSheet.close();closeProfilePage&&closeProfilePage();showSection(\'store\')">اذهب للمتجر</button></div>';
   });
 }
 
@@ -95,9 +68,6 @@ function equipItem(type, name, color, uid) {
     updates.title      = name;
     updates.titleColor = color || '#E2B04C';
   }
-  // frames and effects stored as active flags
-  if (type === 'frames')  updates.activeFrame  = name;
-  if (type === 'effects') updates.activeEffect = name;
 
   db.ref('users/' + uid).update(updates, err => {
     if (!err) {
@@ -112,8 +82,6 @@ function equipItem(type, name, color, uid) {
 function unequipItem(type, uid) {
   const updates = {};
   if (type === 'titles') { updates.title = ''; updates.titleColor = ''; }
-  if (type === 'frames') updates.activeFrame  = '';
-  if (type === 'effects')updates.activeEffect = '';
 
   db.ref('users/' + uid).update(updates, err => {
     if (!err) {

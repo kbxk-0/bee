@@ -98,7 +98,7 @@ function showGlobalAdminAnnouncement(text) {
   el.innerHTML = `
     <span style="background:rgba(255,255,255,0.15);padding:2px 9px;border-radius:6px;
       font-size:10px;font-weight:800;flex-shrink:0;white-space:nowrap">
-      📢 إعلان الإدارة
+      إعلان الإدارة
     </span>
     <div style="flex:1;overflow:hidden;font-size:12px;font-weight:700">
       <span style="display:inline-block;white-space:nowrap;animation:scrollText 10s linear 2">

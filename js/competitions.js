@@ -167,7 +167,7 @@ function cOpen(id) {
   }
   beeSheet.open(escapeHTML(t.name || 'بطولة'),
     '<div class="gs"><div class="c-tags" style="justify-content:center"><span class="c-tag ' + t.status + '">' + (C_STATUS[t.status] || '') + '</span></div>' +
-    '<div>' + kv('اللعبة', escapeHTML(t.game || '')) + (t.createdBy ? kv('المنظّم', escapeHTML(t.createdBy)) : '') + kv('الموعد', cWhen(t) + (t.startDate ? ' · ' + new Date(t.startDate).toLocaleDateString('ar') : '')) +
+    '<div>' + kv('اللعبة', escapeHTML(t.game || '')) + (t.createdBy ? kv('المنظّم', escapeHTML(t.createdBy)) : '') + kv('الموعد', cWhen(t) + (t.startDate ? ' · ' + new Date(t.startDate).toLocaleDateString('ar-u-nu-latn') : '')) +
     kv('اللاعبون', '<span class="c-num">' + count + ' / ' + max + '</span>') + kv('الدخول', t.entryFee > 0 ? coin(t.entryFee) : 'مجاني') +
     kv('المركز الأول', coin(p1)) + kv('الثاني', coin(p2)) + kv('الثالث', coin(p3)) + '</div>' +
     (t.description ? '<div class="gs-desc">' + escapeHTML(t.description) + '</div>' : '') + action + '</div>');

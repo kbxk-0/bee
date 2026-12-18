@@ -716,11 +716,11 @@ const BeeEffects = (() => {
    * opts.duration — animation time (default 1.2s)
    * opts.prefix   — text before number (e.g. '+')
    * opts.suffix   — text after number (e.g. ' XP')
-   * opts.locale   — number locale (default 'ar-SA')
+   * opts.locale   — number locale (default 'en-US')
    */
   function animateScore(el, from, to, opts = {}) {
     const g = _gsap(); if (!g) return;
-    const { duration = 1.2, prefix = '', suffix = '', locale = 'ar-SA' } = opts;
+    const { duration = 1.2, prefix = '', suffix = '', locale = 'en-US' } = opts;
     const obj = { val: from };
     return g.to(obj, {
       val: to, duration,

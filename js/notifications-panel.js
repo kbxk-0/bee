@@ -97,16 +97,8 @@ function openNotificationsPanel() {
 
 // ── تحميل وعرض الإشعارات ───────────────────────────────────
 const _NOTIF_ICONS = {
-  friend_add:  '🤝',
-  transfer:    '🪙',
-  gift:        '🎁',
-  system:      '🔔',
-  pm:          '💬',
-  achievement: '🏅',
-  tournament:  '🏆',
-  levelup:     '⭐',
-  clan:        '⚔️',
-  vip:         '👑',
+  friend_add: 'users', transfer: 'coin', gift: 'gift', system: 'bell', pm: 'chat',
+  achievement: 'medal', tournament: 'trophy', levelup: 'star', clan: 'swords', vip: 'crown'
 };
 
 function _loadNotifications(uid) {
@@ -119,7 +111,7 @@ function _loadNotifications(uid) {
       if (!snap.exists()) {
         list.innerHTML = `
           <div style="text-align:center;padding:60px 20px">
-            <div style="font-size:48px;margin-bottom:12px">🔔</div>
+            <div style="color:#E2B04C;margin-bottom:12px">${BeeIco('bell', 44)}</div>
             <div style="color:#8B8B94;font-size:13px">لا توجد إشعارات بعد</div>
           </div>`;
         return;
@@ -130,7 +122,7 @@ function _loadNotifications(uid) {
       notifs.reverse();
 
       list.innerHTML = notifs.map(n => {
-        const icon = _NOTIF_ICONS[n.type] || '🔔';
+        const icon = BeeIco(_NOTIF_ICONS[n.type] || 'bell', 20);
         const time = typeof timeAgoShort === 'function' && n.timestamp
           ? timeAgoShort(n.timestamp) : '';
         const isNew = !n.read;
@@ -143,7 +135,7 @@ function _loadNotifications(uid) {
               background:${isNew ? 'rgba(226,176,76,0.05)' : 'transparent'}">
             <div style="width:42px;height:42px;border-radius:50%;flex-shrink:0;
               background:rgba(226,176,76,0.1);border:1px solid rgba(226,176,76,0.18);
-              display:flex;align-items:center;justify-content:center;font-size:19px">
+              display:flex;align-items:center;justify-content:center;color:#E2B04C">
               ${icon}
             </div>
             <div style="flex:1;min-width:0">

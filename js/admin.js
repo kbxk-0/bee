@@ -13,18 +13,18 @@ function renderAdminPanelPage() {
 
       <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none">
         ${[
-          ['general', '🎯', 'عام'],
-          ['users',   '👤', 'المستخدمين'],
-          ['update',  '🔄', 'التحديث'],
-          ['clans',   '🛡️', 'النوادي'],
-          ['reports', '🚩', 'الإبلاغات'],
+          ['general', '', 'عام'],
+          ['users',   '', 'المستخدمين'],
+          ['update',  '', 'التحديث'],
+          ['clans',   '', 'النوادي'],
+          ['reports', '', 'الإبلاغات'],
         ].map(([id, icon, label], i) => `
           <button onclick="switchAdminTab('${id}')" id="admin-tab-btn-${id}"
             style="flex-shrink:0;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;
               cursor:pointer;font-family:inherit;white-space:nowrap;border:1px solid;
               ${i===0 ? 'background:rgba(255,71,87,0.15);color:#ff4757;border-color:rgba(255,71,87,0.4)'
                       : 'background:rgba(255,255,255,0.04);color:#8B8B94;border-color:rgba(255,255,255,0.1)'}">
-            ${icon} ${label}
+            ${label}
           </button>`).join('')}
       </div>
 
@@ -271,7 +271,7 @@ function loadAdminReports() {
     snap.forEach(child => reports.unshift({ id: child.key, ...child.val() }));
 
     list.innerHTML = reports.map(r => {
-      const date = new Date(r.timestamp).toLocaleDateString('ar');
+      const date = new Date(r.timestamp).toLocaleDateString('ar-u-nu-latn');
       const isPending = r.status === 'pending';
       return `
         <div style="background:rgba(255,101,132,0.05);border:1px solid rgba(255,101,132,${isPending?'0.3':'0.1'});

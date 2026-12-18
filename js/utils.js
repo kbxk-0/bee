@@ -164,7 +164,7 @@ function showDailyLoginPopup(streak, reward) {
       text-align:center;max-width:320px;width:90%;
       animation:popIn .4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 60px rgba(226,176,76,0.3)">
 
-      <div style="font-size:48px;margin-bottom:8px;filter:drop-shadow(0 0 16px rgba(226,176,76,0.7))">🔥</div>
+      <div style="color:#E2B04C;display:flex;justify-content:center;margin-bottom:8px;filter:drop-shadow(0 0 16px rgba(226,176,76,0.7))">${BeeIco('star', 48)}</div>
       <div style="font-size:13px;color:#E2B04C;font-weight:700;margin-bottom:4px;letter-spacing:1px">
         سلسلة تسجيل الدخول
       </div>
@@ -228,7 +228,7 @@ function showLevelUpPopup(newLevel) {
       <div id="confetti-container" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
       <!-- النجمة -->
-      <div style="font-size:64px;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(226,176,76,0.8))">⭐</div>
+      <div style="color:#E2B04C;display:flex;justify-content:center;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(226,176,76,0.8))">${BeeIco('star', 60)}</div>
 
       <!-- ترقيت للمستوى -->
       <div style="font-size:13px;color:#E2B04C;font-weight:700;margin-bottom:6px;letter-spacing:2px">

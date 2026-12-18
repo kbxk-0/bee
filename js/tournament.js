@@ -27,7 +27,7 @@ function loadTournaments(status) {
       const msgs = { active:'لا توجد بطولات نشطة', upcoming:'لا توجد بطولات قادمة', finished:'لا توجد بطولات منتهية' };
       list.innerHTML = `
         <div style="text-align:center;padding:60px 20px">
-          <div style="font-size:48px;margin-bottom:12px">🏆</div>
+          <div style="color:#E2B04C;margin-bottom:12px">${BeeIco('trophy', 44)}</div>
           <div style="color:#8B8B94;font-size:13px">${msgs[status]}</div>
         </div>`;
       return;
@@ -73,7 +73,7 @@ function buildTournamentCard(t) {
         </div>
         <div style="text-align:left">
           <div style="font-size:20px;font-weight:900;color:#E2B04C">
-             ${(prize1||0).toLocaleString('ar')}
+             ${(prize1||0).toLocaleString('en-US')}
           </div>
           <div style="font-size:9px;color:#8B8B94">الجائزة الأولى</div>
         </div>
@@ -81,10 +81,10 @@ function buildTournamentCard(t) {
 
       <!-- الجوائز -->
       <div style="display:flex;gap:6px;margin-bottom:12px">
-        ${[['🥇','1',prize1],['🥈','2',prize2],['🥉','3',prize3]].map(([m,p,v]) => `
+        ${[['#E2B04C','1',prize1],['#C9CED6','2',prize2],['#C58B5A','3',prize3]].map(([m,p,v]) => `
           <div style="flex:1;background:rgba(255,255,255,0.04);border-radius:8px;padding:6px;text-align:center">
-            <div style="font-size:14px">${m}</div>
-            <div style="font-size:11px;font-weight:700;color:#E2B04C">${v.toLocaleString('ar')} </div>
+            <div style="font-size:13px;font-weight:900;color:${m}">${p}</div>
+            <div style="font-size:11px;font-weight:700;color:#E2B04C">${v.toLocaleString('en-US')} </div>
           </div>`).join('')}
       </div>
 
@@ -93,7 +93,7 @@ function buildTournamentCard(t) {
         <span> ${count}/${t.maxPlayers||8} لاعب</span>
         <span> ${escapeHTML(t.game || 'مليون')}</span>
         <span> دخول: ${t.entryFee||0} </span>
-        ${t.startDate ? `<span> ${new Date(t.startDate).toLocaleDateString('ar')}</span>` : ''}
+        ${t.startDate ? `<span> ${new Date(t.startDate).toLocaleDateString('ar-u-nu-latn')}</span>` : ''}
       </div>
 
       <!-- شريط التسجيل -->
@@ -224,7 +224,7 @@ function viewBracket(tournId) {
       <div style="text-align:right">
         <h3 style="margin:0 0 4px;color:#E2B04C;font-size:15px"> ${escapeHTML(t.name||'بطولة')}</h3>
         <div style="font-size:11px;color:#8B8B94;margin-bottom:14px">
-          الجائزة الأولى: <strong style="color:#E2B04C">${(t.prize||0).toLocaleString('ar')} </strong>
+          الجائزة الأولى: <strong style="color:#E2B04C">${(t.prize||0).toLocaleString('en-US')} </strong>
         </div>
 
         ${Object.entries(rounds).map(([round, matches]) => `
@@ -243,14 +243,14 @@ function viewBracket(tournId) {
                       <div style="flex:1">
                         <div style="font-size:12px;font-weight:700;
                           color:${m.winner===m.player1?.uid?'#2ed573':m.winner?'#8B8B94':'#F4F1EA'}">
-                          ${m.winner === m.player1?.uid ? '🏆 ' : ''}${escapeHTML(m.player1?.username||'—')}
+                          ${m.winner === m.player1?.uid ? BeeIco('trophy', 13) + ' ' : ''}${escapeHTML(m.player1?.username||'—')}
                         </div>
                       </div>
                       <div style="font-size:11px;color:#8B8B94;font-weight:700">VS</div>
                       <div style="flex:1;text-align:left">
                         <div style="font-size:12px;font-weight:700;
                           color:${m.winner===m.player2?.uid?'#2ed573':m.winner?'#8B8B94':'#F4F1EA'}">
-                          ${m.winner === m.player2?.uid ? '🏆 ' : ''}${escapeHTML(m.player2?.username||'—')}
+                          ${m.winner === m.player2?.uid ? BeeIco('trophy', 13) + ' ' : ''}${escapeHTML(m.player2?.username||'—')}
                         </div>
                       </div>
                       ${isAdmin && !m.winner && m.status !== 'bye' ? `
@@ -269,7 +269,7 @@ function viewBracket(tournId) {
         ${t.champion ? `
           <div style="background:linear-gradient(135deg,rgba(226,176,76,0.2),rgba(240,192,64,0.1));
             border:1px solid rgba(226,176,76,0.4);border-radius:14px;padding:14px;text-align:center">
-            <div style="font-size:32px;margin-bottom:6px">🏆</div>
+            <div style="color:#E2B04C;margin-bottom:6px">${BeeIco('trophy', 34)}</div>
             <div style="font-size:11px;color:#8B8B94;margin-bottom:4px">البطل</div>
             <div style="font-size:18px;font-weight:900;color:#E2B04C">${escapeHTML(t.champion)}</div>
           </div>` : ''}

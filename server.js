@@ -355,6 +355,34 @@ async function enterRoom(pid, p, msg, isCreate) {
   return true;
 }
 
+// ─── الصوت الجماعي (أي لعبة): السيرفر يمرّر إشارات WebRTC فقط، والصوت نفسه يمشي بين اللاعبين ───
+// اللاعب الجديد يرسل العروض للموجودين (الموجود ينتظر) فما يصير تعارض في الاتصال
+function voicePeers(room, except) {
+  return room.seats.map(s => s.id).filter(id => id !== except && players.get(id) && players.get(id).voice);
+}
+function voiceLeave(pid, p, room) {
+  if (!p.voice) return;
+  p.voice = false;
+  if (room) voicePeers(room, pid).forEach(id => sendTo(players.get(id), {type:'voice_leave', pid}));
+}
+function voiceHandle(pid, p, msg) {
+  const room = rooms.get(p.rid);
+  if (!room) return;
+  if (msg.type === 'voice') {
+    if (!msg.on) { voiceLeave(pid, p, room); return; }
+    if (p.voice) return;
+    p.voice = true;
+    const peers = voicePeers(room, pid);
+    sendTo(p, {type:'voice_peers', peers});
+    peers.forEach(id => sendTo(players.get(id), {type:'voice_join', pid}));
+    return;
+  }
+  const t = players.get(String(msg.to || ''));
+  if (!p.voice || !t || !t.voice || t.rid !== p.rid) return;
+  if (JSON.stringify(msg.data || {}).length > 8000) return;
+  sendTo(t, {type:'rtc', from:pid, data:msg.data});
+}
+
 // بحث سريع: ينضم لغرفة مفتوحة بنفس المبلغ أو ينشئ غرفة جديدة
 async function quickMatch(pid, p, msg) {
   const game = msg.game === 'tonj' ? 'tonj' : 'million';
@@ -387,6 +415,7 @@ async function leaveRoom(pid, p) {
 async function handle(pid, msg) {
   const p = players.get(pid);
   if (!p) return;
+  if (msg.type === 'voice' || msg.type === 'rtc') return voiceHandle(pid, p, msg);
   if (msg.type === 'auth') return doAuth(p, msg);
   if (msg.type === 'quick') return quickMatch(pid, p, msg);
   if (msg.type === 'leave_room') return leaveRoom(pid, p);
@@ -486,6 +515,7 @@ function coreHandle(pid, msg) {
 
 // فصل لاعب عن غرفته: رد الرسوم لو ما بدأت، تفويض طنج/دقيقة، وتنظيف الغرفة
 async function detach(pid, p, room) {
+  voiceLeave(pid, p, room);
   if (Tonj && room.type==='tonj') Tonj.handleTonjDisconnect(pid, p, room);
   if (Minute && room.type==='minute') { try { Minute.handleMinuteDisconnect(pid, p, room); } catch(e) { console.error(e); } }
   const refund = room.stake && room.status === 'waiting' && !room.settled ? refundPlayer(room, pid) : null;
